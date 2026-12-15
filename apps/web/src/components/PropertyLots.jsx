@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import LotsSiteModel from './LotsSiteModel'
 import Prose from './Prose'
 import { sized } from '../lib/images'
 import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
@@ -26,7 +27,7 @@ const FIELDS = [
   ['price', 'Price', usd],
 ]
 
-export default function PropertyLots({ lots }) {
+export default function PropertyLots({ lots, siteModel }) {
   const rows = (lots?.rows ?? []).filter((row) => row?.lot)
   if (!rows.length) return null
   const fields = FIELDS.filter(([key]) => rows.some((row) => Number.isFinite(row[key])))
@@ -44,7 +45,10 @@ export default function PropertyLots({ lots }) {
         </div>
       )}
 
-      {lots.sitePlan?.src && (
+      {/* The 3D site plan stands in for the flat one when there is a model. */}
+      {siteModel?.url ? (
+        <LotsSiteModel siteModel={siteModel} />
+      ) : lots.sitePlan?.src && (
         <figure className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface">
           <img
             src={sized(lots.sitePlan.src, 'full')}

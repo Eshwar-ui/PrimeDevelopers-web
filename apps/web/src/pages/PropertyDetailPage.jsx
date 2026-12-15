@@ -169,6 +169,11 @@ export default function PropertyDetailPage() {
   }
 
   const d = property.detail
+  // Land sold by the lot (Rio Ranch): no buildings, one card per lot. Such a
+  // page keeps its lot cards whether or not it has a 3D site model — the model
+  // sits above them (PropertyLots) instead of replacing the section, which is
+  // what a model does on a page of buildings.
+  const isLand = !(d?.floorPlans?.buildings?.length > 0) && d?.lots?.rows?.length > 0
   const gallery = (property.gallery ?? []).filter(Boolean)
   // Use several gallery frames so the overview feels like a property tour
   // rather than a single hero followed by an empty reserved area.
@@ -603,7 +608,7 @@ export default function PropertyDetailPage() {
           per-building tabs below — see SiteModelSection.jsx. The per-building
           path stays exactly as it is for every property that hasn't been
           re-tagged onto a site model yet. */}
-      {hasSiteModel(property) ? (
+      {hasSiteModel(property) && !isLand ? (
         <section
           data-band="light"
           id="floor-plans"
@@ -700,6 +705,7 @@ export default function PropertyDetailPage() {
           building figures and tabs that have nothing to describe. POW Leander
           is the first such property — its building records are still to come. */}
       {!hasSiteModel(property) &&
+        !isLand &&
         !(d?.floorPlans?.buildings?.length > 0) &&
         (d?.pricing?.units?.rows?.length > 0 || d?.pricing?.capRate?.rows?.length > 0) && (
           <section
@@ -716,14 +722,14 @@ export default function PropertyDetailPage() {
       {/* Land sold by the lot (Rio Ranch): no buildings, one card per lot.
           Same id as the floor plans, so the section rail's "Availability" tab
           and the hero's link land here. */}
-      {!hasSiteModel(property) && !(d?.floorPlans?.buildings?.length > 0) && d?.lots?.rows?.length > 0 && (
+      {isLand && (
         <section
           data-band="light"
           id="floor-plans"
           className="scroll-mt-24 bg-surface-alt px-gutter pb-16 pt-8 md:pb-20 md:pt-10"
         >
           <div className="mx-auto max-w-[1560px]">
-            <PropertyLots lots={d.lots} />
+            <PropertyLots lots={d.lots} siteModel={d.siteModel} />
           </div>
         </section>
       )}

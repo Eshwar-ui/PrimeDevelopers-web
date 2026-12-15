@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { MediaStorage } from './modules/media/media-storage';
 import { noStoreForPrivatePaths } from './common/no-store.interceptor';
+import { useBodyParsers } from './common/body-parsers';
 
 async function bootstrap() {
   // `rawBody` keeps the request bytes beside the parsed body. The Prime Tracker
@@ -32,11 +33,9 @@ async function bootstrap() {
   // routes once the guard has let them through.
   app.use(noStoreForPrivatePaths);
 
-  // CSP violation reports (modules/csp) arrive as application/csp-report or
-  // application/reports+json, which the default JSON parser ignores. A text parser,
-  // not a second JSON one: Nest skips registering its own JSON parser when it finds
-  // one already in place, and every ordinary JSON body would then go unparsed.
-  app.useBodyParser('text', { type: ['application/csp-report', 'application/reports+json'], limit: '16kb' });
+  // JSON up to 1 MB (a property's whole record goes in one admin save) and CSP
+  // reports as text. See common/body-parsers.ts.
+  useBodyParsers(app);
 
   // pm2 restarts with SIGINT. Without this the process ends without running
   // onModuleDestroy, so Prisma's pooled connections are dropped rather than

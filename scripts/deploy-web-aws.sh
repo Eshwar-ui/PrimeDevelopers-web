@@ -104,8 +104,18 @@ aws s3 sync "$DIST" "$BUCKET" --profile "$PROFILE" --only-show-errors --delete \
 # Now that every prerendered file is in the bucket, let CloudFront serve them.
 node "$(dirname "$0")/route-store.mjs" add --dist "$DIST" --profile "$PROFILE"
 
+# Purge only what this build uploads: the HTML routes, robots.txt, sitemap.xml and
+# the other top-level files. Never "/*": that also drops every resized image the
+# distribution caches under /api/img/ (a year each), and the next visitors to a big
+# gallery then hit the resizer's 120-a-minute limit and see broken images (429).
+# assets/, draco/ and fonts/ are content-hashed or immutable; media/ is uploads.
+paths=("/")
+while IFS= read -r entry; do
+  case "$entry" in assets|draco|fonts|media|.*) continue ;; esac
+  if [ -d "$DIST/$entry" ]; then paths+=("/$entry*"); else paths+=("/$entry"); fi
+done < <(ls -A "$DIST")
 aws cloudfront create-invalidation --profile "$PROFILE" \
-  --distribution-id "$DISTRIBUTION" --paths "/*" \
+  --distribution-id "$DISTRIBUTION" --paths "${paths[@]}" \
   --query 'Invalidation.Id' --output text
 
 echo "Deployed to $SITE"

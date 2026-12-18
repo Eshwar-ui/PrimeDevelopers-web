@@ -10,7 +10,7 @@ import UnitList from './UnitList'
 import ViewerFallback, { ViewerNotice } from './floorplan/ViewerFallback'
 import ViewerLaunch from './floorplan/ViewerLaunch'
 import { loadViewer, useViewerState } from './floorplan/useViewerState'
-import { bearingLabel, formatUnitLabel, getBuildings, getUnits, unitLabelParts, unitPath } from '../lib/units'
+import { bearingLabel, formatUnitLabel, getBuildings, getUnits, rankNearbyAvailable, unitLabelParts, unitPath } from '../lib/units'
 import { UNIT_STATUSES, unitStatusMeta } from '../lib/unitStatus'
 import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../lib/siteModel'
 import { sized } from '../lib/images'
@@ -232,28 +232,10 @@ export default function SiteModelSection({ property }) {
    *  nobody can take: this building's own first, then the other buildings by
    *  how close their numbers are (Building 9 and 11 before Building 3), which
    *  on these plazas is also how close they stand. */
-  const nearbyAvailable = useMemo(() => {
-    if (!focusedBuilding) return []
-    const numberOf = (b) => {
-      const n = Number(b?.number ?? String(b?.building ?? '').match(/\d+/)?.[0])
-      return Number.isFinite(n) ? n : null
-    }
-    const here = focusedBuilding.label
-    const base = numberOf(focusedBuilding.building)
-    const others = buildings
-      .filter((b) => b.building !== here)
-      .map((b, order) => {
-        const n = numberOf(b)
-        return { b, distance: base != null && n != null ? Math.abs(n - base) : 1000 + order }
-      })
-      .sort((a, z) => a.distance - z.distance)
-      .map(({ b }) => b)
-    return [focusedBuilding.building, ...others].flatMap((b) =>
-      getUnits(b)
-        .filter((u) => statusOf(u) === 'available')
-        .map((u) => ({ unit: u, buildingLabel: b.building })),
-    )
-  }, [buildings, focusedBuilding])
+  const nearbyAvailable = useMemo(
+    () => rankNearbyAvailable(buildings, focusedBuilding?.building),
+    [buildings, focusedBuilding],
+  )
 
   // The building's photographs, warmed in the background as soon as it is
   // open, so a tap on any of its units shows that unit's picture at once.

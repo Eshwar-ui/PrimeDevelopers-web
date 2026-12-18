@@ -8,6 +8,7 @@ import { sized } from '../lib/images'
 import { buildingKey, isInfoLive, resolveInfo, telHref } from '../lib/propertyInfo'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { countByStatus, getBuildings, getUnits } from '../lib/units'
+import BuildingPlan2D from '../components/BuildingPlan2D'
 
 // Section kicker — the accent dash and letter-spaced label the rest of the site
 // uses. `inv` means "on one of the dark bands", not "dark mode": the bands it
@@ -239,7 +240,7 @@ function EmptyFrame({ children, className = '' }) {
  * The counts come from the property's own Floor plans data, matched by label,
  * so they move with every sale and letting without anyone editing this page.
  */
-function BuildingExplorer({ items, unitsFor, indexOf, onOpen }) {
+function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   const [active, setActive] = useState(0)
   const reduced = useReducedMotion()
   const tabs = useRef([])
@@ -283,12 +284,17 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen }) {
   return (
     <div className="mt-12">
       {/* Bleeds to the screen edge on a phone so the rail can scroll under the
-          gutter rather than stopping short of it. */}
+          gutter rather than stopping short of it.
+          `relative` is load-bearing: each tab carries an sr-only label, which
+          is absolutely positioned. Without a positioned ancestor inside the
+          rail, those labels are placed against one outside it, escape the
+          rail's scroll clipping and widen the page: on a phone, 975 px for
+          Centro Plaza's buildings, so the whole page zoomed out. */}
       <div
         role="tablist"
         aria-label="Buildings"
         onKeyDown={onKeyDown}
-        className="-mx-gutter flex snap-x gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative -mx-gutter flex snap-x gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((b, i) => {
           const selected = i === active
@@ -408,31 +414,44 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen }) {
             </figure>
 
             <figure className="flex flex-col lg:col-span-5">
-              {current.plan ? (
-                <button
-                  type="button"
-                  onClick={() => onOpen(planIndex)}
-                  className={`group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:aspect-auto lg:flex-1 ${
-                    loaded.has(current.plan) ? '' : 'motion-safe:animate-pulse'
-                  }`}
-                >
-                  <span className="sr-only">Open full size: </span>
-                  <img
-                    src={sized(current.plan, 'card')}
-                    alt={current.planAlt || `${current.label} floor plan`}
-                    decoding="async"
-                    onLoad={() => markLoaded(current.plan)}
-                    onError={() => markLoaded(current.plan)}
-                    className={`absolute inset-0 size-full object-contain transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
-                      loaded.has(current.plan) ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                </button>
-              ) : (
-                <EmptyFrame className="aspect-[4/5] lg:aspect-auto lg:flex-1">
-                  No floor plan published for this building yet — ask the team below for the latest sheet.
-                </EmptyFrame>
-              )}
+              {/* The live 2D plan where the property has a site model with
+                  this building in it: unit colours follow the admin and the
+                  tracker. The published sheet stays as the fallback, and is
+                  what shows while the plan loads. */}
+              <BuildingPlan2D
+                property={property}
+                buildingLabel={current.label}
+                height="h-[440px] sm:h-[480px]"
+                fallback={
+                  <>
+                    {current.plan ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpen(planIndex)}
+                        className={`group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:aspect-auto lg:flex-1 ${
+                          loaded.has(current.plan) ? '' : 'motion-safe:animate-pulse'
+                        }`}
+                      >
+                        <span className="sr-only">Open full size: </span>
+                        <img
+                          src={sized(current.plan, 'card')}
+                          alt={current.planAlt || `${current.label} floor plan`}
+                          decoding="async"
+                          onLoad={() => markLoaded(current.plan)}
+                          onError={() => markLoaded(current.plan)}
+                          className={`absolute inset-0 size-full object-contain transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
+                            loaded.has(current.plan) ? 'opacity-100' : 'opacity-0'
+                          }`}
+                        />
+                      </button>
+                    ) : (
+                      <EmptyFrame className="aspect-[4/5] lg:aspect-auto lg:flex-1">
+                        No floor plan published for this building yet — ask the team below for the latest sheet.
+                      </EmptyFrame>
+                    )}
+                  </>
+                }
+              />
               <figcaption className="sr-only">{current.label} — floor plan</figcaption>
             </figure>
           </div>
@@ -755,7 +774,7 @@ export default function PropertyInfoPage() {
               )}
 
               {b.kind === 'buildings' ? (
-                <BuildingExplorer items={buildings} unitsFor={unitsFor} indexOf={indexOf} onOpen={setOpen} />
+                <BuildingExplorer items={buildings} unitsFor={unitsFor} indexOf={indexOf} onOpen={setOpen} property={property} />
               ) : (
                 <div className="mt-12">
                   <ImageRows images={withSrc(b.band.images)} kind={b.kind} startIndex={indexOf(b.id)} onOpen={setOpen} dark={dark} />

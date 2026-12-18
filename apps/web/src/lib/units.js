@@ -731,3 +731,33 @@ export function rekeyForSave(detail) {
   if (!detail.siteModel || !siteChanges.length) return out
   return { ...out, siteModel: rekeySiteBindings(detail.siteModel, siteChanges) }
 }
+
+const buildingNumber = (b) => {
+  const n = Number(b?.number ?? String(b?.building ?? '').match(/\d+/)?.[0])
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * Free units near the open building, for the card of a unit nobody can take:
+ * the open building's own first, then the other buildings by how close their
+ * numbers are (9 and 11 before 3), which on these plazas is also how close
+ * they stand. Buildings with no number come last, in plan order.
+ * Returns `{ unit, buildingLabel }` items.
+ */
+export function rankNearbyAvailable(buildings = [], focused = null) {
+  if (!focused) return []
+  const base = buildingNumber(focused)
+  const others = buildings
+    .filter((b) => b !== focused && b.building !== focused.building)
+    .map((b, order) => {
+      const n = buildingNumber(b)
+      return { b, distance: base != null && n != null ? Math.abs(n - base) : 1000 + order }
+    })
+    .sort((a, z) => a.distance - z.distance)
+    .map(({ b }) => b)
+  return [focused, ...others].flatMap((b) =>
+    getUnits(b)
+      .filter((u) => (u.status || 'available') === 'available')
+      .map((u) => ({ unit: u, buildingLabel: b.building })),
+  )
+}

@@ -163,7 +163,18 @@ export const hasModel = (building) => Boolean(building?.model?.url)
 export const findUnitByLabel = (units, label) => {
   const target = norm(label)
   if (!target) return null
-  return units.find((unit) => norm(unit.label) === target) ?? null
+  // An exact label first; failing that, a combined unit with this as one of its
+  // parts. The site model binds a shape per bay (606, 608) while the unit list
+  // holds a let of both as one unit ("606+608"), and without this both bays
+  // dropped out of the unit and drew as bare building.
+  return (
+    units.find((unit) => norm(unit.label) === target) ??
+    units.find((unit) => {
+      const parts = unitLabelParts(unit.label)
+      return parts.length > 1 && parts.some((part) => norm(part) === target)
+    }) ??
+    null
+  )
 }
 
 export const findUnitIndexByLabel = (units, label) => findUnitByLabel(units, label)?.index ?? null

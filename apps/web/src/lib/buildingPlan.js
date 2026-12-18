@@ -34,3 +34,40 @@ export function buildingIndexes(entries = [], label = '') {
   for (const e of entries) if (e.kind === 'road') meshes.add(e.meshName)
   return { indexes, meshes, unitCount: units.size }
 }
+
+const sameUnit = (a, b) =>
+  String(a ?? '')
+    .trim()
+    .toLowerCase() ===
+  String(b ?? '')
+    .trim()
+    .toLowerCase()
+
+const isUnitOf = (entry, key) => entry.kind === 'unit' && entry.unit && entry.building && buildingKey(entry.building.building) === key
+
+/**
+ * What the plan highlights and frames: the selected unit where the model draws
+ * it, otherwise the whole building — a unit can exist in the data without a
+ * shape (Centro Plaza's Buildings 3, 4 and 7 are drawn as shells only), and the
+ * plan should then show where the building is rather than nothing.
+ */
+export function planSelection(entries = [], buildingLabel = '', unitLabel = null) {
+  const key = buildingKey(buildingLabel)
+  if (unitLabel != null) {
+    const hit = entries.find((e) => isUnitOf(e, key) && sameUnit(e.unit.label, unitLabel))
+    if (hit) return [hit.index]
+  }
+  return buildingIndexes(entries, buildingLabel).indexes
+}
+
+/**
+ * The unit a tap on the plan means, or null. Only this building's units
+ * count: its shell, the road and any other building's shapes are context, and
+ * a tap on them should not open a panel for something the visitor is not
+ * looking at.
+ */
+export function unitLabelAt(entries = [], buildingLabel = '', index) {
+  const key = buildingKey(buildingLabel)
+  const hit = entries.find((e) => e.index === index && isUnitOf(e, key))
+  return hit ? hit.unit.label : null
+}

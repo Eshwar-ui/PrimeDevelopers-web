@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, useInView, useReducedMotion } from 'motion/react'
 import { DEFAULT_INFO } from '../data/centroPlazaInfo'
 import { useProperty, useSection } from '../context/ContentContext'
@@ -7,8 +7,10 @@ import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
 import { sized } from '../lib/images'
 import { buildingKey, isInfoLive, resolveInfo, telHref } from '../lib/propertyInfo'
 import { useScrollLock } from '../hooks/useScrollLock'
-import { countByStatus, getBuildings, getUnits } from '../lib/units'
+import { countByStatus, formatArea, formatUnitLabel, getBuildings, getUnits, unitPath } from '../lib/units'
+import { unitStatusMeta } from '../lib/unitStatus'
 import BuildingPlan2D from '../components/BuildingPlan2D'
+import UnitDetailCard from '../components/UnitDetailCard'
 
 // Section kicker — the accent dash and letter-spaced label the rest of the site
 // uses. `inv` means "on one of the dark bands", not "dark mode": the bands it
@@ -246,6 +248,44 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   const tabs = useRef([])
   const current = items[Math.min(active, items.length - 1)]
   const stats = unitsFor(current.label)
+  const navigate = useNavigate()
+
+  // The building's own record in the property's floor-plan data, matched the
+  // way unitsFor() matches it, and the unit open in the details panel. The
+  // selection is per building: stepping to the next one clears it.
+  const units = useMemo(() => {
+    const record = getBuildings(property).find((b) => buildingKey(b.building) === buildingKey(current.label))
+    return record ? getUnits(record) : []
+  }, [property, current.label])
+  const [selectedLabel, setSelectedLabel] = useState(null)
+  const selectedUnit = useMemo(
+    () => units.find((u) => String(u.label).trim().toLowerCase() === String(selectedLabel ?? '').trim().toLowerCase()) ?? null,
+    [units, selectedLabel],
+  )
+  const detailsRef = useRef(null)
+  // A tap on the plan or the list opens the unit. On a phone the panel is
+  // below the plan, so it is brought into view; beside the plan it already is.
+  const openUnit = (label) => {
+    setSelectedLabel(label)
+    requestAnimationFrame(() => {
+      const el = detailsRef.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      if (r.top > window.innerHeight - 120 || r.bottom < 80) el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+    })
+  }
+  // Same query contract as the property page's enquire, so lead attribution
+  // treats an enquiry from here like one from there.
+  const enquire = (unit) =>
+    navigate(
+      `/contact?${new URLSearchParams({
+        unit: unit.label ?? '',
+        building: current.label,
+        status: unit.status ?? '',
+        property: property?.id ?? '',
+        from: window.location.pathname,
+      })}`,
+    )
 
   // Frames pulse until their picture lands, then the picture fades in — a
   // blank frame on a slow connection otherwise reads as a missing photo.
@@ -264,6 +304,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   const select = (i) => {
     const next = (i + items.length) % items.length
     setActive(next)
+    setSelectedLabel(null)
     return next
   }
 
@@ -421,7 +462,8 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
               <BuildingPlan2D
                 property={property}
                 buildingLabel={current.label}
-                height="h-[440px] sm:h-[480px]"
+                selectedLabel={selectedLabel}
+                onSelectUnit={openUnit}
                 fallback={
                   <>
                     {current.plan ? (
@@ -452,8 +494,81 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                   </>
                 }
               />
+              {/* The published sheet stays one tap away: on a building the
+                  model draws as a shell it is still the only place its sold
+                  and under-contract markings appear. */}
+              {current.plan && (
+                <button
+                  type="button"
+                  onClick={() => onOpen(planIndex)}
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 font-body text-sm font-semibold text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+                  </svg>
+                  View published floor-plan sheet
+                </button>
+              )}
               <figcaption className="sr-only">{current.label} — floor plan</figcaption>
             </figure>
+          </div>
+
+          {/* Every unit of the building, so a unit the model does not draw —
+              Buildings 3, 4 and 7 are shells — can still be opened, and the
+              details of whichever one is open, in place. */}
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h4 className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-bone-2">
+                Units in {current.label}
+              </h4>
+              {units.length > 0 ? (
+                <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {units.map((u) => {
+                    const meta = unitStatusMeta(u.status)
+                    const on = u.index === selectedUnit?.index
+                    const tenant = String(u.tenant ?? '').trim()
+                    const area = formatArea(u.size)
+                    return (
+                      <li key={u.index}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => openUnit(u.label)}
+                          className={`flex min-h-14 w-full flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft ${
+                            on ? 'border-bone bg-white/10' : 'border-[var(--color-line-inv)] bg-white/[0.03] hover:bg-white/[0.07]'
+                          }`}
+                        >
+                          <span className="flex w-full items-center gap-2">
+                            <span aria-hidden className={`size-2 shrink-0 rounded-full ${meta.swatch}`} />
+                            <span className="font-display text-[15px] font-bold tabular-nums text-bone">{formatUnitLabel(u.label)}</span>
+                            <span className="sr-only">, {meta.label}</span>
+                            {area && <span className="ml-auto font-body text-xs tabular-nums text-bone-2">{area}</span>}
+                          </span>
+                          <span className="w-full truncate font-body text-xs text-bone-2">{tenant || meta.label}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-4 max-w-[40ch] font-body text-[15px] leading-relaxed text-bone-2">
+                  Unit details for this building aren’t listed yet. Ask the team below for the latest.
+                </p>
+              )}
+            </div>
+            {units.length > 0 && (
+              <div ref={detailsRef} className="scroll-mt-28 lg:col-span-5">
+                <UnitDetailCard
+                  unit={selectedUnit}
+                  units={units}
+                  buildingLabel={current.label}
+                  onEnquire={enquire}
+                  onSelectUnit={(u) => openUnit(u.label)}
+                  detailsHref={selectedUnit && property?.slug ? unitPath(property.slug, current.label, selectedUnit.label) : null}
+                  emptyHint="Tap a unit on the plan or in the list to see its tenant, size and status."
+                />
+              </div>
+            )}
           </div>
         </motion.div>
       </AnimatePresence>

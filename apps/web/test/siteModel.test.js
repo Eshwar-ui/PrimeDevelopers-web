@@ -40,12 +40,16 @@ test('a stale unit binding falls back to its building instead of going dead', ()
   assert.ok(b10.every((e) => e.kind === 'building'))
 
   // Building 6 is down to 605 and 606+608. All twenty shapes resolve: 605 as
-  // its unit, the rest as the building.
+  // its unit, the shapes bound to 606 and 608 as the combined unit they now
+  // form, the rest as the building.
   const b6 = meshesOf(report, 'Building 6')
   assert.equal(b6.length, 20)
   assert.deepEqual(
-    b6.filter((e) => e.kind === 'unit').map((e) => e.unit.label),
-    ['605'],
+    b6
+      .filter((e) => e.kind === 'unit')
+      .map((e) => e.unit.label)
+      .sort(),
+    ['605', '606+608', '606+608'],
   )
 
   // The stale ones are still reported, so the admin can see what lost its

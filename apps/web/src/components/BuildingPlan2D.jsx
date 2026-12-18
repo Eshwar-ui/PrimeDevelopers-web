@@ -237,14 +237,21 @@ function BoxLabel({ shape, plan, children, className = '' }) {
 }
 
 function UnitLabel({ shape, unit, scale, plan }) {
-  const mode = labelMode(shape.box.w * scale, shape.box.h * scale)
+  const boxHeight = shape.box.h * scale
+  const mode = labelMode(shape.box.w * scale, boxHeight)
   const area = formatArea(unit.size)
   const tenantName = String(unit.tenant ?? '').trim()
   const logo = String(unit.logo ?? '').trim()
 
   // The tenant's mark on a white chip (most logos are dark artwork), else its name.
   const tenant = logo ? (
-    <img src={sized(logo, 160)} alt="" className="h-5 w-auto max-w-[85%] rounded-sm bg-white object-contain px-1 py-0.5" />
+    <img
+      src={sized(logo, 160)}
+      alt=""
+      // A short box (a 1,000 sq ft bay is ~45px tall on a laptop) has room for a
+      // 14px mark under its number and size; a taller one gets a readable 20px.
+      className={`${boxHeight < 56 ? 'h-3.5 py-px' : 'h-5 py-0.5'} w-auto max-w-[85%] rounded-sm bg-white object-contain px-1`}
+    />
   ) : tenantName ? (
     <span className="max-w-full truncate font-body text-[10px] font-semibold leading-tight text-[#0d1418]/80">{tenantName}</span>
   ) : null

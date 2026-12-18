@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildingIndexes } from '../src/lib/buildingPlan.js'
+import { buildingIndexes, planSelection, unitLabelAt } from '../src/lib/buildingPlan.js'
 
 // Viewer entries as toViewerEntries() makes them for a small plaza: two
 // buildings, one of them with a shell and two units (one unit split over two
@@ -67,4 +67,27 @@ test('counts the units drawn in the model, so a shell-only building keeps its sh
   assert.equal(buildingIndexes(entries, 'Building 1').unitCount, 2)
   const shellOnly = [{ index: 0, kind: 'building', meshName: 'B3_shell', building: { building: 'Building 3' } }]
   assert.equal(buildingIndexes(shellOnly, 'Building 3').unitCount, 0)
+})
+
+test('a selected unit that is drawn in the model is what the plan highlights', () => {
+  assert.deepEqual(planSelection(entries, 'Building 1', '102'), [2])
+})
+
+test('with no unit selected, or one the model does not draw, the plan frames the whole building', () => {
+  assert.deepEqual(planSelection(entries, 'Building 1', null), [0, 1, 2])
+  assert.deepEqual(planSelection(entries, 'Building 1', '199'), [0, 1, 2])
+})
+
+test('unit labels match regardless of case and spacing', () => {
+  assert.deepEqual(planSelection(entries, 'Building 1', ' 101 '), [1])
+})
+
+test('a tap on a unit of this building gives that unit', () => {
+  assert.equal(unitLabelAt(entries, 'Building 1', 1), '101')
+})
+
+test("a tap on the building's shell, the road or another building gives nothing", () => {
+  assert.equal(unitLabelAt(entries, 'Building 1', 0), null)
+  assert.equal(unitLabelAt(entries, 'Building 1', 4), null)
+  assert.equal(unitLabelAt(entries, 'Building 1', 3), null)
 })

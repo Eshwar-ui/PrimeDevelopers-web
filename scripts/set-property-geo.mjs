@@ -23,7 +23,7 @@
 import { writeFileSync } from 'node:fs'
 
 const COMMIT = process.argv.includes('--commit')
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const [SLUG, RAW_LAT, RAW_LON] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 
 if (!SLUG || RAW_LAT === undefined || RAW_LON === undefined) {

@@ -36,7 +36,7 @@ const priced = (withPrices, without) => (WITH_PRICING ? withPrices : without)
 const SHOW_TENANT_NAMES = false
 // The CloudFront-fronted API, the only production API since 25 Oct 2026
 // (the old Render service is deleted).
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 
 const unit = (unit, type, size, salePrice, salePsf, lease, nnn, annualRent) =>
   ({ unit, type, size, salePrice, salePsf, lease, nnn, annualRent })

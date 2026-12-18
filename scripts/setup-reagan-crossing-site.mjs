@@ -45,7 +45,7 @@ const flag = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : nul
 const COMMIT = argv.includes('--commit')
 const MODEL = flag('--model')
 const ONLY = flag('--only')
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const OUT_DIR = '.aws-stage/rrc'
 
 if (!MODEL) throw new Error('Pass --model <prepared .glb> (see the header comment)')

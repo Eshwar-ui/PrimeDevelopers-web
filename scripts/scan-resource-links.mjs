@@ -3,7 +3,7 @@
 // the overview flyer and each resource link. Read-only: it uses the public
 // GET /api/properties, the same data visitors see.
 //
-//   node scripts/scan-resource-links.mjs [--site https://dtw8rs0oq8bpp.cloudfront.net]
+//   node scripts/scan-resource-links.mjs [--site https://theprimedeveloper.com]
 //
 // A placeholder such as "#" in the flyer field once stopped brochure emails
 // entirely (audit task 1). The API now skips bad values, but they still show
@@ -13,7 +13,7 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback
 }
-const SITE = arg('site', 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')
+const SITE = arg('site', 'https://theprimedeveloper.com').replace(/\/$/, '')
 
 const isHttps = (value) => {
   if (typeof value !== 'string' || !value.trim()) return false

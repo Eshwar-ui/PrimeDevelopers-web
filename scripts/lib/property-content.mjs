@@ -13,7 +13,7 @@ export const COMMIT = process.argv.includes('--commit')
 // result to tmp/<slug>.preview.json for a local mock API to serve.
 const PREVIEW = process.argv.includes('--preview')
 const PREVIEW_MEDIA = process.env.PREVIEW_MEDIA ?? 'http://localhost:4010/__photos'
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 
 async function call(path, { token, ...init } = {}) {
   const res = await fetch(`${API}${path}`, {

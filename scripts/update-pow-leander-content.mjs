@@ -52,7 +52,7 @@ const SHOW_TENANT_NAMES = false
 const named = (name, fallback) => (SHOW_TENANT_NAMES ? name : fallback)
 
 const SLUG = 'pow-leander'
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const ADDRESS = '15901 Ronald Reagan Blvd, Leander, TX 78641'
 const FOLDER = 'projects/pow-leander/drive'
 // Defaults to the output of prepare-pow-leander-photos.mjs; a different folder

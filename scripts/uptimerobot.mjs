@@ -53,7 +53,7 @@ const MONITORS = [
     // Catches the process being down, a failed deploy and a crash loop. Checked
     // through CloudFront, as visitors reach it, so a broken origin route counts.
     friendly_name: 'Prime API — liveness',
-    url: 'https://dtw8rs0oq8bpp.cloudfront.net/api/health',
+    url: 'https://theprimedeveloper.com/api/health',
     keyword_value: '"status":"ok"',
   },
   {
@@ -64,7 +64,7 @@ const MONITORS = [
     // timeout; matching on `degraded` would catch only the failure the endpoint
     // is well enough to describe.
     friendly_name: 'Prime API — database',
-    url: 'https://dtw8rs0oq8bpp.cloudfront.net/api/health/ready',
+    url: 'https://theprimedeveloper.com/api/health/ready',
     keyword_value: '"status":"ok"',
   },
   {
@@ -74,7 +74,7 @@ const MONITORS = [
     // The keyword is in the served index.html <title>, not injected by JS: a
     // keyword that appears only after hydration fails every check.
     friendly_name: 'Prime Developers — site',
-    url: 'https://dtw8rs0oq8bpp.cloudfront.net/',
+    url: 'https://theprimedeveloper.com/',
     keyword_value: 'Prime Developers',
   },
 ].map((m) => ({

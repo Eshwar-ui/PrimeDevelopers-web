@@ -12,7 +12,7 @@ import { writeFileSync } from 'node:fs'
 
 const COMMIT = process.argv.includes('--commit')
 const SLUG = 'centro-plaza'
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const REMOVE = [4, 5, 6].map((n) => `/drive/units/cen-103/LcaVisualStudios-${n}.jpg`)
 
 const email = process.env.PRIME_ADMIN_EMAIL

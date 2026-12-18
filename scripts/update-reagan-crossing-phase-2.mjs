@@ -43,7 +43,7 @@ const WITH_PRICING = process.argv.includes('--with-pricing')
 const priced = (withPrices, without) => (WITH_PRICING ? withPrices : without)
 const SHOW_TENANT_NAMES = false
 const SLUG = 'reagan-crossing-phase-2'
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 
 const FAQS = [
   ['Where is Reagan Crossing Phase II?', 'Reagan Crossing Phase II is on Ronald Reagan Blvd at Journey Parkway, Leander, TX 78641, next to Reagan Crossing Phase I.'],

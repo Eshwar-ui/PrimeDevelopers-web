@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const COMMIT = process.argv.includes('--commit')
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const PHOTO_DIR =
   process.env.PHOTO_DIR ??
   'C:/Users/Eshwar/AppData/Local/Temp/claude/469258884f1fa4a5/02315005-1a06-43ae-ab6a-2bdb10179a81/scratchpad/rrc-images/web'

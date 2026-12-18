@@ -37,9 +37,9 @@ const priced = (withPrices, without) => (WITH_PRICING ? withPrices : without)
 // browser, so until then the names are left out of it rather than hidden.
 const SHOW_TENANT_NAMES = false
 const SLUG = 'centro-plaza'
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const ADDRESS = '14300 Ronald Reagan Blvd, Leander, TX 78641'
-const PHOTOS = 'https://dtw8rs0oq8bpp.cloudfront.net/media/images/projects/centro-plaza/drive/buildings'
+const PHOTOS = 'https://theprimedeveloper.com/media/images/projects/centro-plaza/drive/buildings'
 
 // Full-resolution exports of the Building 1 shoot from the client's Drive
 // (LCA Visual Studio, Buildings/Building_01) — the same three photographs the

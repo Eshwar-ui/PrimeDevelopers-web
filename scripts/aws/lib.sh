@@ -16,7 +16,7 @@ INSTANCE="i-0412241c8f6d080a1"
 # artifacts and the data export, never the website bucket, which CloudFront serves.
 STAGE_BUCKET="prime-tracker-documents-${ACCOUNT}"
 WEBSITE_BUCKET="prime-tracker-website-${ACCOUNT}"
-SITE="https://dtw8rs0oq8bpp.cloudfront.net"
+SITE="https://theprimedeveloper.com"
 PARAMS="/prime-tracker/website"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Under the repo, not /tmp: a sandboxed shell can redirect /tmp per process, and the

@@ -19,7 +19,7 @@ const ORDER = [
 ]
 
 const COMMIT = process.argv.includes('--commit')
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 
 async function call(path, { token, ...init } = {}) {
   const res = await fetch(`${API}${path}`, {

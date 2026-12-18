@@ -36,7 +36,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 const COMMIT = process.argv.includes('--commit')
-const API = `${(process.env.PRIME_API ?? 'https://dtw8rs0oq8bpp.cloudfront.net').replace(/\/$/, '')}/api`
+const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 const PHOTO_DIR = process.env.PHOTO_DIR ?? 'reagan-crossing-web-photos'
 const PROGRESS = 'reagan-crossing-gallery-upload-progress.json'
 

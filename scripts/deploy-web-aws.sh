@@ -35,7 +35,7 @@ if [ "$actual" != "$ACCOUNT" ]; then
   exit 1
 fi
 
-SITE="https://dtw8rs0oq8bpp.cloudfront.net"
+SITE="https://theprimedeveloper.com"
 # VITE_REFRESH_COOKIE: the API keeps the admin refresh token in an HttpOnly cookie
 # on AWS (REFRESH_COOKIE=true in 02-deploy-api.sh) — the two must match.
 VITE_API_BASE_URL="$SITE" VITE_MEDIA_BASE="$SITE/media" VITE_REFRESH_COOKIE=true \
@@ -47,10 +47,12 @@ if grep -rqE "localhost:(3001|5173|5174)|onrender\.com|nrtqntqutquapydsnjbm" "$D
   exit 1
 fi
 
-# robots.txt and sitemap.xml. The CloudFront host is a staging copy of the real
-# domain, so seo-assets.mjs gives it a robots.txt that disallows everything and an
-# empty sitemap; on theprimedeveloper.com it lists the published properties and
-# posts. Both have extensions, so website_spa serves them as files.
+# robots.txt and sitemap.xml. Since 18 Dec 2026 the site is served on
+# theprimedeveloper.com, so seo-assets.mjs writes an indexable robots.txt and a
+# sitemap of the published properties and posts. (Built for the bare CloudFront host
+# instead, it would write a disallow-everything robots.txt: a staging copy.) The
+# build's API and media address must be this same origin: the CSP allows only
+# 'self' for connect-src and img-src. Both have extensions, so website_spa serves them as files.
 node "$(dirname "$0")/seo-assets.mjs" --site "$SITE" --api "$SITE" --out "$DIST"
 
 # Each route's <head> baked into its own <path>/index.html, so a shared link
@@ -102,8 +104,18 @@ aws s3 sync "$DIST" "$BUCKET" --profile "$PROFILE" --only-show-errors --delete \
 # Now that every prerendered file is in the bucket, let CloudFront serve them.
 node "$(dirname "$0")/route-store.mjs" add --dist "$DIST" --profile "$PROFILE"
 
+# Purge only what this build uploads: the HTML routes, robots.txt, sitemap.xml and
+# the other top-level files. Never "/*": that also drops every resized image the
+# distribution caches under /api/img/ (a year each), and the next visitors to a big
+# gallery then hit the resizer's 120-a-minute limit and see broken images (429).
+# assets/, draco/ and fonts/ are content-hashed or immutable; media/ is uploads.
+paths=("/")
+while IFS= read -r entry; do
+  case "$entry" in assets|draco|fonts|media|.*) continue ;; esac
+  if [ -d "$DIST/$entry" ]; then paths+=("/$entry*"); else paths+=("/$entry"); fi
+done < <(ls -A "$DIST")
 aws cloudfront create-invalidation --profile "$PROFILE" \
-  --distribution-id "$DISTRIBUTION" --paths "/*" \
+  --distribution-id "$DISTRIBUTION" --paths "${paths[@]}" \
   --query 'Invalidation.Id' --output text
 
-echo "Deployed to https://dtw8rs0oq8bpp.cloudfront.net"
+echo "Deployed to $SITE"

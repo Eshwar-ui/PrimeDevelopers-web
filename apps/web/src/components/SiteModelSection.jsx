@@ -5,6 +5,7 @@ import CustomSelect from './CustomSelect'
 import ErrorBoundary from './ErrorBoundary'
 import FloorPlanInteractive from './FloorPlanInteractive'
 import UnitDetailCard from './UnitDetailCard'
+import { preloadUnitImages } from '../lib/preloadUnitImages'
 import UnitList from './UnitList'
 import ViewerFallback, { ViewerNotice } from './floorplan/ViewerFallback'
 import ViewerLaunch from './floorplan/ViewerLaunch'
@@ -227,6 +228,37 @@ export default function SiteModelSection({ property }) {
     return map
   }, [entries, focusedBuilding])
 
+  /** Free units nearest the focused building, for the panel of a unit
+   *  nobody can take: this building's own first, then the other buildings by
+   *  how close their numbers are (Building 9 and 11 before Building 3), which
+   *  on these plazas is also how close they stand. */
+  const nearbyAvailable = useMemo(() => {
+    if (!focusedBuilding) return []
+    const numberOf = (b) => {
+      const n = Number(b?.number ?? String(b?.building ?? '').match(/\d+/)?.[0])
+      return Number.isFinite(n) ? n : null
+    }
+    const here = focusedBuilding.label
+    const base = numberOf(focusedBuilding.building)
+    const others = buildings
+      .filter((b) => b.building !== here)
+      .map((b, order) => {
+        const n = numberOf(b)
+        return { b, distance: base != null && n != null ? Math.abs(n - base) : 1000 + order }
+      })
+      .sort((a, z) => a.distance - z.distance)
+      .map(({ b }) => b)
+    return [focusedBuilding.building, ...others].flatMap((b) =>
+      getUnits(b)
+        .filter((u) => statusOf(u) === 'available')
+        .map((u) => ({ unit: u, buildingLabel: b.building })),
+    )
+  }, [buildings, focusedBuilding])
+
+  // The building's photographs, warmed in the background as soon as it is
+  // open, so a tap on any of its units shows that unit's picture at once.
+  useEffect(() => preloadUnitImages(focusedUnits), [focusedUnits])
+
   const selectedUnit = useMemo(
     () => (selectedLabel ? focusedUnits.find((u) => norm(u.label) === norm(selectedLabel)) ?? null : null),
     [focusedUnits, selectedLabel],
@@ -354,16 +386,16 @@ export default function SiteModelSection({ property }) {
     setResetToken((n) => n + 1)
   }
 
-  /** A tap on the model itself. At site level any shape belonging to a
-   *  building opens that building; once inside one, a shape is its unit. */
+  /** A tap on the model itself. A unit opens that unit, in one tap, from
+   *  wherever the camera is — the site view or another building. It used to
+   *  open only the building on the first tap and the unit on the second,
+   *  which read as the plan ignoring the tap: the visitor pointed at a unit
+   *  and the panel showed nothing about it. A building's shell (not a unit)
+   *  still opens the building. */
   const onSelect = (index) => {
     const e = entryByIndex.get(index)
     if (!e || e.kind === 'road' || !e.building) return
-    // A tap outside the building you are in takes you to that building, not
-    // to one of its units — otherwise the camera jumps somewhere the
-    // visitor has not asked to go and lands on a unit they cannot see.
-    const insideFocused = focusedBuilding && e.building.building === focusedBuilding.label
-    if (insideFocused && e.kind === 'unit') selectUnit(e.unit)
+    if (e.kind === 'unit' && e.unit) selectUnit(e.unit, e.building.building)
     else openBuilding(e.building.building)
   }
 
@@ -640,10 +672,11 @@ export default function SiteModelSection({ property }) {
                 : null
             }
             onEnquire={enquire}
-            // `selectUnit` already defaults to the focused building, and a
-            // unit is only ever selected while one is focused — so the units
-            // offered here are always that building's own.
+            // The nearby list reaches into other buildings, so it hands back
+            // the building with the unit; `selectUnit` opens both at once.
             onSelectUnit={selectUnit}
+            nearby={nearbyAvailable}
+            offer={property?.detail?.offer}
             height={canShow3D ? PANEL_HEIGHT : ''}
             detailsHref={selectedUnit && focusedBuilding ? unitPath(property.slug, focusedBuilding.label, selectedUnit.label) : null}
             emptyHint={

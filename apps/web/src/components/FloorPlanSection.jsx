@@ -4,6 +4,7 @@ import ErrorBoundary from './ErrorBoundary'
 import FloorPlanInteractive from './FloorPlanInteractive'
 import UnitComparePanel from './UnitComparePanel'
 import UnitDetailCard from './UnitDetailCard'
+import { preloadUnitImages } from '../lib/preloadUnitImages'
 import UnitList from './UnitList'
 import ViewerFallback, { ViewerNotice } from './floorplan/ViewerFallback'
 import ViewerLaunch from './floorplan/ViewerLaunch'
@@ -55,7 +56,7 @@ const sameSelection = (a, b) => a.length === b.length && a.every((value, i) => v
  * The unit list is always in the DOM, which is what makes tier 4 real rather
  * than aspirational.
  */
-export default function FloorPlanSection({ building, propertyId }) {
+export default function FloorPlanSection({ building, propertyId, offer = '' }) {
   // The route's own slug: this section only ever renders on /properties/:slug.
   const { slug: propertySlug } = useParams()
   const navigate = useNavigate()
@@ -78,6 +79,10 @@ export default function FloorPlanSection({ building, propertyId }) {
   const [facings, setFacings] = useState(null)
 
   const units = useMemo(() => getUnits(building), [building])
+
+  // Each unit's card photograph, warmed in the background, so a tap shows the
+  // unit's own picture at once rather than the previous unit's.
+  useEffect(() => preloadUnitImages(units), [units])
   const model = getModel(building)
   const bindings = useMemo(() => model?.bindings ?? {}, [model])
   const counts = useMemo(() => countByStatus(units), [units])
@@ -313,6 +318,7 @@ export default function FloorPlanSection({ building, propertyId }) {
             // this replaces what you were looking at rather than building a
             // comparison.
             onSelectUnit={(unit) => select(unit.index)}
+            offer={offer}
             height={canShow3D ? PANEL_HEIGHT : ''}
             detailsHref={selectedUnit && propertySlug ? unitPath(propertySlug, building?.building, selectedUnit.label) : null}
           />

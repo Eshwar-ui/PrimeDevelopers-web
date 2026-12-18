@@ -64,6 +64,8 @@ export default function UnitDetailCard({
   height = '',
   emptyHint = '',
   detailsHref = null,
+  nearby = null,
+  offer = '',
 }) {
   if (!unit) return <EmptyPanel units={units} totals={totals} breakdown={breakdown} height={height} hint={emptyHint} />
 
@@ -102,6 +104,14 @@ export default function UnitDetailCard({
   ].filter((row) => row && row[1])
 
   const canEnquire = onEnquire && !isTenanted
+  const offerText = String(offer ?? '').trim()
+
+  // Somewhere to go from a unit nobody can take. The caller can hand over a
+  // ranked list that reaches into other buildings (the site plan does); without
+  // one, the free units of this building are the list.
+  const nearbyItems = (nearby ?? units.filter(isFree).map((u) => ({ unit: u, buildingLabel })))
+    .filter((item) => isFree(item.unit))
+    .filter((item) => !(item.unit.label === unit.label && (item.buildingLabel ?? buildingLabel) === buildingLabel))
 
   // The header chip already gives the status and the tenant block already
   // names who is in the space, so falling back to STATUS_COPY underneath both
@@ -208,9 +218,13 @@ export default function UnitDetailCard({
         )}
 
         {body && <Description key={body} text={body} href={detailsHref} />}
+
+        {offerText && <OfferNote text={offerText} />}
+
+        {!canEnquire && <NearbyAvailable items={nearbyItems} currentBuilding={buildingLabel} onSelect={onSelectUnit} />}
       </div>
 
-      {canEnquire ? (
+      {canEnquire && (
         <div className="mt-auto shrink-0 border-t border-[var(--color-line)] px-5 py-4">
           <button
             type="button"
@@ -220,8 +234,6 @@ export default function UnitDetailCard({
             Enquire about {formatUnitLabel(unit.label) || 'this unit'}
           </button>
         </div>
-      ) : (
-        <AlsoAvailable units={units} current={unit} onSelect={onSelectUnit} />
       )}
     </div>
   )
@@ -299,44 +311,44 @@ function Description({ text, href }) {
   )
 }
 
+const isFree = (unit) => (unit?.status || 'available') === 'available'
+
+/**
+ * The property's current offer, as the admin typed it on the property
+ * (detail.offer): a rent-free period, a fit-out allowance. Shown on every unit
+ * while it is set, sold or not, because it is the reason to keep looking.
+ */
+function OfferNote({ text }) {
+  return (
+    <div className="mt-4 shrink-0 rounded-xl border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
+      <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-accent">Current offer</p>
+      <p className="mt-1 whitespace-pre-line font-body text-[14px] leading-relaxed text-content/80">{text}</p>
+    </div>
+  )
+}
+
 /**
  * What to do next on a unit nobody can take.
  *
- * The enquiry button is this card's pinned action, and a let or sold unit has
- * none — so the slot simply collapsed. Beside the 3D plan that is not a small
- * cosmetic gap: PANEL_HEIGHT is a *height*, not a cap, so the card is held to the
- * full height of the viewer whatever is in it, and a sparsely filled let unit
- * ended in several hundred pixels of nothing. (Unit 202 at Centro Plaza is the
- * worst case and not a rare one: size, floor and frontage are all blank in the
- * CMS and its rate is withheld, so the specs list — the card's spine — renders
- * nothing at all.)
+ * A sold or let unit often has nothing on the card but its number, a
+ * photograph and a size (most of Centro Plaza's Building 10 is exactly that),
+ * and the visitor has just been told the one thing they cannot have. So the
+ * card answers the next question in its body, not as a strip of chips in the
+ * foot: the free units nearest to this one, each with its own photograph,
+ * size and price, one tap from opening.
  *
- * The empty space was the symptom. The dead end was the problem: someone who
- * clicks a taken unit has just been told the one thing they cannot have, and
- * the card was already being handed every other unit in the building in
- * `units` — then throwing it away the moment anything was selected, showing it
- * only in the empty state that nobody sees twice.
- *
- * So the slot carries the answer to the question the status raises. Four at
- * most: this is the foot of a summary card, not a second listing, and both the
- * plan above and the unit list below still hold the full set.
+ * `items` arrive ranked — this building first, then the nearest buildings — so
+ * the list only cuts it to four. Rows, not chips: each carries enough to
+ * judge the unit without opening it.
  */
-export function AlsoAvailable({ units = [], current, onSelect }) {
-  // Matched on label rather than object identity. The 3D tier rebuilds its
-  // unit objects as selection changes, so a reference check would list the
-  // open unit back to itself.
-  const free = units.filter((unit) => unit.status === 'available' && unit.label !== current?.label)
+function NearbyAvailable({ items = [], currentBuilding = '', onSelect }) {
+  const section = 'mt-4 shrink-0 border-t border-[var(--color-line)] pt-3.5'
 
-  // Same hairline the specs list divides on, so the foot reads as the last
-  // row of the card rather than as a tray bolted underneath it.
-  // px-5 / py-4 — the same insets as the card's header and Enquire foot.
-  const shell = 'mt-auto shrink-0 border-t border-[var(--color-line)] px-5 py-4'
-
-  if (free.length === 0) {
+  if (items.length === 0) {
     return (
-      <div className={shell}>
+      <div className={section}>
         <p className="font-body text-[13px] leading-relaxed text-content/55">
-          Every unit in this building is taken.{' '}
+          Every unit here is taken.{' '}
           <Link
             to="/contact"
             className="font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -349,72 +361,72 @@ export function AlsoAvailable({ units = [], current, onSelect }) {
     )
   }
 
-  // Chips that wrap rather than one full-width row each. Three stacked rows
-  // were the tallest thing in a taken unit's card — taller than its figures —
-  // and in the fixed-height card beside the plan they pushed the tenant and
-  // the facts out of view. Two-up chips say the same thing in a third of the
-  // height.
-  const shown = free.slice(0, 4)
+  const shown = items.slice(0, 4)
+  const allHere = items.every((item) => !item.buildingLabel || item.buildingLabel === currentBuilding)
 
   return (
-    <div className={shell}>
-      {/* Set like a spec term, because that is what it is — one more fact
-          about where this unit sits, not a new section with its own voice. */}
+    <div className={section}>
       <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">
-        {free.length === 1 ? 'Also available here' : `${free.length} others available here`}
+        {allHere ? `Available in this building · ${items.length}` : `Available nearby · ${items.length}`}
       </p>
 
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        {shown.map((unit) => {
+      <ul className="mt-2.5 space-y-2">
+        {shown.map(({ unit, buildingLabel }) => {
+          const photo = getUnitImages(unit)[0]
           const size = formatArea(unit.size)
+          const prices = unitPrices(unit)
+          const price = prices.lease || prices.sale
+          const elsewhere = buildingLabel && buildingLabel !== currentBuilding
+          const figures = [size, price].filter(Boolean).join(' · ')
+
           const inside = (
             <>
-              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--color-status-available)]" />
-              <span className="min-w-0 truncate font-display text-[14px] font-bold tracking-[-0.02em] text-content">
-                {formatUnitLabel(unit.label)}
+              <span className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[var(--color-line)] bg-surface">
+                {photo && <img src={sized(photo, 'thumb')} alt="" loading="lazy" className="size-full object-cover" />}
               </span>
-              {size && <span className="shrink-0 font-body text-[12px] tabular-nums text-content/55">{size}</span>}
-              {/* Without it the chip is a dot and a number on a bordered
-                  pill, which is what a static tag looks like. Unit 201 has no
-                  size in the CMS either, so on that chip the caret is the
-                  only thing saying it can be clicked. */}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--color-status-available)]" />
+                  <span className="truncate font-display text-[15px] font-bold tracking-[-0.02em] text-content">
+                    {formatUnitLabel(unit.label)}
+                  </span>
+                  {elsewhere && <span className="truncate font-body text-[12px] font-semibold text-content/50">{buildingLabel}</span>}
+                </span>
+                {figures && <span className="mt-0.5 block truncate font-body text-[12px] tabular-nums text-content/60">{figures}</span>}
+              </span>
               {onSelect && (
                 <CaretRight
                   aria-hidden
                   weight="bold"
-                  className="size-3 shrink-0 text-content/35 transition-[color,translate] duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                  className="size-3.5 shrink-0 text-content/35 transition-[color,translate] duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
                 />
               )}
             </>
           )
 
-          const shape =
-            'flex min-h-10 max-w-full min-w-0 items-center gap-2 rounded-full border border-[var(--color-line)] bg-surface-alt px-3.5 py-1.5 text-left'
+          const shape = 'flex w-full min-w-0 items-center gap-3 rounded-xl border border-[var(--color-line)] bg-surface-alt p-2 pr-3 text-left'
 
-          // Without a selector to call, the rows are still worth showing —
-          // they say what is free — they just are not pretending to be
-          // buttons. Both live call sites pass one.
-          return onSelect ? (
-            <button
-              key={unit.label}
-              type="button"
-              onClick={() => onSelect(unit)}
-              className={`${shape} group transition-colors duration-200 hover:border-accent/60 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
-            >
-              {inside}
-            </button>
-          ) : (
-            <div key={unit.label} className={shape}>
-              {inside}
-            </div>
+          return (
+            <li key={`${buildingLabel ?? ''}|${unit.label}`}>
+              {onSelect ? (
+                <button
+                  type="button"
+                  onClick={() => onSelect(unit, buildingLabel)}
+                  aria-label={`Open unit ${formatUnitLabel(unit.label)}${elsewhere ? ` in ${buildingLabel}` : ''}`}
+                  className={`${shape} group transition-colors duration-200 hover:border-accent/60 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                >
+                  {inside}
+                </button>
+              ) : (
+                <div className={shape}>{inside}</div>
+              )}
+            </li>
           )
         })}
-      </div>
+      </ul>
 
-      {free.length > shown.length && (
-        <p className="mt-2.5 font-body text-[12px] text-content/45">
-          and {free.length - shown.length} more on the plan
-        </p>
+      {items.length > shown.length && (
+        <p className="mt-2 font-body text-[12px] text-content/45">and {items.length - shown.length} more on the plan</p>
       )}
     </div>
   )

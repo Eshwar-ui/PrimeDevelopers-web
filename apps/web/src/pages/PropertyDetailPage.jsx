@@ -687,7 +687,7 @@ export default function PropertyDetailPage() {
               {d.floorPlans.buildings[tab].planImage ||
               d.floorPlans.buildings[tab].model?.url ||
               d.floorPlans.buildings[tab].unitList?.length ? (
-                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} />
+                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} offer={d.offer} />
               ) : (
                 <div className="flex h-[280px] items-center justify-center rounded-2xl border border-[var(--color-line)] bg-surface-alt md:h-[380px]">
                   <span className="eyebrow text-content/70">

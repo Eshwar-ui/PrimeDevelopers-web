@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { installImageRetry } from './lib/imageRetry'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
@@ -19,6 +20,9 @@ if (!isProductionHost()) {
   robots.content = 'noindex, nofollow'
   document.head.appendChild(robots)
 }
+
+// Before the first render, so an image that fails on first paint is caught too.
+installImageRetry()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

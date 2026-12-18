@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import { ImageVariants } from '../media/image-variants';
 import { MediaStorage } from '../media/media-storage';
 
 const IMAGES_BUCKET = 'images';
@@ -79,7 +80,10 @@ export async function assertContentMatches(kind: UploadKind, buffer: Buffer, con
 @Injectable()
 export class UploadsService {
   private readonly logger = new Logger(UploadsService.name);
-  constructor(private media: MediaStorage) {}
+  constructor(
+    private media: MediaStorage,
+    @Optional() private variants?: ImageVariants,
+  ) {}
 
   async upload(kind: UploadKind, file: Express.Multer.File, folder: string): Promise<{ url: string }> {
     if (!file) throw new BadRequestException('No file received. Send it as multipart field "file".');
@@ -94,12 +98,19 @@ export class UploadsService {
     await assertContentMatches(kind, file.buffer, contentType);
 
     // S3 in production (STORAGE_DRIVER=s3), a local folder otherwise; see MediaStorage.
+    let url: string;
     try {
-      return { url: await this.media.put(bucket, path, file.buffer, contentType, `public, max-age=${cacheControl}`) };
+      url = await this.media.put(bucket, path, file.buffer, contentType, `public, max-age=${cacheControl}`);
     } catch (err) {
       this.logger.error(`Upload to ${this.media.driver} ${bucket}/${path} failed: ${(err as Error).message}`);
       throw new InternalServerErrorException('Upload failed. Please try again.');
     }
+    // Every width the site uses, made now in the background, so the first visitor to
+    // see this image gets a stored file from CloudFront rather than waiting on a
+    // resize. Not awaited: the upload is done, and a failure here only means the
+    // resizer fallback makes that size on first view instead.
+    if (bucket === IMAGES_BUCKET) void this.variants?.pregenerate(bucket, path);
+    return { url };
   }
 
   private plainImage(file: Express.Multer.File, folder: string) {

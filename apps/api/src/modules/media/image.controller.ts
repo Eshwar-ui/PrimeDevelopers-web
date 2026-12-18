@@ -1,59 +1,33 @@
 import {
-  Logger,
   BadRequestException,
   Controller,
   Get,
   NotFoundException,
+  Optional,
   Param,
   Query,
   Req,
   Res,
-  ServiceUnavailableException,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
-import type { Request, Response } from 'express';
-import sharp from 'sharp';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator';
+import type { Request, Response } from 'express';
+import {
+  BusyResizing,
+  CACHE_FOREVER,
+  DEFAULT_QUALITY,
+  DEFAULT_WIDTH,
+  Gate,
+  ImageVariants,
+  QUALITIES,
+  WIDTH_LADDER,
+  parseVariantPath,
+} from './image-variants';
 import { MediaStorage } from './media-storage';
 
-// One image at a time per resize, and no libvips cache: this runs on the same small
-// host as Prime Tracker, and CloudFront keeps every result anyway.
-sharp.concurrency(1);
-sharp.cache(false);
+export { BusyResizing, Gate, QUALITIES, WIDTH_LADDER };
 
-/**
- * Every width the site asks for — the union of WIDTHS and SRCSET in
- * apps/web/src/lib/images.js, plus the gallery's 160/200 thumbnails. Anything else
- * is redirected to the next width up rather than rendered: an open width range
- * let one image be requested at thousands of sizes, each a full decode on a
- * cache miss, and each a separate CloudFront cache entry.
- */
-export const WIDTH_LADDER = [160, 200, 240, 300, 360, 400, 450, 480, 600, 640, 700, 900, 960, 1200, 1280, 1600, 1920];
-export const QUALITIES = [60, 75, 90];
-const DEFAULT_WIDTH = 1920;
-const DEFAULT_QUALITY = 75;
-
-// A 48 MP original (8000×6000) is the largest photograph the client's cameras produce;
-// anything past that is either a mistake or an attempt to exhaust memory.
-const MAX_INPUT_PIXELS = 50_000_000;
-
-// At most this many resizes at once. Each fetches its original from S3 and decodes
-// it only once it holds a slot, so a request waiting in line holds no image in
-// memory — which is what makes a long line safe. A cold page asks for 20–30 resizes
-// at once (the partner wall alone is 20 logos); the first version kept a line of 8
-// and its reads outside the gate, and turned the rest of the page away as broken
-// images.
-// One, not two: a large original decodes to 150 MB+ of pixels, and two at once was
-// what pushed the process past its memory limit (pm2.log, Nov 2026). The line below
-// absorbs the rest; a resize takes well under a second.
-const MAX_ACTIVE = 1;
-// Past this many waiting, or this long in line, a request is turned away with a 503
-// and Retry-After rather than left queueing behind work it would time out on
-// (CloudFront gives the origin 60 seconds).
-const MAX_WAITING = 64;
-const MAX_WAIT_MS = 20_000;
 const RETRY_AFTER_SECONDS = 5;
 
 export function canonicalWidth(raw: unknown): number {
@@ -68,63 +42,6 @@ export function canonicalQuality(raw: unknown): number {
   return QUALITIES.reduce((best, q) => (Math.abs(q - n) < Math.abs(best - n) ? q : best));
 }
 
-/** The resizer is saturated. The response says when to try again. */
-export class BusyResizing extends ServiceUnavailableException {
-  constructor() {
-    super('Busy resizing — retry shortly');
-  }
-}
-
-/**
- * A counting semaphore with a bounded, deadline-limited line: the resize is the
- * scarce resource, not the request.
- *
- * A finished job hands its slot straight to the next in line instead of freeing it,
- * so a request arriving in between can never take it and push the count past the
- * limit — which the first version allowed.
- */
-export class Gate {
-  private active = 0;
-  private readonly line: { admit: () => void; timer: NodeJS.Timeout }[] = [];
-
-  constructor(private readonly limits = { active: MAX_ACTIVE, waiting: MAX_WAITING, waitMs: MAX_WAIT_MS }) {}
-
-  async run<T>(work: () => Promise<T>): Promise<T> {
-    if (this.active < this.limits.active) this.active++;
-    else await this.wait();
-    try {
-      return await work();
-    } finally {
-      const next = this.line.shift();
-      if (next) {
-        clearTimeout(next.timer);
-        next.admit(); // the slot passes on; `active` is unchanged
-      } else {
-        this.active--;
-      }
-    }
-  }
-
-  get load() {
-    return { active: this.active, waiting: this.line.length };
-  }
-
-  private wait(): Promise<void> {
-    if (this.line.length >= this.limits.waiting) return Promise.reject(new BusyResizing());
-    return new Promise((resolve, reject) => {
-      const entry = {
-        admit: resolve,
-        timer: setTimeout(() => {
-          const at = this.line.indexOf(entry);
-          if (at !== -1) this.line.splice(at, 1);
-          reject(new BusyResizing());
-        }, this.limits.waitMs),
-      };
-      this.line.push(entry);
-    });
-  }
-}
-
 /**
  * Resized images for apps/web/src/lib/images.js.
  *
@@ -134,17 +51,53 @@ export class Gate {
  * supports decodes it, and one output per URL is what lets CloudFront cache it on
  * the query string alone.
  *
- * Served at /api/img/<bucket>/<path>; the site's CloudFront distribution caches it
- * for a year, which is safe because upload paths are random and never reused.
+ * On the live site a CloudFront function turns /api/img/<bucket>/<path>?width&quality
+ * into a stored file, media/v/<bucket>/<path>/w<width>-q<quality>.webp, and serves it
+ * from S3. Only when that file is missing does CloudFront fail over to `variant`
+ * below, which makes it, stores it and serves it — so each size is rendered once,
+ * ever, instead of once per CloudFront edge (the US-visitor slowness of Dec 2026).
+ * `resize` is the original on-demand route, kept for local development and anything
+ * that still calls the API directly.
  */
 @ApiTags('Media')
 @Controller('img')
 export class ImageController {
-  private readonly gate = new Gate();
+  private readonly variants: ImageVariants;
 
-  private readonly logger = new Logger('ImageController');
+  constructor(
+    private media: MediaStorage,
+    @Optional() variants?: ImageVariants,
+  ) {
+    this.variants = variants ?? new ImageVariants(media);
+  }
 
-  constructor(private media: MediaStorage) {}
+  /** The one resize slot, shared with upload pregeneration. */
+  get gate(): Gate {
+    return this.variants.gate;
+  }
+
+  set gate(gate: Gate) {
+    (this.variants as { gate: Gate }).gate = gate;
+  }
+
+  // Reached only through CloudFront's failover, when S3 has no stored file. The
+  // request comes from the Origin Shield, not the visitor, so a per-IP limit would
+  // throttle every visitor together; the work is bounded instead by the gate and by
+  // the fixed set of sizes, each of which is made once and stored.
+  // Declared before `resize` so the `v` path is not taken for a bucket name.
+  @Public()
+  @SkipThrottle()
+  @Get('v/:bucket/*')
+  @ApiOperation({ summary: 'A missing pre-made image variant: render, store and serve it' })
+  async variant(@Param('bucket') bucket: string, @Param('0') rest: string, @Res() res: Response) {
+    const wanted = this.media.enabled ? parseVariantPath(bucket, rest) : null;
+    if (!wanted) throw new NotFoundException();
+    const out = await this.variants
+      .make(wanted.bucket, wanted.path, wanted.width, wanted.quality)
+      .catch((err: Error) => refuse(err, res));
+    if (!out) throw new NotFoundException();
+    send(res, out);
+  }
 
   // Only cache misses reach here — CloudFront answers repeats — so this is a ceiling
   // on how fast one visitor can make the server render, not on how fast a page loads.
@@ -175,41 +128,25 @@ export class ImageController {
       return;
     }
 
-    const out = await this.gate
-      .run(async () => {
-        // Fetched inside the gate, so a request waiting in line holds no image.
-        const original = await this.media.get(bucket, path);
-        if (!original) return null;
-        return sharp(original, { failOn: 'none', limitInputPixels: MAX_INPUT_PIXELS })
-          .rotate() // honour EXIF orientation before the metadata is stripped
-          .resize({ width: w, fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: q })
-          .toBuffer()
-          .catch((err: Error) => {
-            // Over the pixel limit, or not an image at all: the request, not the server.
-            // The libvips text goes to the log, not the response (security audit L2).
-            this.logger.warn(`Cannot resize ${bucket}/${path}: ${err.message}`);
-            throw new UnprocessableEntityException('Cannot resize this image');
-          });
-      })
-      .catch((err: Error) => {
-        if (err instanceof BusyResizing) {
-          // no-store: a refusal says nothing about the image, and CloudFront would
-          // otherwise replay this 503 to every visitor at that edge for its
-          // error-caching TTL.
-          res.set({ 'Retry-After': String(RETRY_AFTER_SECONDS), 'Cache-Control': 'no-store' });
-        }
-        throw err;
-      });
+    const out = await this.variants.resize(bucket, path, w, q).catch((err: Error) => refuse(err, res));
     if (!out) throw new NotFoundException();
-
-    res
-      .status(200)
-      .set({
-        'Content-Type': 'image/webp',
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'Content-Length': String(out.length),
-      })
-      .end(out);
+    send(res, out);
   }
+}
+
+function send(res: Response, out: Buffer) {
+  res
+    .status(200)
+    .set({ 'Content-Type': 'image/webp', 'Cache-Control': CACHE_FOREVER, 'Content-Length': String(out.length) })
+    .end(out);
+}
+
+function refuse(err: Error, res: Response): never {
+  if (err instanceof BusyResizing) {
+    // no-store: a refusal says nothing about the image, and CloudFront would
+    // otherwise replay this 503 to every visitor at that edge for its
+    // error-caching TTL.
+    res.set({ 'Retry-After': String(RETRY_AFTER_SECONDS), 'Cache-Control': 'no-store' });
+  }
+  throw err;
 }

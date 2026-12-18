@@ -464,7 +464,6 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                 buildingLabel={current.label}
                 selectedLabel={selectedLabel}
                 onSelectUnit={openUnit}
-                height="h-[440px] sm:h-[480px]"
                 fallback={
                   <>
                     {current.plan ? (

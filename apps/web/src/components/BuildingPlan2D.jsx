@@ -1,33 +1,31 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInView } from 'motion/react'
-import ErrorBoundary from './ErrorBoundary'
-import { useViewerState } from './floorplan/useViewerState'
-import { getBuildings } from '../lib/units'
+import { getBuildings, formatArea, formatUnitLabel } from '../lib/units'
 import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../lib/siteModel'
-import { buildingIndexes, planSelection, unitLabelAt } from '../lib/buildingPlan'
+import { buildingKey } from '../lib/propertyInfo'
+import { planSelection } from '../lib/buildingPlan'
+import { layoutPlan, labelMode } from '../lib/planGeometry'
+import { BUILDING_HEX, unitStatusMeta } from '../lib/unitStatus'
+import { sized } from '../lib/images'
 
 /**
- * One building of a site model, drawn as the live 2D plan: the same top-down
- * view the property page's "View 2D plan" opens, with every other building
- * hidden and the road kept for orientation.
+ * One building of a site model as a fixed 2D plan, for the info page.
  *
- * It replaces a static floor-plan sheet, which went stale the day a unit
- * sold, and the blank "no floor plan" frame wherever no sheet was published.
- * The colours come from the property's unit data — what the website admin and
- * the Prime tracker sync write — so a unit marked sold or leased there shows
- * as such here on the next page load, with nothing to re-export.
+ * Drawn as SVG from the model's own shapes (planFootprints.js), not through the
+ * 3D viewer: it does not pan, zoom or turn — the whole building is always in
+ * frame, turned so its long side runs top to bottom — and each unit's box is
+ * big enough to carry what a visitor reads a leasing plan for: the unit number,
+ * its size and, where it is let, the tenant's logo or name. Colours and all
+ * three come from the property's unit data, which the website admin and the
+ * Prime tracker sync write, so a unit sold or leased there shows here on the
+ * next page load.
  *
- * Every building the model draws gets its plan, including one drawn only as a
- * shell (Centro Plaza's 1, 3, 4 and 7): the outline still shows where it sits
- * and which way it faces, and the unit list beside it carries the rest. A tap
- * on one of its units is reported through `onSelectUnit(label)` — the page
- * shows that unit's details in place rather than navigating away — and
- * `selectedLabel` is what the plan highlights.
- *
- * `fallback` (the static sheet, or an empty frame) shows only when the plan
- * cannot be drawn: no site model, the building not in it, no WebGL, or the
- * model failing to load. While it can, a "Loading floor plan" placeholder
- * holds the frame until it is drawn.
+ * A building drawn only as a shell (Centro Plaza's 1, 3, 4 and 7) still gets its
+ * outline and name; the unit list beside it carries the rest. A tap on a unit is
+ * reported through `onSelectUnit(label)` and `selectedLabel` is outlined.
+ * `fallback` (the published sheet, or an empty frame) shows only when the plan
+ * cannot be drawn: no site model, the building not in it, or the model failing
+ * to load.
  */
 export default function BuildingPlan2D({
   property,
@@ -35,7 +33,8 @@ export default function BuildingPlan2D({
   selectedLabel = null,
   onSelectUnit,
   fallback = null,
-  height = 'h-[420px] sm:h-[480px]',
+  // Tallest the frame may grow; a long terrace is fitted inside it.
+  maxHeight = 640,
 }) {
   const ref = useRef(null)
   // Started once the plan is near the screen: the model is a few MB, and a
@@ -43,47 +42,68 @@ export default function BuildingPlan2D({
   const near = useInView(ref, { once: true, margin: '300px 0px' })
 
   const siteModel = getSiteModel(property)
+  const modelUrl = siteModel?.url ?? null
   const buildings = useMemo(() => getBuildings(property), [property])
   const entries = useMemo(() => {
     if (!hasSiteModel(property)) return []
     return toViewerEntries(reconcileSite(siteModel?.meshNames ?? [], buildings, siteModel))
   }, [property, siteModel, buildings])
 
-  const { indexes, meshes, unitCount } = useMemo(() => buildingIndexes(entries, buildingLabel), [entries, buildingLabel])
-  const selection = useMemo(
-    () => planSelection(entries, buildingLabel, selectedLabel),
-    [entries, buildingLabel, selectedLabel],
-  )
+  // This building's shapes: its units, and any part of it the model tags as the
+  // building itself (a shell, or a block with no unit bound to it).
+  const own = useMemo(() => {
+    const key = buildingKey(buildingLabel)
+    return entries.filter(
+      (e) => (e.kind === 'unit' || e.kind === 'building') && e.building && buildingKey(e.building.building) === key,
+    )
+  }, [entries, buildingLabel])
 
-  const modelUrl = siteModel?.url ?? null
-  const usable = Boolean(modelUrl) && indexes.length > 0 && !/^https?:\/\/(localhost|127\.0\.0\.1)/.test(modelUrl)
-  const viewer = useViewerState(modelUrl)
-  const { Viewer, activate, activated, failure } = viewer
+  const usable = Boolean(modelUrl) && own.length > 0
+  const [state, setState] = useState({ url: null, footprints: null, failed: false })
 
   useEffect(() => {
-    if (near && usable && !activated && !failure) activate()
-  }, [near, usable, activated, failure, activate])
+    if (!near || !usable) return undefined
+    let live = true
+    const names = new Set(own.map((e) => e.meshName))
+    import('./floorplan/planFootprints')
+      .then(({ loadFootprints }) => loadFootprints(modelUrl, names))
+      .then(
+        (footprints) => live && setState({ url: modelUrl, footprints, failed: false }),
+        () => live && setState({ url: modelUrl, footprints: null, failed: true }),
+      )
+    return () => {
+      live = false
+    }
+  }, [near, usable, modelUrl, own])
 
-  // Plan only on this page: the viewer's own loading screen talks about a 3D
-  // model, so it is hidden below and this one stands in until the plan is drawn.
-  const [ready, setReady] = useState(false)
+  const plan = useMemo(() => {
+    if (!state.footprints) return null
+    const shapes = own.map((e) => ({ index: e.index, kind: e.kind, points: state.footprints.get(e.meshName) ?? [] }))
+    const laid = layoutPlan(shapes)
+    if (!laid) return null
+    const byIndex = new Map(own.map((e) => [e.index, e]))
+    return { ...laid, shapes: laid.shapes.map((s) => ({ ...s, entry: byIndex.get(s.index) })) }
+  }, [state.footprints, own])
 
-  const onSelect = (index) => {
-    const label = unitLabelAt(entries, buildingLabel, index)
-    if (label != null) onSelectUnit?.(label)
-  }
+  // The frame's width on screen, so the drawing is fitted to it and each box
+  // knows how much it can hold.
+  const [frameWidth, setFrameWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const observer = new ResizeObserver(([entry]) => setFrameWidth(entry.contentRect.width))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
-  const orientation = Number.isFinite(siteModel?.orientation) ? siteModel.orientation : null
+  const selected = useMemo(() => {
+    if (selectedLabel == null) return null
+    const hit = planSelection(entries, buildingLabel, selectedLabel)
+    return hit.length === 1 ? hit[0] : null
+  }, [entries, buildingLabel, selectedLabel])
 
-  // One placeholder for every wait: before the plan starts, while its code
-  // arrives, and while the model is drawn. Over the viewer once it is mounted;
-  // standing in for it, at its height, before then.
-  const loading = (over) => (
-    <div
-      className={`pointer-events-none grid place-items-center rounded-2xl border border-[var(--color-line-inv)] bg-charcoal ${
-        over ? 'absolute inset-0 z-30' : `relative w-full ${height}`
-      }`}
-    >
+  const loading = (
+    <div className="relative grid h-[420px] w-full place-items-center rounded-2xl border border-[var(--color-line-inv)] bg-charcoal">
       <div role="status" className="flex w-48 flex-col items-center gap-3 text-center">
         <span className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-bone-2">Loading floor plan</span>
         <span className="relative h-1 w-full overflow-hidden rounded-full bg-white/10">
@@ -93,45 +113,169 @@ export default function BuildingPlan2D({
     </div>
   )
 
+  const settled = state.url === modelUrl
+  let body
+  if (!usable || (settled && (state.failed || (state.footprints && !plan)))) body = fallback
+  else if (!settled || !plan) body = loading
+  else {
+    body = (
+      <Plan
+        plan={plan}
+        frameWidth={frameWidth}
+        maxHeight={maxHeight}
+        selected={selected}
+        onSelectUnit={onSelectUnit}
+        buildingLabel={buildingLabel}
+      />
+    )
+  }
+
   return (
-    // The info page is a 2D plan and nothing else, so the viewer's 3D switch,
-    // its "Loading 3D model" screen and its compass (with the "faces north"
-    // line under it) are hidden here, from this wrapper. The shared viewer and
-    // the property page keep all three.
-    <div
-      ref={ref}
-      className="relative flex min-w-0 flex-1 flex-col [&_[aria-label^=Compass]]:hidden [&_[aria-label^=Switch]]:hidden [&_.bg-surface-alt:has(>[role=status])]:hidden"
-    >
-      {!usable || failure ? (
-        fallback
-      ) : !activated ? (
-        loading(false)
-      ) : (
-        <ErrorBoundary key={viewer.attempt} onError={(error) => viewer.fail(error, 'chunk')}>
-          <Suspense fallback={loading(false)}>
-            <Viewer
-              url={modelUrl}
-              siteEntries={entries}
-              selection={selection}
-              homeIndexes={indexes}
-              focusMeshes={meshes}
-              isolateFocus
-              onSelect={onSelect}
-              // Unit numbers where the model has units; the building's own name
-              // on a shell, which would otherwise be an unlabelled block.
-              labelKinds={unitCount > 0 ? ['unit'] : ['building']}
-              fixedZoom
-              groundless
-              orientation={orientation}
-              onError={viewer.fail}
-              onModelReady={() => setReady(true)}
-              defaultMode="2d"
-              height={height}
-            />
-            {!ready && loading(true)}
-          </Suspense>
-        </ErrorBoundary>
-      )}
+    <div ref={ref} className="relative flex min-w-0 flex-1 flex-col">
+      {body}
     </div>
+  )
+}
+
+const INSET = 16 // px of frame around the drawing
+
+function Plan({ plan, frameWidth, maxHeight, selected, onSelectUnit, buildingLabel }) {
+  // Fitted, never moved: as wide as the frame allows, unless that would make a
+  // long building taller than `maxHeight`, in which case the height decides.
+  const room = Math.max(frameWidth - INSET * 2, 0)
+  const scale = room ? Math.min(room / plan.width, (maxHeight - INSET * 2) / plan.height) : 0
+  const width = plan.width * scale
+  const height = plan.height * scale
+  const units = plan.shapes.filter((s) => s.kind === 'unit').length
+  const shell = units === 0
+  const points = (s) => s.polygon.map((p) => p.join(',')).join(' ')
+
+  return (
+    <div
+      className="relative grid w-full place-items-center rounded-2xl border border-[var(--color-line-inv)] bg-charcoal"
+      style={{ padding: INSET, minHeight: 320 }}
+    >
+      <div className="relative" style={{ width, height }}>
+        <svg
+          viewBox={`0 0 ${plan.width} ${plan.height}`}
+          width={width}
+          height={height}
+          role="img"
+          aria-label={`${buildingLabel} floor plan${shell ? '' : `, ${units} units. The list below has each unit's details.`}`}
+          className="block"
+        >
+          {plan.shapes.map((s) => {
+            const unit = s.kind === 'unit' ? s.entry?.unit : null
+            return (
+              <polygon
+                key={s.index}
+                points={points(s)}
+                fill={unit ? unitStatusMeta(unit.status).hex : BUILDING_HEX}
+                stroke="#0d1418"
+                strokeWidth={1.25}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+                className={unit ? 'cursor-pointer transition-[filter] hover:brightness-110' : undefined}
+                onClick={unit ? () => onSelectUnit?.(unit.label) : undefined}
+              />
+            )
+          })}
+          {/* The selected unit outlined again on top, so its neighbours'
+              edges do not half-cover the outline. */}
+          {plan.shapes
+            .filter((s) => s.index === selected)
+            .map((s) => (
+              <polygon
+                key="selected"
+                points={points(s)}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={3}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
+              />
+            ))}
+        </svg>
+
+        {/* Labels as HTML over the drawing: real text at a readable size, laid
+            out to whatever each box has room for. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {plan.shapes.map((s) =>
+            s.kind === 'unit' && s.entry?.unit ? (
+              <UnitLabel key={s.index} shape={s} unit={s.entry.unit} scale={scale} plan={plan} />
+            ) : shell ? (
+              <BoxLabel key={s.index} shape={s} plan={plan}>
+                <span className="rounded-full bg-void/85 px-2 py-0.5 font-body text-[11px] font-bold tracking-[0.08em] text-bone">
+                  {s.entry?.building?.building ?? buildingLabel}
+                </span>
+              </BoxLabel>
+            ) : null,
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A box over a shape's bounds, in percentages of the drawing. */
+function BoxLabel({ shape, plan, children, className = '' }) {
+  const { x, y, w, h } = shape.box
+  return (
+    <div
+      className={`absolute flex flex-col items-center justify-center overflow-hidden ${className}`}
+      style={{
+        left: `${(x / plan.width) * 100}%`,
+        top: `${(y / plan.height) * 100}%`,
+        width: `${(w / plan.width) * 100}%`,
+        height: `${(h / plan.height) * 100}%`,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function UnitLabel({ shape, unit, scale, plan }) {
+  const mode = labelMode(shape.box.w * scale, shape.box.h * scale)
+  const area = formatArea(unit.size)
+  const tenantName = String(unit.tenant ?? '').trim()
+  const logo = String(unit.logo ?? '').trim()
+
+  // The tenant's mark on a white chip (most logos are dark artwork), else its name.
+  const tenant = logo ? (
+    <img src={sized(logo, 160)} alt="" className="h-5 w-auto max-w-[85%] rounded-sm bg-white object-contain px-1 py-0.5" />
+  ) : tenantName ? (
+    <span className="max-w-full truncate font-body text-[10px] font-semibold leading-tight text-[#0d1418]/80">{tenantName}</span>
+  ) : null
+
+  const number = (
+    <span className="font-display text-[13px] font-bold leading-none tabular-nums text-[#0d1418]">
+      {formatUnitLabel(unit.label)}
+    </span>
+  )
+  const size = area ? (
+    <span className="whitespace-nowrap font-body text-[10px] font-medium leading-none tabular-nums text-[#0d1418]/75">
+      {area}
+    </span>
+  ) : null
+
+  if (mode === 'row') {
+    return (
+      <BoxLabel shape={shape} plan={plan} className="px-2">
+        <span className="flex w-full items-center gap-2">
+          {number}
+          <span className="flex min-w-0 flex-1 justify-center">{tenant}</span>
+          {size}
+        </span>
+      </BoxLabel>
+    )
+  }
+  return (
+    <BoxLabel shape={shape} plan={plan} className="gap-0.5 px-1 text-center">
+      {mode === 'full' && tenant}
+      {number}
+      {(mode === 'full' || mode === 'compact') && size}
+    </BoxLabel>
   )
 }

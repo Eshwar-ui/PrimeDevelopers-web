@@ -307,3 +307,21 @@ test('clear height: a bare number is feet, anything else is kept as written', ()
   assert.equal(formatClearHeight('  '), null)
   assert.equal(formatClearHeight(undefined), null)
 })
+
+test('findUnitByLabel: a label that is part of a combined unit finds the combined unit', async () => {
+  const { findUnitByLabel } = await import('../src/lib/units.js')
+  const units = [
+    { index: 0, label: '605' },
+    { index: 1, label: '606+608' },
+    { index: 2, label: '6080' },
+  ]
+  // Shapes in the model are bound to 606 and 608 separately; the unit list
+  // holds them as one let. Both should colour as that unit.
+  assert.equal(findUnitByLabel(units, '606')?.label, '606+608')
+  assert.equal(findUnitByLabel(units, '608')?.label, '606+608')
+  // An exact label always wins, and a part never matches inside a longer number.
+  assert.equal(findUnitByLabel(units, '605')?.label, '605')
+  assert.equal(findUnitByLabel(units, '6080')?.label, '6080')
+  assert.equal(findUnitByLabel(units, '60'), null)
+  assert.equal(findUnitByLabel(units, '607'), null)
+})

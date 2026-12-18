@@ -1,5 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
+import { useHead } from '../hooks/useHead'
+import { brandedTitle } from '../lib/seo'
 
 // "404" set in building blocks: each digit is a 4 x 7 grid of cells, and each
 // cell is a block with two bays of four storeys of windows.
@@ -78,6 +80,16 @@ function Digit({ glyph, x, seed }) {
 }
 
 export default function NotFoundPage() {
+  // Unknown addresses are served index.html with a 200, so without this the page
+  // keeps the home page's title and `index, follow`, and a crawler that follows a
+  // mistyped link files it as a second copy of the home page. RouteHead says
+  // nothing for paths outside its table; this is the 404's own head.
+  useHead({
+    title: brandedTitle('Page not found'),
+    description: 'This address does not match a page on The Prime Developer.',
+    robots: 'noindex, nofollow',
+  })
+
   return (
     <section data-band="dark" className="relative min-h-[100svh] overflow-hidden bg-[#071116] text-bone">
       <h1 className="sr-only">404 — page not found</h1>

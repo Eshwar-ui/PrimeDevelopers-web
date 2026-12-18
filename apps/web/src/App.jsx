@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Routes, Route, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -104,7 +104,14 @@ import RequireAuth from './admin/RequireAuth'
 // Tagged as a light band like any other section, because for the moment it is
 // on screen it *is* the page. Without it the navbar spends the chunk download
 // dressed for a dark ground it is no longer standing on.
+//
+// It also goes to the top as it mounts. It replaces the outgoing page the
+// moment a new route's code has to be fetched, and the document shrinks to
+// this one screen plus the footer — so a reader who was halfway down the old
+// page had the browser clamp them to the bottom and stared at the footer
+// until the chunk arrived (up to two seconds on a phone).
 function RouteFallback() {
+  useLayoutEffect(() => scrollToNow(0), [])
   return <div data-band="light" className="min-h-[100svh] bg-base" />
 }
 
@@ -393,7 +400,18 @@ function PublicSite() {
             page twice. */}
         <RouteHead />
         <RouteBoundary name="route" resetKey={location.pathname}>
-          <AnimatePresence mode={sharedPropertyTransition ? 'sync' : 'wait'} initial={false}>
+          <AnimatePresence
+            mode={sharedPropertyTransition ? 'sync' : 'wait'}
+            initial={false}
+            // To the top the instant the old page has gone, before the new
+            // one mounts. In that gap <main> is one screen tall, so without
+            // this the browser clamps the scroll to the footer, and the
+            // reader watched the footer until the next page arrived. Back and
+            // Forward still land where the reader was: ScrollTop restores
+            // that position once the page mounts. Not under `sync`, where the
+            // exit ends after the new page has already placed itself.
+            onExitComplete={sharedPropertyTransition ? undefined : () => scrollToNow(0)}
+          >
             <motion.div
               key={location.pathname}
               initial={reduced ? false : PAGE.initial}

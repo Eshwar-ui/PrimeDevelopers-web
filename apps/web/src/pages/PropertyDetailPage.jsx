@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
+import DataPending from '../components/DataPending'
 import CountUp from '../components/CountUp'
-import { rise, stagger, inViewOnce, cardRise, cardStagger } from '../lib/motion'
-import { useProperty, useSection } from '../context/ContentContext'
+import { rise, stagger, inViewOnce } from '../lib/motion'
+import { useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
 import { useSectionNav } from '../hooks/useSectionNav'
 import PrimePill from '../components/PrimePill'
 import FloorPlanSection from '../components/FloorPlanSection'
@@ -12,6 +13,8 @@ import { hasSiteModel } from '../lib/siteModel'
 import { imageAlt, sized } from '../lib/images'
 import { coverImage } from '../lib/covers'
 import { usePropertyHead } from '../hooks/usePropertyHead'
+import { countBuilding } from '../lib/unitTotals'
+import { isComingSoon } from '../lib/propertyStatus'
 import Prose from '../components/Prose'
 import PropertyPricingTables from '../components/PropertyPricingTables'
 import PropertyLots from '../components/PropertyLots'
@@ -20,75 +23,17 @@ import { scrollToElement } from '../lib/scrollToElement'
 import PropertyHero from '../components/PropertyHero'
 import PropertyGallery from '../components/PropertyGallery'
 import PropertyDetailNav from '../components/PropertyDetailNav'
-import { buildingFromResourceLabel } from '../lib/investment'
-import { resourceKind } from '../lib/resourceKinds'
-import { marketplaceLogo } from '../lib/marketplaceLogos'
+import SectionTag from '../components/SectionTag'
+import HighlightCards from '../components/HighlightCards'
+import ResourceSection from '../components/ResourceSection'
 
 
 const PROPERTY_GALLERY_LIMIT = 3
 
-// Eyebrow section label with the accent dash, matching the site system.
-//
-// `inv` means "on one of the two dark bands", not "dark mode" — the light
-// variant reads role tokens and follows the theme, while the dark one is fixed,
-// because the bands it sits on are dark in both themes by design.
-function SectionTag({ children, tone = 'light' }) {
-  const inv = tone === 'inv'
-  return (
-    <div className="flex items-center gap-4">
-      <span aria-hidden className={`h-px w-10 shrink-0 ${inv ? 'bg-accent-soft' : 'bg-accent'}`} />
-      <span
-        className={`font-body text-[13px] font-bold uppercase tracking-[0.28em] ${
-          inv ? 'text-bone/80' : 'text-content/70'
-        }`}
-      >
-        {children}
-      </span>
-    </div>
-  )
-}
-
-// Glyphs for the highlight rows. The titles are free text an admin typed, so
-// the icon is chosen by what the title says and falls back to a neutral mark.
-const HIGHLIGHT_ICONS = [
-  [/\b(expansive|project|size|acre|sq|square|area)\b/i, 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5'],
-  [/\b(mezzanine|floor|plan|layout|level)\b/i, 'M3 3h18v18H3zM3 9h18M9 9v12'],
-  [/\b(premium|feature|balcon|glass|finish)\b/i, 'M12 3l2.2 5.6L20 10l-4.4 3.4L16.8 19 12 16l-4.8 3 1.2-5.6L4 10l5.8-1.4z'],
-  [/\b(traffic|location|road|access|highway|hwy)\b/i, 'M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
-  [/\b(park|vehicle|car)\b/i, 'M3 13l2-6h14l2 6v6h-3v-2H6v2H3zM7 16h.01M17 16h.01'],
-  [/\b(own|lease|buy|sale|invest\w*)\b/i, 'M14 7a4 4 0 1 1-3.7 5.5L3 20v-3h2v-2h2l2.3-2.3A4 4 0 0 1 14 7zM15.5 8.5h.01'],
-  [/\b(demographic\w*|household\w*|population|people)\b/i, 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11a2.5 2.5 0 1 0 0-5M17.5 20a5 5 0 0 0-2.5-4.3'],
-  [/\b(zoning|zoned|zone|permit\w*)\b/i, 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-]
-const HIGHLIGHT_FALLBACK = 'M12 4l8 8-8 8-8-8 8-8Z'
-
-const TILE_TONES = [
-  'bg-content/6 text-content/70',
-  'bg-[color-mix(in_srgb,var(--color-status-available)_14%,transparent)] text-[var(--color-status-available)]',
-  'bg-prime-soft text-accent',
-  'bg-[color-mix(in_srgb,var(--color-ember)_16%,transparent)] text-ember',
-]
-
-function HighlightIcon({ title }) {
-  const match = HIGHLIGHT_ICONS.find(([test]) => test.test(title ?? ''))
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d={match ? match[1] : HIGHLIGHT_FALLBACK} />
-    </svg>
-  )
-}
 export default function PropertyDetailPage() {
   const { slug } = useParams()
   const property = useProperty(slug)
+  const loaded = usePropertiesLoaded()
   const t = useSection('property_detail_page')
   const go = useSectionNav()
   const [searchParams] = useSearchParams()
@@ -148,6 +93,10 @@ export default function PropertyDetailPage() {
     hasScrolled.current = true
     cancelScroll.current = scrollToElement(section)
   }, [property, linkedBuilding, linkedUnit])
+
+  // Nothing to say yet: on a slow connection this page used to announce
+  // "Property not found" until the list arrived.
+  if (!property && !loaded) return <DataPending of="properties" />
 
   if (!property) {
     return (
@@ -220,7 +169,7 @@ export default function PropertyDetailPage() {
   const floorIntro = d?.floorPlans?.intro?.heading && (
     // Uncapped, like the plan and rail beneath it: capped to 1560 it started
     // 80px right of the content it introduces on a 1920 screen.
-    <div className="mb-10 pt-8 md:mb-12 md:pt-12">
+    <div className="mb-10 md:mb-12">
       <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
         {d.floorPlans.intro.heading}
       </h2>
@@ -491,249 +440,6 @@ export default function PropertyDetailPage() {
         </section>
       )}
 
-      {/* ── Tenants ─────────────────────────────────────────────── */}
-      {d?.tenants?.length > 0 && (
-        <section data-band="light" className="border-y border-[var(--color-line)] bg-base px-gutter py-16 md:py-20">
-          <div className="mx-auto max-w-[1560px]">
-            <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,.55)]">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {d.tenants.map((logo, i) => (
-                  <div
-                    key={i}
-                    className="group flex aspect-[1.7] items-center justify-center border-b border-r border-black/10 p-5 transition-colors duration-300 hover:bg-prime-soft"
-                  >
-                    <img
-                      src={logo}
-                      alt={imageAlt(property, logo)}
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-[58%] max-w-[78%] object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Property highlights */}
-      {d?.highlights?.heading && (
-        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter pb-8 pt-16 md:pb-10 md:pt-20">
-          <div className="mx-auto grid max-w-[1560px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-            <motion.div
-              variants={stagger}
-              initial="hidden"
-              whileInView="show"
-              viewport={inViewOnce}
-            >
-              <motion.div variants={rise} className="flex items-center gap-4">
-                <span aria-hidden className="h-px w-10 shrink-0 bg-accent" />
-                <span className="font-body text-[13px] font-bold uppercase tracking-[0.22em] text-content/70">
-                  {t.highlightsEyebrow}
-                </span>
-              </motion.div>
-              <motion.h2
-                variants={rise}
-                className="mt-6 font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]"
-              >
-                {d.highlights.heading}
-              </motion.h2>
-              <motion.div
-                variants={rise}
-                // 48ch left the paragraph stopping at ~60% of its column on a
-                // wide screen; from lg the column is wide enough to carry more.
-                className="mt-6 max-w-[48ch] font-body text-[16px] leading-[1.7] text-content/70 lg:max-w-[72ch]"
-              >
-                <Prose text={d.highlights.body} />
-              </motion.div>
-              {d.highlights.bigStats?.length > 0 && (
-                <motion.div variants={rise} className="mt-10 flex flex-wrap gap-12">
-                  {d.highlights.bigStats.map((s, i) => (
-                    <div key={`${s.label ?? ''}-${i}`} className="flex flex-col gap-1.5">
-                      <CountUp
-                        value={s.value}
-                        className="numeral text-[2.4rem] leading-none text-content"
-                      />
-                      <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                        {s.label}
-                      </span>
-                    </div>
-                  ))}
-                </motion.div>
-              )}
-            </motion.div>
-
-            {d.highlights.cards?.length > 0 && (
-              <motion.div
-                variants={stagger}
-                initial="hidden"
-                whileInView="show"
-                viewport={inViewOnce}
-                className="rounded-2xl border border-[var(--color-line)] bg-surface px-7 md:px-8"
-              >
-                {d.highlights.cards.map((c, i) => (
-                  <motion.div
-                    key={`${c.title ?? ''}-${i}`}
-                    variants={rise}
-                    className={`group -mx-4 flex items-start justify-between gap-6 rounded-xl px-4 py-6 transition-colors duration-300 hover:bg-content/4 ${
-                      i > 0 ? 'border-t border-dashed border-[var(--color-line)]' : ''
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <h3 className="font-display text-[1.15rem] font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
-                        {c.title}
-                      </h3>
-                      <p className="mt-1.5 font-body text-[15px] leading-relaxed text-content/70">
-                        {c.body}
-                      </p>
-                    </div>
-                    <span
-                      aria-hidden
-                      className={`grid size-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:scale-110 ${
-                        TILE_TONES[i % TILE_TONES.length]
-                      }`}
-                    >
-                      <HighlightIcon title={c.title} />
-                    </span>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </div>
-        </section>
-      )}
-      {/* ── Floor plans ──────────────────────────────────────── */}
-      {/* A property with a tagged whole-site model gets that instead of the
-          per-building tabs below — see SiteModelSection.jsx. The per-building
-          path stays exactly as it is for every property that hasn't been
-          re-tagged onto a site model yet. */}
-      {hasSiteModel(property) && !isLand ? (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter pb-16 pt-8 md:pb-20 md:pt-10"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            {floorIntro}
-            <SiteModelSection property={property} />
-            <PropertyPricingTables pricing={d?.pricing} />
-          </div>
-        </section>
-      ) : d?.floorPlans?.buildings?.length > 0 && (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter pb-16 pt-8 md:pb-20 md:pt-10"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            {/* `floorPlans.heading` and `.body` are deliberately not rendered.
-                The design opens this section on the figures, and the stat cards
-                plus the building tabs already say what it is. The fields remain in
-                the CMS and on the record — editing them simply has no effect on
-                this page any more. A property that wants a heading here sets
-                `floorPlans.intro` instead, which no stale record carries. */}
-            {floorIntro}
-
-            {/* Four separate cards rather than the joined strip Overview uses.
-                These are properties of the building currently selected below, so
-                they have to look like they can change when the tab does — a
-                welded strip reads as a fixed masthead. `Building No.` is dropped:
-                the tabs directly beneath already name the building. */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                // A blank area reads as "—", not " sq ft". Unit count falls back
-                // to the building's own unit records.
-                ['Total Area', d.floorPlans.buildings[tab].area ? `${d.floorPlans.buildings[tab].area} sq ft` : '—'],
-                ['Total Units', d.floorPlans.buildings[tab].units ?? d.floorPlans.buildings[tab].unitList?.length ?? '—'],
-                ['Available Units', d.floorPlans.buildings[tab].available],
-                ['Parking', d.floorPlans.buildings[tab].parking],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-6 py-6 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7"
-                >
-                  <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
-                    {label}
-                  </span>
-                  <p className="mt-3 font-display text-[clamp(1.75rem,2.4vw,2.4rem)] font-bold uppercase leading-none tracking-[-0.025em] text-content">
-                    {value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {d.floorPlans.buildings.length > 1 && (
-              <div className="mt-4 flex max-w-full justify-start gap-2 overflow-x-auto pb-1">
-                {d.floorPlans.buildings.map((b, i) => (
-                  <button
-                    key={b.building}
-                    type="button"
-                    onClick={() => setTab(i)}
-                    aria-pressed={i === tab}
-                    className={`min-h-12 shrink-0 rounded-xl border bg-surface px-5 py-3 font-body text-[15px] font-medium shadow-[0_12px_24px_-18px_rgba(20,28,33,.65)] transition-all duration-300 ${
-                      i === tab
-                        ? 'border-accent text-accent ring-1 ring-accent/20'
-                        : 'border-[var(--color-line)] text-content hover:-translate-y-0.5 hover:border-content/30'
-                    }`}
-                  >
-                    {b.building}
-                  </button>
-                ))}
-              </div>
-            )}
-            {/* Interactive floor plan, or a placeholder until one is uploaded */}
-            <div className="mt-3">
-              {d.floorPlans.buildings[tab].planImage ||
-              d.floorPlans.buildings[tab].model?.url ||
-              d.floorPlans.buildings[tab].unitList?.length ? (
-                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} offer={d.offer} />
-              ) : (
-                <div className="flex h-[280px] items-center justify-center rounded-2xl border border-[var(--color-line)] bg-surface-alt md:h-[380px]">
-                  <span className="eyebrow text-content/70">
-                    Floor plan — {d.floorPlans.buildings[tab].building}
-                  </span>
-                </div>
-              )}
-            </div>
-            <PropertyPricingTables pricing={d?.pricing} />
-          </div>
-        </section>
-      )}
-      {/* No buildings on the record yet, but a rate sheet and an intro: the
-          section still opens on the intro and the pricing tables, without the
-          building figures and tabs that have nothing to describe. POW Leander
-          is the first such property — its building records are still to come. */}
-      {!hasSiteModel(property) &&
-        !isLand &&
-        !(d?.floorPlans?.buildings?.length > 0) &&
-        (d?.pricing?.units?.rows?.length > 0 || d?.pricing?.capRate?.rows?.length > 0) && (
-          <section
-            data-band="light"
-            id="floor-plans"
-            className="scroll-mt-24 bg-surface-alt px-gutter pb-16 pt-8 md:pb-20 md:pt-10"
-          >
-            <div className="mx-auto max-w-[1560px]">
-              {floorIntro}
-              <PropertyPricingTables pricing={d?.pricing} />
-            </div>
-          </section>
-        )}
-      {/* Land sold by the lot (Rio Ranch): no buildings, one card per lot.
-          Same id as the floor plans, so the section rail's "Availability" tab
-          and the hero's link land here. */}
-      {isLand && (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter pb-16 pt-8 md:pb-20 md:pt-10"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            <PropertyLots lots={d.lots} siteModel={d.siteModel} />
-          </div>
-        </section>
-      )}
-
       {/* ── Gateway for growth ───────────────────────────────────
           `bg-bone` / `text-ink` before this: fixed pigments, not role tokens.
           --color-bone is never overridden, so the section stayed a sheet of
@@ -873,9 +579,170 @@ export default function PropertyDetailPage() {
         </section>
       )}
 
+      {/* ── Floor plans ──────────────────────────────────────── */}
+      {/* Under every photograph on the page — the Location gallery, the tenants'
+          fronts and the facade strip — at the owner's request, 23 Dec 2026.
+
+          A property with a tagged whole-site model gets that instead of the
+          per-building tabs below — see SiteModelSection.jsx. The per-building
+          path stays exactly as it is for every property that hasn't been
+          re-tagged onto a site model yet. */}
+      {hasSiteModel(property) && !isLand ? (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            {floorIntro}
+            <SiteModelSection property={property} />
+            <PropertyPricingTables pricing={d?.pricing} />
+          </div>
+        </section>
+      ) : d?.floorPlans?.buildings?.length > 0 && (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            {/* `floorPlans.heading` and `.body` are deliberately not rendered.
+                The design opens this section on the figures, and the stat cards
+                plus the building tabs already say what it is. The fields remain in
+                the CMS and on the record — editing them simply has no effect on
+                this page any more. A property that wants a heading here sets
+                `floorPlans.intro` instead, which no stale record carries. */}
+            {floorIntro}
+
+            {/* Four separate cards rather than the joined strip Overview uses.
+                These are properties of the building currently selected below, so
+                they have to look like they can change when the tab does — a
+                welded strip reads as a fixed masthead. `Building No.` is dropped:
+                the tabs directly beneath already name the building. */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+              {[
+                ['Total Area', d.floorPlans.buildings[tab].area ? `${d.floorPlans.buildings[tab].area} sq ft` : null],
+                ['Total Units', countBuilding(d.floorPlans.buildings[tab]).total || null],
+                isComingSoon(property)
+                  ? ['Coming Soon', countBuilding(d.floorPlans.buildings[tab]).byStatus['coming-soon']]
+                  : ['Available Units', countBuilding(d.floorPlans.buildings[tab]).available],
+                ['Parking', d.floorPlans.buildings[tab].parking || null],
+                // A figure nobody has entered is left out, not shown as an empty card.
+              ].filter(([, value]) => value != null).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-6 py-6 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7"
+                >
+                  <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
+                    {label}
+                  </span>
+                  <p className="mt-3 font-display text-[clamp(1.75rem,2.4vw,2.4rem)] font-bold uppercase leading-none tracking-[-0.025em] text-content">
+                    {value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {d.floorPlans.buildings.length > 1 && (
+              <div className="mt-4 flex max-w-full justify-start gap-2 overflow-x-auto pb-1">
+                {d.floorPlans.buildings.map((b, i) => (
+                  <button
+                    key={b.building}
+                    type="button"
+                    onClick={() => setTab(i)}
+                    aria-pressed={i === tab}
+                    className={`min-h-12 shrink-0 rounded-xl border bg-surface px-5 py-3 font-body text-[15px] font-medium shadow-[0_12px_24px_-18px_rgba(20,28,33,.65)] transition-all duration-300 ${
+                      i === tab
+                        ? 'border-accent text-accent ring-1 ring-accent/20'
+                        : 'border-[var(--color-line)] text-content hover:-translate-y-0.5 hover:border-content/30'
+                    }`}
+                  >
+                    {b.building}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Interactive floor plan, or a placeholder until one is uploaded */}
+            <div className="mt-3">
+              {d.floorPlans.buildings[tab].planImage ||
+              d.floorPlans.buildings[tab].model?.url ||
+              d.floorPlans.buildings[tab].unitList?.length ? (
+                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} offer={d.offer} />
+              ) : (
+                <div className="flex h-[280px] items-center justify-center rounded-2xl border border-[var(--color-line)] bg-surface-alt md:h-[380px]">
+                  <span className="eyebrow text-content/70">
+                    Floor plan — {d.floorPlans.buildings[tab].building}
+                  </span>
+                </div>
+              )}
+            </div>
+            <PropertyPricingTables pricing={d?.pricing} />
+          </div>
+        </section>
+      )}
+      {/* No buildings on the record yet, but a rate sheet and an intro: the
+          section still opens on the intro and the pricing tables, without the
+          building figures and tabs that have nothing to describe. POW Leander
+          is the first such property — its building records are still to come. */}
+      {!hasSiteModel(property) &&
+        !isLand &&
+        !(d?.floorPlans?.buildings?.length > 0) &&
+        (d?.pricing?.units?.rows?.length > 0 || d?.pricing?.capRate?.rows?.length > 0) && (
+          <section
+            data-band="light"
+            id="floor-plans"
+            className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+          >
+            <div className="mx-auto max-w-[1560px]">
+              {floorIntro}
+              <PropertyPricingTables pricing={d?.pricing} />
+            </div>
+          </section>
+        )}
+      {/* Land sold by the lot (Rio Ranch): no buildings, one card per lot.
+          Same id as the floor plans, so the section rail's "Availability" tab
+          and the hero's link land here. */}
+      {isLand && (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            <PropertyLots property={property} lots={d.lots} siteModel={d.siteModel} />
+          </div>
+        </section>
+      )}
+
+      {/* ── Tenants ─────────────────────────────────────────────── */}
+      {d?.tenants?.length > 0 && (
+        <section data-band="light" className="border-y border-[var(--color-line)] bg-base px-gutter py-16 md:py-20">
+          <div className="mx-auto max-w-[1560px]">
+            <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,.55)]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {d.tenants.map((logo, i) => (
+                  <div
+                    key={i}
+                    className="group flex aspect-[1.7] items-center justify-center border-b border-r border-black/10 p-5 transition-colors duration-300 hover:bg-prime-soft"
+                  >
+                    <img
+                      src={logo}
+                      alt={imageAlt(property, logo)}
+                      loading="lazy"
+                      decoding="async"
+                      className="max-h-[58%] max-w-[78%] object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── Neighborhoods + map ──────────────────────────────── */}
       {d?.neighborhoods?.items?.length > 0 && (
-        <section data-band="light" className="bg-surface-alt px-gutter py-20 md:py-28">
+        <section data-band="light" className="border-t border-line bg-surface-alt px-gutter py-20 md:py-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{t.neighborhoodsLabel}</SectionTag>
             <h2 className="mt-6 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]">
@@ -1006,169 +873,65 @@ export default function PropertyDetailPage() {
         </section>
       )}
 
+      {/* Property highlights */}
+      {d?.highlights?.heading && (
+        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter pb-8 pt-16 md:pb-10 md:pt-20">
+          <div className="mx-auto grid max-w-[1560px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="show"
+              viewport={inViewOnce}
+            >
+              <motion.div variants={rise} className="flex items-center gap-4">
+                <span aria-hidden className="h-px w-10 shrink-0 bg-accent" />
+                <span className="font-body text-[13px] font-bold uppercase tracking-[0.22em] text-content/70">
+                  {t.highlightsEyebrow}
+                </span>
+              </motion.div>
+              <motion.h2
+                variants={rise}
+                className="mt-6 font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]"
+              >
+                {d.highlights.heading}
+              </motion.h2>
+              <motion.div
+                variants={rise}
+                // 48ch left the paragraph stopping at ~60% of its column on a
+                // wide screen; from lg the column is wide enough to carry more.
+                className="mt-6 max-w-[48ch] font-body text-[16px] leading-[1.7] text-content/70 lg:max-w-[72ch]"
+              >
+                <Prose text={d.highlights.body} />
+              </motion.div>
+              {d.highlights.bigStats?.length > 0 && (
+                <motion.div variants={rise} className="mt-10 flex flex-wrap gap-12">
+                  {d.highlights.bigStats.map((s, i) => (
+                    <div key={`${s.label ?? ''}-${i}`} className="flex flex-col gap-1.5">
+                      <CountUp
+                        value={s.value}
+                        className="numeral text-[2.4rem] leading-none text-content"
+                      />
+                      <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+                        {s.label}
+                      </span>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </motion.div>
+
+            <HighlightCards cards={d.highlights.cards} />
+          </div>
+        </section>
+      )}
+
       {/* ── Resources ────────────────────────────────────────────
           Last of the content sections, immediately before the footer's
           enquiry panel. These are the take-aways — flyers, the Crexi and
           LoopNet listings — and they belong at the end, once the page has
           made its case. Opening the page on them sent a visitor off-site
-          before they had seen the property.
-
-          The per-building CAP rate flyers are left out. They had their own
-          row of cards above these tiles, and the client asked for that row
-          to go. A CAP-rate label only counts as one if its building actually
-          exists; anything unmatched stays an ordinary tile. */}
-      {d?.resourceLinks?.length > 0 &&
-        (() => {
-          const buildings = d?.floorPlans?.buildings ?? []
-          const others = d.resourceLinks.filter(
-            (link) => link?.url && link?.label && !buildingFromResourceLabel(link.label, buildings),
-          )
-          // A property whose only resources were building flyers has no
-          // section left, rather than a heading over nothing.
-          if (!others.length) return null
-
-          return (
-            <section id="resources" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-20 md:py-28">
-              {/* Capped to the site measure like the overview and location
-                  bands. Uncapped, this was the one section still running to
-                  the window edge at 1800px while the sections either side of
-                  it stopped at 1560. */}
-              <div className="mx-auto max-w-[1560px]">
-                <SectionTag>{t.resourcesLabel}</SectionTag>
-                {t.resourcesHeading && (
-                  <h2 className="mt-6 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
-                    {t.resourcesHeading}
-                  </h2>
-                )}
-
-                {others.length > 0 && (
-                  <motion.div
-                    variants={cardStagger}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={inViewOnce}
-                    // Two rules, and both are needed.
-                    //
-                    // The column count is the item count, capped per rung —
-                    // not `auto-fit`, which derives its repetition from the
-                    // *max* track sizing function and so stretches a ceiling
-                    // into more tracks than there are tiles.
-                    //
-                    // The track carries a ceiling rather than being `1fr`,
-                    // so a property with one link gets a tile, not a banner
-                    // the width of the section.
-                    style={{
-                      '--sc-sm': Math.min(others.length, 2),
-                      '--sc-lg': Math.min(others.length, 3),
-                      '--sc-xl': Math.min(others.length, 5),
-                    }}
-                    className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-[repeat(var(--sc-sm),minmax(0,21rem))] lg:grid-cols-[repeat(var(--sc-lg),minmax(0,21rem))] xl:grid-cols-[repeat(var(--sc-xl),minmax(0,21rem))]"
-                  >
-                    {others.map((link, i) => {
-                      const kind = resourceKind(link.label, link.url)
-                      const { Icon, action: ActionIcon } = kind
-                      const logo = marketplaceLogo(link.label)
-
-                      return (
-                        <motion.a
-                          key={`other-${i}`}
-                          variants={cardRise}
-                          href={link.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          // Hugs its content rather than `justify-between`ing
-                          // the chip and the label to opposite ends of a tall
-                          // box. Stretched apart they read as two unrelated
-                          // marks; the tile is now as tall as what is in it.
-                          className="group flex min-w-0 flex-row items-center gap-4 rounded-panel bg-surface p-4 ring-1 ring-inset ring-line sm:flex-col sm:items-stretch sm:gap-5 sm:p-5 transition-[box-shadow,translate,--tw-ring-color] duration-300 ease-brand hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-26px_color-mix(in_srgb,var(--color-accent)_80%,transparent)] hover:ring-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                        >
-                          {link.thumbnail ? (
-                            <span className="size-11 shrink-0 overflow-hidden rounded-xl">
-                              <img
-                                src={link.thumbnail}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                className="size-full object-cover"
-                              />
-                            </span>
-                          ) : logo ? (
-                            // Supplied marks arrive in whatever proportion the
-                            // brand draws them — the Crexi lockup is 4.7:1,
-                            // the LoopNet symbol is square — so the chip is
-                            // sized by its art: fixed height, auto width,
-                            // capped. Forced into a square, a wordmark that
-                            // wide renders about seven pixels tall.
-                            //
-                            // Always on the white it was drawn for, in both
-                            // themes. Tinting someone else's logo to our
-                            // accent is not ours to do, and neither is
-                            // cropping a lockup down to its symbol.
-                            //
-                            // `self-center sm:self-start` because the tile
-                            // turns on its side below `sm`: centred in the
-                            // row, top-aligned in the column, where `stretch`
-                            // would otherwise pull an auto width to the full
-                            // tile. The cap tightens on a phone too — at
-                            // 9.5rem the Crexi lockup took 45% of a 390px row
-                            // and squeezed the label it sits beside.
-                            <img
-                              src={logo}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="h-11 w-auto max-w-[6.5rem] shrink-0 self-center rounded-xl bg-bone object-contain p-2 ring-1 ring-inset ring-line sm:max-w-[9.5rem] sm:self-start"
-                            />
-                          ) : (
-                            // `prime-soft` is the codebase's icon-tile wash
-                            // and it is overridden under `.dark`, so the chip
-                            // darkens with the card. A literal pale blue would
-                            // read as a lit square on an unlit page.
-                            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-prime-soft text-accent">
-                              <Icon aria-hidden className="size-6" />
-                            </span>
-                          )}
-
-                          {/* The action glyph sits beside the label, never in
-                              the far corner above it. At 300px wide a corner
-                              glyph is most of a tile away from the only word
-                              that says where it goes, which is how the first
-                              pass read as an empty box with two marks
-                              stranded in it.
-
-                              Below `sm` the tile turns on its side: a phone
-                              gives a full-width row and no height to spare,
-                              so the chip, the label and the glyph read across
-                              it instead of stacking down it. */}
-                          <span className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:items-end">
-                            <span className="block min-w-0">
-                              <span className="block truncate font-display text-base font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
-                                {link.label}
-                              </span>
-                              {/* What the link *is*, which the client's
-                                  labels do not say: "Crexi" and "Flyer" are a
-                                  marketplace and a PDF, and nothing on the
-                                  tile said so. */}
-                              <span className="mt-1 block font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
-                                {kind.caption}
-                              </span>
-                            </span>
-
-                            <ActionIcon
-                              aria-hidden
-                              weight="bold"
-                              className="mb-0.5 size-4 shrink-0 text-content/55 transition-[color,translate] duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-                            />
-                          </span>
-                        </motion.a>
-                      )
-                    })}
-                  </motion.div>
-                )}
-              </div>
-            </section>
-          )
-        })()}
+          before they had seen the property. */}
+      <ResourceSection property={property} label={t.resourcesLabel} heading={t.resourcesHeading} />
 
       {/* ── Related listings ("More at Rio Ranch") ───────────────
           Sibling pages of one development that are not phases of each other.

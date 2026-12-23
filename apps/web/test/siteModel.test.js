@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import {
   bindSiteMeshes,
   buildingMeshes,
+  lotEntries,
   meshBuilding,
   reconcileSite,
   shapesInBuilding,
@@ -163,4 +164,25 @@ test('on the live Centro record every unit-tagged shape belongs to its unit’s 
 test('a building whose every shape is a unit counts as tagged', () => {
   const report = reconcileSite(siteModel.meshNames, buildings, siteModel)
   assert.ok(!report.unmodelledBuildings.some((b) => b.building === 'Building 9'))
+})
+
+test('named ground layers are not reported as shapes waiting for a tag', () => {
+  const names = ['B1-101', 'scenery-road', 'scenery-ground', 'mystery']
+  const model = { unitBindings: { 'B1-101': { buildingLabel: 'Building 1', unitLabel: '101' } }, buildingBindings: { 'B1-101': 'Building 1' } }
+  const buildings = [{ building: 'Building 1', unitList: [{ label: '101', status: 'sold' }] }]
+  assert.deepEqual(reconcileSite(names, buildings, model).unbound, ['mystery'])
+})
+
+test('lotEntries ties each tagged lot to its row and names the roads', () => {
+  const model = {
+    meshNames: ['lot-A3', 'lot-Z9', 'road-County_Road_258', 'scenery-ground'],
+    unitBindings: { 'lot-A3': { unitLabel: 'A3' }, 'lot-Z9': { unitLabel: 'Z9' } },
+    roadBindings: { 'road-County_Road_258': 'County Road 258' },
+    roads: [{ name: 'County Road 258', trafficNote: '' }],
+  }
+  const entries = lotEntries(model, [{ lot: 'A3', acres: 2.35, status: 'available' }])
+  const lot = entries.find((e) => e.kind === 'unit')
+  assert.deepEqual([lot.meshName, lot.label, lot.status, lot.size], ['lot-A3', 'A3', 'available', '2.35 acres'])
+  assert.equal(entries.filter((e) => e.kind === 'unit').length, 1)
+  assert.equal(entries.find((e) => e.kind === 'road').label, 'County Road 258')
 })

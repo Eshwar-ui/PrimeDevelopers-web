@@ -11,6 +11,7 @@
 // a bindings map to be useful.
 // With the extension, so node --test can load this module as it stands.
 import { findUnitByLabel, getUnits, siteUnitKey } from './units.js'
+import { siteLayer } from './siteLayers.js'
 
 // Re-exported so everything about site-model bindings can be imported from
 // here; it lives in units.js because applyUnitChange() needs it.
@@ -171,6 +172,9 @@ export function reconcileSite(meshNames, buildings, siteModel) {
         continue
       }
     }
+
+    // Named ground, not a shape waiting for a tag.
+    if (siteLayer(meshName)) continue
 
     // Genuinely untagged — a candidate the admin can still bind, distinct
     // from inert scenery in intent, but rendered the same until tagged.
@@ -355,4 +359,45 @@ export function toViewerEntries(reconcileResult) {
     const index = indexOf(`building:${norm(building.building)}`)
     return { meshName, kind, index, buildingIndex: index, label: building.building, building }
   })
+}
+
+/**
+ * The viewer entries of a land model: one per lot, one per named road.
+ *
+ * Land has lots and no buildings, so the lots are matched straight against
+ * `detail.lots.rows` by letter ("A3"), through the model's own tags or the
+ * `lot-A3` name. They go out as `kind: 'unit'`, which is all the viewer needs to
+ * colour them by status and answer a tap. A shape whose lot is not listed gets no
+ * entry and stays grey: nothing is known about it, so nothing is claimed.
+ */
+export function lotEntries(siteModel, rows = []) {
+  const byLot = new Map(rows.filter((row) => row?.lot).map((row) => [norm(row.lot), row]))
+  const roads = siteModel?.roads ?? []
+  const indexFor = new Map()
+  const indexOf = (key) => {
+    if (!indexFor.has(key)) indexFor.set(key, indexFor.size)
+    return indexFor.get(key)
+  }
+  const out = []
+  for (const meshName of siteModel?.meshNames ?? []) {
+    const roadName = siteModel.roadBindings?.[meshName]
+    const road = roadName ? roads.find((r) => norm(r.name) === norm(roadName)) : null
+    if (road) {
+      out.push({ meshName, kind: 'road', index: indexOf(`road:${norm(road.name)}`), label: road.name, road })
+      continue
+    }
+    const tag = siteModel.unitBindings?.[meshName]?.unitLabel ?? (/^lot-(.+)$/i.exec(meshName)?.[1] ?? '')
+    const lot = byLot.get(norm(tag))
+    if (!lot) continue
+    out.push({
+      meshName,
+      kind: 'unit',
+      index: indexOf(`lot:${norm(lot.lot)}`),
+      label: lot.lot,
+      status: lot.status || 'available',
+      size: Number.isFinite(lot.acres) ? `${lot.acres.toFixed(2)} acres` : '',
+      lot,
+    })
+  }
+  return out
 }

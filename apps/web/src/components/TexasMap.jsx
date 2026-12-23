@@ -461,7 +461,7 @@ export default function TexasMap({ properties, cities = [], density = 'fine', cl
               <p className="mt-1 font-body text-[11px] leading-snug text-bone-3">
                 <span className="text-accent-soft">{city}</span>
                 {[
-                  property.buildings && `${property.buildings} buildings`,
+                  property.buildings && `${property.buildings} ${property.detail?.lots?.rows?.length ? 'lots' : 'units'}`,
                   property.available && `${property.available} available`,
                 ]
                   .filter(Boolean)

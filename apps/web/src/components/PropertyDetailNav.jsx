@@ -18,7 +18,12 @@ const SECTIONS = [
   { id: 'resources', label: 'Resources' },
 ]
 
-export default function PropertyDetailNav({ property }) {
+/**
+ * `sections` and `label` let another page built from bands use the same rail —
+ * the unit page passes its own list. It must be a module constant: a list made
+ * during render would re-read the DOM on every one.
+ */
+export default function PropertyDetailNav({ property, sections = SECTIONS, label = 'Property details' }) {
   /**
    * The sections the page actually rendered, read from the DOM rather than
    * re-derived from the CMS record.
@@ -38,7 +43,7 @@ export default function PropertyDetailNav({ property }) {
   const [items, setItems] = useState([])
 
   useEffect(() => {
-    const present = SECTIONS.map((section) => ({ ...section, el: document.getElementById(section.id) })).filter(
+    const present = sections.map((section) => ({ ...section, el: document.getElementById(section.id) })).filter(
       (section) => section.el,
     )
 
@@ -53,14 +58,14 @@ export default function PropertyDetailNav({ property }) {
     )
 
     setItems(present.map(({ id, label }) => ({ id, label })))
-  }, [property])
+  }, [property, sections])
 
   const [activeId, setActiveId] = useState('')
 
   useEffect(() => {
     if (!items.length) return undefined
-    const sections = items.map((item) => document.getElementById(item.id)).filter(Boolean)
-    if (!sections.length) return undefined
+    const bands = items.map((item) => document.getElementById(item.id)).filter(Boolean)
+    if (!bands.length) return undefined
     // The current section is the last one whose top has crossed a line 40%
     // down the viewport. This was an IntersectionObserver that took the
     // *topmost* section touching a band under the bar, so a section's bottom
@@ -73,11 +78,11 @@ export default function PropertyDetailNav({ property }) {
       frame = 0
       const line = window.innerHeight * 0.4
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-      let current = sections[0]
-      for (const section of sections) {
+      let current = bands[0]
+      for (const section of bands) {
         if (section.getBoundingClientRect().top <= line) current = section
       }
-      setActiveId(atBottom ? sections[sections.length - 1].id : current.id)
+      setActiveId(atBottom ? bands[bands.length - 1].id : current.id)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -115,7 +120,7 @@ export default function PropertyDetailNav({ property }) {
        retired for one fluid `--spacing-gutter` because the jump at `md` was
        taking width away at the exact pixel it was meant to add it. A section
        reaching for a second value is a section disagreeing with the page. */
-    <nav aria-label="Property details" className="sticky top-[76px] z-30 border-b border-line bg-base/95 px-gutter backdrop-blur-md lg:backdrop-blur-xl md:top-[72px] lg:top-[76px]">
+    <nav aria-label={label} className="sticky top-[76px] z-30 border-b border-line bg-base/95 px-gutter backdrop-blur-md lg:backdrop-blur-xl md:top-[72px] lg:top-[76px]">
       <div className="mx-auto flex max-w-[1560px] items-center gap-4 py-2.5">
         {/* The bar is the section links alone — no Enquire button of its own;
             the site header's Enquire is already pinned above it. The negative

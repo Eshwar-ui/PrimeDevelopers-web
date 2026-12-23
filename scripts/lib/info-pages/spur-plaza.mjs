@@ -1,0 +1,83 @@
+/** Spur Plaza's info page: the client's page at theprimedeveloper.info/m/Spur-Plaza, as data. */
+export default {
+  published: true,
+  kicker: 'Retail & Office',
+  name: 'Spur Plaza',
+  address: '2085 Highway 183, Leander, TX 78641',
+  summary:
+    'A retail and office development on Highway 183 in Leander. The media published so far: the site plan, floor plans for four of the buildings, the flyer and a video.',
+  heroImage: 'https://storage.googleapis.com/bitly-image-upload/Ip5eh4lNYAd',
+  facts: [
+    { value: '6', label: 'Buildings on the site plan' },
+    { value: 'Retail & office', label: 'Use' },
+    { value: 'Two-storey', label: 'Building 1' },
+    { value: 'Drive-thru', label: 'Building 6' },
+  ],
+  site: {
+    tag: 'The Site',
+    heading: 'Site plan',
+    body: 'Where the six buildings sit between Highway 183 and Spur Plaza Blvd.',
+    images: [
+      {
+        src: 'https://storage.googleapis.com/bitly-image-upload/Ip66mplTTdk',
+        alt: 'Rendered overhead site plan of Spur Plaza with Buildings 1 to 6, Highway 183 and Spur Plaza Blvd labelled',
+        caption: 'Site plan: Buildings 1 to 6',
+      },
+    ],
+  },
+  buildings: {
+    tag: 'Floor Plans',
+    heading: 'Building by building',
+    body: 'The floor plans published so far: unit numbers, square footage and status.',
+    items: [
+      {
+        label: 'Building 1',
+        photo: '',
+        photoAlt: '',
+        plan: 'https://storage.googleapis.com/bitly-image-upload/Ip66mxll9tA',
+        planAlt: 'Building 1 first and second floor plans with unit numbers, square footage and status',
+        note: 'Two floors, both on the one sheet: storefronts below and offices above.',
+        links: [],
+      },
+      {
+        label: 'Building 2',
+        photo: '',
+        photoAlt: '',
+        plan: 'https://storage.googleapis.com/bitly-image-upload/Ip5uk8qEZHL',
+        planAlt: 'Building 2 floor plan with two rows of units, unit numbers, square footage and status',
+        note: '',
+        links: [],
+      },
+      {
+        label: 'Building 4',
+        photo: '',
+        photoAlt: '',
+        plan: 'https://storage.googleapis.com/bitly-image-upload/Ip5ukYrGooz',
+        planAlt: 'Building 4 floor plan with two rows of units, unit numbers and square footage',
+        note: '',
+        links: [],
+      },
+      {
+        label: 'Building 6',
+        photo: '',
+        photoAlt: '',
+        plan: 'https://storage.googleapis.com/bitly-image-upload/Ip66mCyLrtA',
+        planAlt: 'Building 6 floor plan with a restaurant at each end, a drive-thru lane, square footage and status',
+        note: 'A restaurant space at each end and a drive-thru lane.',
+        links: [],
+      },
+    ],
+  },
+  gallery: { tag: 'As Built', heading: '', body: '', images: [] },
+  investment: { tag: 'Investment', heading: '', body: '', images: [] },
+  links: [
+    { label: 'LoopNet listing', href: 'https://theprimedeveloper.info/4reV1v2', group: 'Listings' },
+    { label: 'Property flyer (PDF)', href: 'https://theprimedeveloper.info/4jzkXgZ', group: 'Documents' },
+    { label: 'Floor plans (PDF)', href: 'https://theprimedeveloper.info/4kjJOWs', group: 'Documents' },
+    { label: 'All links on one sheet (PDF)', href: 'https://theprimedeveloper.info/40MaY1f', group: 'Documents' },
+    { label: 'Location on Google Maps', href: 'https://theprimedeveloper.info/4fxchFX', group: 'Map' },
+    { label: 'Video on YouTube', href: 'https://www.youtube.com/watch?v=myxxp9RxtqI', group: 'Media' },
+  ],
+  contacts: [],
+  email: 'sales@theprimedeveloper.com',
+}

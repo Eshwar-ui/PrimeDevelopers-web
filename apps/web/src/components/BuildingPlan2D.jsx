@@ -4,7 +4,7 @@ import { getBuildings, formatArea, formatUnitLabel } from '../lib/units'
 import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../lib/siteModel'
 import { buildingKey } from '../lib/propertyInfo'
 import { planSelection } from '../lib/buildingPlan'
-import { layoutPlan, labelMode } from '../lib/planGeometry'
+import { floorName, layoutPlan, labelMode, splitFloors } from '../lib/planGeometry'
 import { BUILDING_HEX, unitStatusMeta } from '../lib/unitStatus'
 import { sized } from '../lib/images'
 
@@ -22,7 +22,9 @@ import { sized } from '../lib/images'
  *
  * A building drawn only as a shell (Centro Plaza's 1, 3, 4 and 7) still gets its
  * outline and name; the unit list beside it carries the rest. A tap on a unit is
- * reported through `onSelectUnit(label)` and `selectedLabel` is outlined.
+ * reported through `onSelectUnit(label)` and `selectedLabel` is outlined. A
+ * building with units upstairs (Reagan Crossing's 11 and 12) draws one floor at a
+ * time, opening on the selected unit's.
  * `fallback` (the published sheet, or an empty frame) shows only when the plan
  * cannot be drawn: no site model, the building not in it, or the model failing
  * to load.
@@ -76,13 +78,12 @@ export default function BuildingPlan2D({
     }
   }, [near, usable, modelUrl, own])
 
-  const plan = useMemo(() => {
-    if (!state.footprints) return null
-    const shapes = own.map((e) => ({ index: e.index, kind: e.kind, points: state.footprints.get(e.meshName) ?? [] }))
-    const laid = layoutPlan(shapes)
-    if (!laid) return null
-    const byIndex = new Map(own.map((e) => [e.index, e]))
-    return { ...laid, shapes: laid.shapes.map((s) => ({ ...s, entry: byIndex.get(s.index) })) }
+  const floors = useMemo(() => {
+    if (!state.footprints) return []
+    const shapes = own
+      .map((e) => ({ index: e.index, kind: e.kind, ...state.footprints.get(e.meshName) }))
+      .filter((s) => s.points?.length)
+    return splitFloors(shapes)
   }, [state.footprints, own])
 
   // The frame's width on screen, so the drawing is fitted to it and each box
@@ -102,6 +103,19 @@ export default function BuildingPlan2D({
     return hit.length === 1 ? hit[0] : null
   }, [entries, buildingLabel, selectedLabel])
 
+  // The floor somebody picked, kept only while the same unit is open.
+  const place = `${buildingLabel}|${selectedLabel ?? ''}`
+  const [picked, setPicked] = useState({ place: null, floor: 0 })
+  const selectedFloor = floors.findIndex((shapes) => shapes.some((s) => s.index === selected))
+  const floor = Math.min(picked.place === place ? picked.floor : Math.max(selectedFloor, 0), Math.max(floors.length - 1, 0))
+
+  const plan = useMemo(() => {
+    const laid = layoutPlan(floors[floor])
+    if (!laid) return null
+    const byIndex = new Map(own.map((e) => [e.index, e]))
+    return { ...laid, shapes: laid.shapes.map((s, i) => ({ ...s, key: i, entry: byIndex.get(s.index) })) }
+  }, [floors, floor, own])
+
   const loading = (
     <div className="relative grid h-[420px] w-full place-items-center rounded-2xl border border-[var(--color-line-inv)] bg-charcoal">
       <div role="status" className="flex w-48 flex-col items-center gap-3 text-center">
@@ -119,14 +133,33 @@ export default function BuildingPlan2D({
   else if (!settled || !plan) body = loading
   else {
     body = (
-      <Plan
-        plan={plan}
-        frameWidth={frameWidth}
-        maxHeight={maxHeight}
-        selected={selected}
-        onSelectUnit={onSelectUnit}
-        buildingLabel={buildingLabel}
-      />
+      <>
+        {floors.length > 1 && (
+          <div role="group" aria-label={`${buildingLabel} floors`} className="mb-3 flex w-fit gap-1 rounded-full border border-[var(--color-line-inv)] bg-charcoal p-1">
+            {floors.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-pressed={i === floor}
+                onClick={() => setPicked({ place, floor: i })}
+                className={`min-h-10 rounded-full px-4 font-body text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  i === floor ? 'bg-bone text-ink' : 'text-bone/75 hover:text-bone'
+                }`}
+              >
+                {floorName(i)}
+              </button>
+            ))}
+          </div>
+        )}
+        <Plan
+          plan={plan}
+          frameWidth={frameWidth}
+          maxHeight={maxHeight}
+          selected={selected}
+          onSelectUnit={onSelectUnit}
+          buildingLabel={floors.length > 1 ? `${buildingLabel}, ${floorName(floor).toLowerCase()}` : buildingLabel}
+        />
+      </>
     )
   }
 
@@ -168,7 +201,7 @@ function Plan({ plan, frameWidth, maxHeight, selected, onSelectUnit, buildingLab
             const unit = s.kind === 'unit' ? s.entry?.unit : null
             return (
               <polygon
-                key={s.index}
+                key={s.key}
                 points={points(s)}
                 fill={unit ? unitStatusMeta(unit.status).hex : BUILDING_HEX}
                 stroke="#0d1418"
@@ -186,7 +219,7 @@ function Plan({ plan, frameWidth, maxHeight, selected, onSelectUnit, buildingLab
             .filter((s) => s.index === selected)
             .map((s) => (
               <polygon
-                key="selected"
+                key={`selected-${s.key}`}
                 points={points(s)}
                 fill="none"
                 stroke="#ffffff"
@@ -203,9 +236,9 @@ function Plan({ plan, frameWidth, maxHeight, selected, onSelectUnit, buildingLab
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {plan.shapes.map((s) =>
             s.kind === 'unit' && s.entry?.unit ? (
-              <UnitLabel key={s.index} shape={s} unit={s.entry.unit} scale={scale} plan={plan} />
+              <UnitLabel key={s.key} shape={s} unit={s.entry.unit} scale={scale} plan={plan} />
             ) : shell ? (
-              <BoxLabel key={s.index} shape={s} plan={plan}>
+              <BoxLabel key={s.key} shape={s} plan={plan}>
                 <span className="rounded-full bg-void/85 px-2 py-0.5 font-body text-[11px] font-bold tracking-[0.08em] text-bone">
                   {s.entry?.building?.building ?? buildingLabel}
                 </span>

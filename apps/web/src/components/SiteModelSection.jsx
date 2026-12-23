@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useInView } from 'motion/react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
 import ErrorBoundary from './ErrorBoundary'
@@ -10,8 +11,10 @@ import UnitList from './UnitList'
 import ViewerFallback, { ViewerNotice } from './floorplan/ViewerFallback'
 import ViewerLaunch from './floorplan/ViewerLaunch'
 import { loadViewer, useViewerState } from './floorplan/useViewerState'
-import { bearingLabel, formatUnitLabel, getBuildings, getUnits, rankNearbyAvailable, unitLabelParts, unitPath } from '../lib/units'
+import { bearingLabel, formatUnitLabel, getBuildings, getUnits, rankNearbyAvailable, unitPath } from '../lib/units'
+import { countBuilding, countBuildings } from '../lib/unitTotals'
 import { UNIT_STATUSES, unitStatusMeta } from '../lib/unitStatus'
+import { floorName } from '../lib/planGeometry'
 import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../lib/siteModel'
 import { sized } from '../lib/images'
 import { scrollToElement } from '../lib/scrollToElement'
@@ -52,16 +55,6 @@ const shortOnPhone = (short, full) => (
 
 const statusOf = (unit) => unit.status || 'available'
 
-/** Units per status, in suites rather than rows. */
-const tally = (list) => {
-  const counts = {}
-  for (const u of list) {
-    const key = statusOf(u)
-    counts[key] = (counts[key] ?? 0) + Math.max(1, unitLabelParts(u.label).length)
-  }
-  return counts
-}
-
 /**
  * The whole-site counterpart to FloorPlanSection.
  *
@@ -77,12 +70,20 @@ const tally = (list) => {
  * a 3D mesh can all agree on; a mesh index is meaningful only to the model
  * that produced it, and every one of those other surfaces has to be able to
  * drive the selection too.
+ *
+ * `home` puts the same section on a unit's own page: `{ building, unit }`, the
+ * labels it opens on. There it opens by itself as it comes near the screen, in 2D,
+ * leaves the address bar alone (the page already is the unit's address), and
+ * leaves out the unit list, which that page has in full underneath.
  */
-export default function SiteModelSection({ property }) {
+export default function SiteModelSection({ property, home = null }) {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [focusedLabel, setFocusedLabel] = useState(null)
-  const [selectedLabel, setSelectedLabel] = useState(null)
+  const [focusedLabel, setFocusedLabel] = useState(home?.building ?? null)
+  const [selectedLabel, setSelectedLabel] = useState(home?.unit ?? null)
+  // The floor asked for in a building with more than one; null follows the open unit.
+  const [floor, setFloor] = useState(null)
+  const [storeys, setStoreys] = useState(null)
   const [isolate, setIsolate] = useState(false)
   // One status at a time, or null for all. Mutes the other units in the
   // model rather than hiding them, as the per-building plan's filter does.
@@ -210,8 +211,9 @@ export default function SiteModelSection({ property }) {
    *  Counted in suites, not rows: "101+102+103" is one row but three units,
    *  and counted as rows the filter disagreed with the headline totals the
    *  panel and hero show (46 sold against 63 reserved on Centro Plaza). */
-  const statusCounts = useMemo(() => tally(allUnits), [allUnits])
-  const focusedCounts = useMemo(() => tally(focusedUnits), [focusedUnits])
+  const siteCount = useMemo(() => countBuildings(buildings), [buildings])
+  const focusedCount = useMemo(() => countBuilding(focusedBuilding?.building), [focusedBuilding])
+  const statusCounts = siteCount.byStatus
   const filterOptions = UNIT_STATUSES.filter((s) => statusCounts[s.value] > 0)
   const filterMeta = unitStatusMeta(statusFilter ?? 'available')
 
@@ -273,6 +275,7 @@ export default function SiteModelSection({ property }) {
   // building for it: links written before this existed, and anything typed by
   // hand, should land somewhere sensible rather than nowhere.
   useEffect(() => {
+    if (home) return
     const rawBuilding = searchParams.get('building')
     const rawUnit = searchParams.get('unit') ?? searchParams.get('units')?.split(',')[0]
     if (!rawBuilding && !rawUnit) return
@@ -302,12 +305,13 @@ export default function SiteModelSection({ property }) {
       hasScrolled.current = true
       cancelScroll.current = scrollToElement(rootRef.current)
     }
-  }, [searchParams, buildings])
+  }, [searchParams, buildings, home])
 
   /** Deep link out. Writes the same two parameters the effect above reads,
    *  so every selection is shareable and the back button walks the plan. */
   const writeParams = useCallback(
     (buildingLabel, unitLabel) => {
+      if (home) return
       const params = new URLSearchParams(searchParams)
       params.delete('units')
       if (buildingLabel) params.set('building', buildingLabel)
@@ -316,7 +320,7 @@ export default function SiteModelSection({ property }) {
       else params.delete('unit')
       setSearchParams(params, { replace: true })
     },
-    [searchParams, setSearchParams],
+    [searchParams, setSearchParams, home],
   )
 
   const modelUrl = siteModel?.url ?? null
@@ -339,6 +343,16 @@ export default function SiteModelSection({ property }) {
     setLaunchMode(mode)
     viewer.activate()
   }
+  // On a unit's page the plan is the answer to "where is it", so it does not wait
+  // for a press. It still waits to be nearly on screen: the model is a few MB.
+  const near = useInView(rootRef, { once: true, margin: '300px 0px' })
+  const { activate } = viewer
+  const opensItself = Boolean(home && modelUrl && near)
+  useEffect(() => {
+    if (!opensItself) return
+    setLaunchMode('2d')
+    activate()
+  }, [opensItself, activate])
   const { Viewer } = viewer
   const canShow3D = Boolean(modelUrl) && !isLocalhostUrl && !viewer.failure
   const unavailableReason = viewer.failure?.reason ?? (isLocalhostUrl ? 'unavailable' : null)
@@ -350,18 +364,21 @@ export default function SiteModelSection({ property }) {
   const planImage = focusedBuilding?.building?.planImage ?? null
 
   const openBuilding = (label) => {
+    setFloor(null)
     setFocusedLabel(label)
     setSelectedLabel(null)
     writeParams(label, null)
   }
 
   const selectUnit = (unit, buildingLabel = focusedLabel) => {
+    setFloor(null)
     setFocusedLabel(buildingLabel)
     setSelectedLabel(unit?.label ?? null)
     writeParams(buildingLabel, unit?.label ?? null)
   }
 
   const goSite = () => {
+    setFloor(null)
     setFocusedLabel(null)
     setSelectedLabel(null)
     writeParams(null, null)
@@ -424,32 +441,32 @@ export default function SiteModelSection({ property }) {
     })),
   ]
 
-  // A building deep-linked to but with no geometry still has to read as the
-  // current one, so it joins the list rather than leaving the control blank.
-  const pickable =
-    focusedBuilding && !taggedBuildings.some((b) => b.label === focusedBuilding.label)
-      ? [...taggedBuildings, focusedBuilding]
-      : taggedBuildings
+  // Every building, tagged in the model or not. Listing only the tagged ones hid
+  // two of Reagan Crossing Phase II's four, with most of its units in them.
+  const pickable = buildings
+    .map((b) => buildingFor(b.building))
+    .filter(Boolean)
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
   const buildingOptions = [
     { value: SITE, label: 'Site overview', triggerLabel: shortOnPhone('Site', 'Site overview') },
     ...pickable.map((b) => {
-      const units = getUnits(b.building)
+      const { total, byStatus } = countBuilding(b.building)
       // Follows the filter: available by default, otherwise the status being
       // shown, so the menu says where the matches are.
-      const matching = units.filter((u) => statusOf(u) === filterMeta.value).length
+      const matching = byStatus[filterMeta.value] ?? 0
       return {
         value: b.label,
         triggerLabel: shortOnPhone(b.label.replace(/^Building\s+/i, 'Bldg '), b.label),
         label: (
           <span className="inline-flex items-center gap-2">
             {b.label}
-            {units.length > 0 && (
+            {total > 0 && (
               <span className="tabular-nums text-bone/50">
                 <span aria-hidden>
-                  {matching}/{units.length}
+                  {matching}/{total}
                 </span>
                 <span className="sr-only">
-                  , {matching} of {units.length} units {filterMeta.label.toLowerCase()}
+                  , {matching} of {total} units {filterMeta.label.toLowerCase()}
                 </span>
               </span>
             )}
@@ -480,7 +497,22 @@ export default function SiteModelSection({ property }) {
   // The panel's facts about the open unit that only the model knows.
   const selectedEntry = selectedUnit ? unitEntryByLabel.get(norm(selectedUnit.label)) : null
   const aspect = orientation != null && selectedEntry ? bearingLabel(facings?.get(selectedEntry.index)) : null
-  const counts = focusedBuilding ? focusedCounts : statusCounts
+  const count = focusedBuilding ? focusedCount : siteCount
+  const counts = count.byStatus
+
+  // The floors of the open building. With no unit open the plan is what is seen
+  // from above, which is the top one.
+  const floorsHere = focusedBuilding?.indexes.reduce((n, index) => Math.max(n, storeys?.get(index)?.floors ?? 1), 1) ?? 1
+  const floorOf = (entry) => (entry ? storeys?.get(entry.index)?.floor : undefined)
+  const floorShown = floor ?? floorOf(selectedEntry) ?? floorsHere - 1
+  const showFloor = (next) => {
+    // A unit on another floor is no longer on the plan, so it does not stay open.
+    if (selectedEntry && floorOf(selectedEntry) !== next) {
+      setSelectedLabel(null)
+      writeParams(focusedLabel, null)
+    }
+    setFloor(next)
+  }
   const breakdown = UNIT_STATUSES.filter((s) => counts[s.value] > 0).map((s) => ({ ...s, count: counts[s.value] }))
 
   // Content-sized, shrinking only when the bar runs out of room: equal thirds
@@ -543,6 +575,24 @@ export default function SiteModelSection({ property }) {
     </div>
   )
 
+  const floorPicker = floorsHere > 1 && (
+    <div role="group" aria-label="Floor" className="mt-2 flex w-fit gap-1 rounded-full border border-white/12 bg-black/58 p-1 backdrop-blur-xl">
+      {Array.from({ length: floorsHere }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          aria-pressed={i === floorShown}
+          onClick={() => showFloor(i)}
+          className={`min-h-9 rounded-full px-3.5 font-body text-[12px] font-bold transition-colors duration-200 ${
+            i === floorShown ? 'bg-bone text-ink' : 'text-bone/75 hover:text-bone'
+          }`}
+        >
+          {floorName(i)}
+        </button>
+      ))}
+    </div>
+  )
+
   if (!hasSiteModel(property)) return null
 
   return (
@@ -584,13 +634,20 @@ export default function SiteModelSection({ property }) {
                   onSelect={onSelect}
                   focusMeshes={focusMeshes}
                   isolateFocus={isolate}
+                  floor={floor}
+                  onFloors={setStoreys}
                   statusFilter={statusFilter}
                   // The plaza itself, not the model's whole extent, which
                   // is mostly road. Zoom-out stays free; zoom-in stops at
                   // whatever frame the camera is resting on.
                   homeIndexes={homeIndexes}
                   fixedZoom
-                  toolbar={<div className={TOOLBAR_IN_VIEWER}>{toolbar}</div>}
+                  toolbar={
+                    <div className={TOOLBAR_IN_VIEWER}>
+                      {toolbar}
+                      {floorPicker}
+                    </div>
+                  }
                   // Building names across the site, unit numbers once inside one.
                   labelKinds={focusedBuilding ? ['unit', 'road'] : ['building', 'road']}
                   resetToken={resetToken}
@@ -648,11 +705,7 @@ export default function SiteModelSection({ property }) {
             aspect={aspect}
             breakdown={breakdown}
             units={focusedBuilding ? focusedUnits : allUnits}
-            totals={
-              !focusedBuilding && property.buildings > 0
-                ? { total: property.buildings, available: property.available ?? 0 }
-                : null
-            }
+            totals={count}
             onEnquire={enquire}
             // The nearby list reaches into other buildings, so it hands back
             // the building with the unit; `selectUnit` opens both at once.
@@ -660,7 +713,11 @@ export default function SiteModelSection({ property }) {
             nearby={nearbyAvailable}
             offer={property?.detail?.offer}
             height={canShow3D ? PANEL_HEIGHT : ''}
-            detailsHref={selectedUnit && focusedBuilding ? unitPath(property.slug, focusedBuilding.label, selectedUnit.label) : null}
+            detailsHref={
+              selectedUnit && focusedBuilding && !(home && norm(home.building) === norm(focusedBuilding.label) && norm(home.unit) === norm(selectedUnit.label))
+                ? unitPath(property.slug, focusedBuilding.label, selectedUnit.label)
+                : null
+            }
             emptyHint={
               focusedBuilding
                 ? 'Select any unit on the plan — or from the Unit menu — to see its size, floor, availability and who is in it.'
@@ -680,7 +737,7 @@ export default function SiteModelSection({ property }) {
           reach a unit that has no shape in the model. The duplication is
           real and is the price of those four things — the same price
           FloorPlanSection has always paid. */}
-      {focusedBuilding && (
+      {focusedBuilding && !home && (
         <UnitList
           // Keyed on the tier as well, as FloorPlanSection's is, so a viewer
           // that fails opens the list: it is now the way in.

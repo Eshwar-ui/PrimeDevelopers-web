@@ -68,5 +68,7 @@ export function readingTime(text = '') {
   return `${Math.max(1, Math.ceil(words / 220))} min read`
 }
 
+// The date as the editor set it. Dates are stored as midnight UTC, which is still
+// the day before for a reader in Texas.
 export const formatDate = (value, month = 'short') =>
-  value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month, day: 'numeric' }) : null
+  value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month, day: 'numeric', timeZone: 'UTC' }) : null

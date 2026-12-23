@@ -673,14 +673,15 @@ export function TenantBlock({ name, logo, url, category, status, compact = false
 // is actually free here, and how the rest is spoken for — rather than sitting
 // empty until they click.
 //
-// `totals` overrides the headline count with figures from elsewhere. Across a
-// whole site the unit list undercounts — a combined suite like
-// "201+202+203+204" is one row — so the site view passes the tracker's
-// headline totals instead, the same ones the hero and overview show.
+// `totals` overrides the headline count with figures from elsewhere. A list of
+// rows undercounts — a combined suite like "201+202+203+204" is one row — so
+// the site view passes the count from lib/unitTotals.js, which the hero and
+// overview show too.
 // `breakdown` does the same for the rows beneath it, for the same reason.
 function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint = '' }) {
   const total = totals?.total ?? units.length
   const available = totals?.available ?? units.filter((unit) => unit.status === 'available').length
+  const comingSoon = totals?.byStatus?.['coming-soon'] ?? units.filter((unit) => unit.status === 'coming-soon').length
 
   let rows = breakdown
   if (!rows) {
@@ -702,8 +703,12 @@ function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint 
               <span className="text-accent">{available}</span> of {total}{' '}
               {total === 1 ? 'unit' : 'units'} available
             </>
+          ) : comingSoon > 0 ? (
+            <>
+              <span className="text-accent">{comingSoon}</span> of {total} {total === 1 ? 'unit' : 'units'} coming soon
+            </>
           ) : (
-            <>All {total} {total === 1 ? 'unit' : 'units'} currently leased</>
+            <>{total === 1 ? 'This unit is' : `All ${total} units are`} sold or leased</>
           )}
         </p>
       )}

@@ -2,7 +2,9 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { flushSync } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion, useInView } from 'motion/react'
-import { useSection, useListings, useProperties, useCategories } from '../context/ContentContext'
+import { useSection, useListings, useProperties, usePropertiesLoaded, useCategories } from '../context/ContentContext'
+import { storedName } from '../lib/phases'
+import DataPending from '../components/DataPending'
 import { renderEmphasis } from '../lib/emphasis'
 import { sized } from '../lib/images'
 import { lenis } from '../hooks/useSmoothScroll'
@@ -37,6 +39,7 @@ import { useCapListings, CapListingGrid } from '../components/CapListings'
 // import Marquee from '../components/Marquee'
 import Services from '../components/Services'
 import { coverImage } from '../lib/covers'
+import PropertyPlaceholder from '../components/PropertyPlaceholder'
 
 // The three figures under each card name. The design writes them as free text —
 // "2.5 Acres", "Ready", "12 retail slots" — which the integer columns on the
@@ -51,9 +54,13 @@ import { coverImage } from '../lib/covers'
 // "54 units · 47 reserved", the word the property page's own hero uses for the
 // same figure ("Reserved", "Fully reserved").
 const plural = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`
+// "18 homesites" typed on a card goes stale with the next sale or phase; on land
+// the number is the lots themselves.
+const countedSpec = (p, spec) =>
+  p.detail?.lots?.rows?.length ? spec.replace(/^\d+(?= (homesites?|commercial lots?|lots?)$)/i, String(p.buildings)) : spec
 const specsFor = (p) => {
   const custom = p.detail?.specs
-  if (Array.isArray(custom) && custom.length) return custom.slice(0, 3).map(String)
+  if (Array.isArray(custom) && custom.length) return custom.slice(0, 3).map((spec) => countedSpec(p, String(spec)))
   return [plural(p.buildings, 'unit', 'units'), `${p.sold} reserved`, `${p.available} available`]
 }
 
@@ -237,7 +244,7 @@ function Card({ p, index, shared, onOpen }) {
   // A card with no picture at all has nothing to wait for, so it starts
   // settled — otherwise the well would shimmer forever on a listing that
   // simply has no image.
-  const [imageLoaded, setImageLoaded] = useState(!p.image)
+  const [imageLoaded, setImageLoaded] = useState(!images.length)
   const cycles = images.length > 1 && !reduced
 
   // Only while the card is on screen: off it, nobody is watching, and every
@@ -309,6 +316,7 @@ function Card({ p, index, shared, onOpen }) {
             the view-transition name, and only that one: the name has to be
             unique on the page, and it is the photograph on screen that should
             grow into the property's hero when the card is opened. */}
+        {images.length === 0 && <PropertyPlaceholder />}
         {images.slice(0, Math.min(images.length, reached + 2)).map((src, i) => {
           const shown = i === active
           return (
@@ -392,6 +400,7 @@ export default function PropertiesPage() {
   // wrong here, where it would hide the inventory of every phase but the
   // first.
   const allProperties = useProperties()
+  const loaded = usePropertiesLoaded()
 
   // Which half of the collection is on screen, and how it is narrowed — all
   // of it in the URL so a filtered view can be sent to someone. That is the
@@ -526,7 +535,14 @@ export default function PropertiesPage() {
   const unitProperties = useMemo(() => {
     const seen = new Map()
     for (const row of allUnits) if (!seen.has(row.property.slug)) seen.set(row.property.slug, row.property)
-    return [...seen.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    // Public names drop the phase, so two phases of one development would be the
+    // same option twice. Those keep the stored name.
+    const all = [...seen.values()]
+    const names = all.map((p) => p.name)
+    const twice = new Set(names.filter((name, i) => names.indexOf(name) !== i))
+    return all
+      .map((p) => (twice.has(p.name) ? { ...p, name: storedName(p) } : p))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)))
   }, [allUnits])
   const unitStatusList = useMemo(() => statusOptions(allUnits), [allUnits])
 
@@ -537,7 +553,7 @@ export default function PropertiesPage() {
   // denominator is what says the controls are doing something, and printing
   // it before they are would be noise.
   const counted = view === 'units' ? plural(total, 'unit', 'units') : plural(total, 'property', 'properties')
-  const summary = active === 0 ? counted : `${shown} of ${counted}`
+  const summary = !loaded ? 'Loading' : active === 0 ? counted : `${shown} of ${counted}`
 
   const [unitsShown, setUnitsShown] = useState(UNIT_PAGE)
   // A new filter is a new list, so the "show more" clicks spent on the old one
@@ -763,7 +779,9 @@ export default function PropertiesPage() {
             </motion.div>
           </RevealGroup>
 
-          {shown === 0 ? (
+          {!loaded ? (
+            <DataPending of="properties" className="mt-6 min-h-[28rem]" />
+          ) : shown === 0 ? (
             <NoResults
               view={view}
               filters={applied}

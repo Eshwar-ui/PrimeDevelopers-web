@@ -56,8 +56,15 @@ const sameSelection = (a, b) => a.length === b.length && a.every((value, i) => v
  * The unit list is always in the DOM, which is what makes tier 4 real rather
  * than aspirational.
  */
-export default function FloorPlanSection({ building, propertyId, offer = '' }) {
-  // The route's own slug: this section only ever renders on /properties/:slug.
+export default function FloorPlanSection({
+  building,
+  propertyId,
+  offer = '',
+  // A unit's own page: the unit label to open on. The address bar is left alone
+  // there, and so is the unit list, which that page has in full underneath.
+  home = null,
+}) {
+  // The route's own slug: this section only ever renders under /properties/:slug.
   const { slug: propertySlug } = useParams()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -65,7 +72,10 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
   // selection — what the detail panel describes and what the camera flies to —
   // so adding a unit to a comparison also shows you the unit you just added
   // rather than leaving the panel on the first one you picked.
-  const [selection, setSelection] = useState([])
+  const [selection, setSelection] = useState(() => {
+    const start = home ? findUnitByLabel(getUnits(building), home)?.index : null
+    return start == null ? [] : [start]
+  })
   // Whether a plain tap adds to the selection or replaces it. A mode rather
   // than modifier-only, because a modifier key does not exist on the phones
   // and tablets brokers actually show sites on. Modifier-click still works and
@@ -112,6 +122,7 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
   // parameters, so without it every write would feed back in here as a fresh
   // array and re-render on a loop.
   useEffect(() => {
+    if (home) return
     const raw = searchParams.get('units') ?? searchParams.get('unit')
     if (!raw) return
     const next = raw
@@ -120,13 +131,14 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
       .filter((index) => index != null)
       .slice(0, COMPARE_MAX)
     setSelection((current) => (sameSelection(current, next) ? current : next))
-  }, [searchParams, units])
+  }, [searchParams, units, home])
 
   // Deep link out, so a broker can send a colleague straight to one unit — or
   // to the exact comparison they were just looking at.
   const applySelection = useCallback(
     (next) => {
       setSelection(next)
+      if (home) return
       const labels = next.map((index) => units.find((unit) => unit.index === index)?.label).filter(Boolean)
       const params = new URLSearchParams(searchParams)
       params.delete('unit')
@@ -137,7 +149,7 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
       else if (labels.length > 1) params.set('units', labels.join(','))
       setSearchParams(params, { replace: true })
     },
-    [units, searchParams, setSearchParams],
+    [units, searchParams, setSearchParams, home],
   )
 
   const select = useCallback(
@@ -216,7 +228,16 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
           the part you had to scroll for. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2.2fr)_minmax(21rem,1fr)] lg:items-start">
         <div className="relative min-w-0">
-          <div className="absolute right-4 top-4 z-20 flex max-w-[calc(100%-6.5rem)] flex-nowrap justify-end gap-2 overflow-x-auto sm:right-5 sm:top-5">
+          {/* Over the model, which leaves its corners empty. A plan sheet is
+              drawn right to its edges, so there the filters sit above it
+              rather than on top of units. */}
+          <div
+            className={
+              canShow3D
+                ? 'absolute right-4 top-4 z-20 flex max-w-[calc(100%-6.5rem)] flex-nowrap justify-end gap-2 overflow-x-auto sm:right-5 sm:top-5'
+                : 'mb-3 flex flex-wrap gap-2'
+            }
+          >
             {UNIT_STATUSES.map((status) => {
               const count = counts[status.value] ?? 0
               const isActive = statusFilter === status.value
@@ -320,7 +341,11 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
             onSelectUnit={(unit) => select(unit.index)}
             offer={offer}
             height={canShow3D ? PANEL_HEIGHT : ''}
-            detailsHref={selectedUnit && propertySlug ? unitPath(propertySlug, building?.building, selectedUnit.label) : null}
+            detailsHref={
+              selectedUnit && propertySlug && findUnitByLabel(units, home ?? '')?.index !== selectedUnit.index
+                ? unitPath(propertySlug, building?.building, selectedUnit.label)
+                : null
+            }
           />
         </aside>
       </div>
@@ -340,16 +365,18 @@ export default function FloorPlanSection({ building, propertyId, offer = '' }) {
           Collapsed by default once the 3D view is live, since tapping a unit
           on the model is then the intended way in; expanded when it is not,
           because it is the only way in. */}
-      <UnitList
-        // Keyed on the tier alone, not on activation, so pressing "View 3D
-        // model" does not reset a list the visitor has already opened.
-        key={canShow3D ? 'plan' : 'flat'}
-        units={units}
-        selection={selection}
-        onSelect={select}
-        statusFilter={statusFilter}
-        defaultOpen={!canShow3D}
-      />
+      {!home && (
+        <UnitList
+          // Keyed on the tier alone, not on activation, so pressing "View 3D
+          // model" does not reset a list the visitor has already opened.
+          key={canShow3D ? 'plan' : 'flat'}
+          units={units}
+          selection={selection}
+          onSelect={select}
+          statusFilter={statusFilter}
+          defaultOpen={!canShow3D}
+        />
+      )}
     </div>
   )
 }

@@ -4,7 +4,9 @@ import { Html, OrbitControls, OrthographicCamera, PerspectiveCamera, useGLTF, us
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { splitFloors } from '../../lib/planGeometry'
 import { BUILDING_HEX, ROAD_HEX, SCENERY_HEX, unitStatusMeta } from '../../lib/unitStatus'
+import { LAYER_HEX, siteLayer } from '../../lib/siteLayers'
 import { bearingLabel, formatArea, formatBytes, formatUnitLabel, groupBySharedVertices, meshUnitLabel, unitsByMeshName } from '../../lib/units'
 import { sized } from '../../lib/images'
 import { modelSrc } from '../../lib/modelUrl'
@@ -364,9 +366,54 @@ function siteFacings(meshes, unitByMesh) {
   return facings
 }
 
+/**
+ * Moves `point` across the ground to the middle of `mesh` where it passes
+ * closest. Worked on the triangles themselves: a straight road is a few very long
+ * ones, whose centres can be hundreds of metres from the stretch being looked at.
+ */
+function nearestSurface(mesh, point) {
+  const position = mesh.geometry?.getAttribute('position')
+  if (!position) return
+  const index = mesh.geometry.index
+  const count = index ? index.count : position.count
+  const flat = (n) => new THREE.Vector3().fromBufferAttribute(position, index ? index.getX(n) : n).applyMatrix4(mesh.matrixWorld).setY(0)
+  const faces = []
+  for (let n = 0; n + 2 < count; n += 3) {
+    const face = new THREE.Triangle(flat(n), flat(n + 1), flat(n + 2))
+    if (face.getArea() > 1e-6) faces.push(face)
+  }
+  const from = new THREE.Vector3(point.x, 0, point.z)
+  const spot = new THREE.Vector3()
+  const near = new THREE.Vector3()
+  let distance = Infinity
+  for (const face of faces) {
+    face.closestPointToPoint(from, spot)
+    if (spot.distanceTo(from) < distance) {
+      distance = spot.distanceTo(from)
+      near.copy(spot)
+    }
+  }
+  if (!Number.isFinite(distance)) return
+  // That is the kerb. Walk on across the road and come back half way.
+  const step = near.clone().sub(from)
+  if (step.length() > 1e-6) {
+    step.setLength(distance / 150)
+    const on = (at) => faces.some((face) => face.containsPoint(at))
+    const at = near.clone().addScaledVector(step, 1)
+    let steps = 0
+    while (steps < 150 && on(at)) {
+      at.add(step)
+      steps += 1
+    }
+    near.addScaledVector(step, steps / 2)
+  }
+  point.x = near.x
+  point.z = near.z
+}
+
 /* ── model ─────────────────────────────────────────────────────────────── */
 
-function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFocus, labelKinds, rotation, selected, hoveredName, statusFilter, showLabels, flaggedMeshes, onHover, onSelect, onMeshClick, onReady, onFrames, onFacings }) {
+function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFocus, floor, labelKinds, rotation, selected, hoveredName, statusFilter, showLabels, flaggedMeshes, onHover, onSelect, onMeshClick, onReady, onFrames, onFacings, onFloors }) {
   const { scene } = useGLTF(modelSrc(url), DRACO_PATH, false, withMeshopt)
   const invalidate = useThree((state) => state.invalidate)
 
@@ -401,17 +448,21 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
     // per-building unit-name convention — those exports have no naming
     // convention at all, only explicit admin bindings.
     const siteMeshNames = siteEntries ? new Set(siteEntries.map((entry) => entry.meshName)) : null
+    const roadNames = new Set((siteEntries ?? []).filter((entry) => entry.kind === 'road').map((entry) => entry.meshName))
     const isAddressable = siteMeshNames
       ? (mesh) => siteMeshNames.has(mesh.name)
       : (mesh) => meshUnitLabel(mesh.name) !== null || bound.has(String(mesh.name ?? '').trim().toLowerCase())
 
     const unitMeshes = []
     const sceneryMeshes = []
+    // Grass, asphalt, kerbs and the like, each already one mesh of its own.
+    // Kept out of the merge so each can have its own colour — see siteLayers.js.
+    const layerMeshes = []
     // Geometry made here — roofs — which nothing else will free.
     const capped = []
     root.traverse((object) => {
       if (!object.isMesh) return
-      ;(isAddressable(object) ? unitMeshes : sceneryMeshes).push(object)
+      ;(isAddressable(object) ? unitMeshes : siteLayer(object.name) ? layerMeshes : sceneryMeshes).push(object)
     })
 
     // Bounds are recomputed from the actual vertex data before anything reads
@@ -427,7 +478,7 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
     //
     // Geometry is shared with useGLTF's cached scene (clone does not copy it),
     // so this repairs the cache too — which is what we want, and is idempotent.
-    for (const mesh of [...unitMeshes, ...sceneryMeshes]) {
+    for (const mesh of [...unitMeshes, ...layerMeshes, ...sceneryMeshes]) {
       mesh.geometry?.computeBoundingBox()
       mesh.geometry?.computeBoundingSphere()
     }
@@ -464,6 +515,8 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
       const modelRadius = box.getBoundingSphere(new THREE.Sphere()).radius
       for (let i = unitMeshes.length - 1; i >= 0; i--) {
         const mesh = unitMeshes[i]
+        // A road is as long as the site it runs through. That is no mistake.
+        if (roadNames.has(mesh.name)) continue
         const sphere = mesh.geometry?.boundingSphere?.clone().applyMatrix4(mesh.matrixWorld)
         if (sphere && sphere.radius > modelRadius * OVERSIZE_SHARE) {
           unitMeshes.splice(i, 1)
@@ -472,6 +525,7 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
       }
       // And a roof for any building the modeller left open. See capOpenTop.
       for (const mesh of unitMeshes) {
+        if (roadNames.has(mesh.name)) continue
         const roofed = capOpenTop(mesh.geometry, upAxis)
         if (roofed) {
           mesh.geometry = roofed
@@ -555,7 +609,7 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
 
     return {
       root: orientation,
-      list: merged ? [...unitMeshes, merged] : [...unitMeshes, ...sceneryMeshes],
+      list: [...unitMeshes, ...layerMeshes, ...(merged ? [merged] : sceneryMeshes)],
       merged,
       zUp,
       groupOf,
@@ -628,11 +682,82 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
     return () => created.forEach((material) => material.dispose())
   }, [meshes])
 
+  // Which floor each unit is on, by mesh name, for buildings with more than one.
+  const storeys = useMemo(() => {
+    const byBuilding = new Map()
+    if (bindingMode) return byBuilding
+    const meshOf = new Map(meshes.list.map((mesh) => [mesh.name, mesh]))
+    for (const [name, unit] of unitByMesh) {
+      const mesh = meshOf.get(name)
+      if (!mesh || (unit.kind && unit.kind !== 'unit')) continue
+      const { min, max } = new THREE.Box3().setFromObject(mesh)
+      const shapes = byBuilding.get(unit.buildingIndex) ?? []
+      byBuilding.set(unit.buildingIndex, [...shapes, { name, low: min.y, high: max.y }])
+    }
+    const out = new Map()
+    for (const shapes of byBuilding.values()) {
+      const floors = splitFloors(shapes)
+      if (floors.length < 2) continue
+      floors.forEach((shapesHere, index) => shapesHere.forEach(({ name }) => out.set(name, { floor: index, floors: floors.length })))
+    }
+    return out
+  }, [meshes, unitByMesh, bindingMode])
+
+  useLayoutEffect(() => {
+    onFloors?.(new Map([...storeys].map(([name, at]) => [unitByMesh.get(name).index, at])))
+  }, [storeys, unitByMesh, onFloors])
+
+  // One floor of a building is shown at a time: the one asked for, or the open
+  // unit's, or the top one. A floor above it turns to glass in 3D and is taken
+  // off in plan. Under the plan's floor the rest is taken off too: the ground
+  // floor of a building is a little deeper than the one over it, and its edges
+  // showed around the plan as strips of another unit's colour.
+  const { glass, off } = useMemo(() => {
+    const picked = new Map()
+    for (const [name, { floor: at }] of storeys) {
+      const unit = unitByMesh.get(name)
+      if (!selected.has(unit.index)) continue
+      const floors = picked.get(unit.buildingIndex) ?? new Set()
+      picked.set(unit.buildingIndex, floors.add(at))
+    }
+    const above = new Set()
+    const hidden = new Set()
+    for (const [name, { floor: at, floors }] of storeys) {
+      const here = picked.get(unitByMesh.get(name).buildingIndex)
+      const asked = floor != null && focusMeshes?.has(name) ? Math.min(floor, floors - 1) : null
+      const open = asked ?? (here?.size === 1 ? [...here][0] : floors - 1)
+      if (at > open) (isOrthographic ? hidden : above).add(name)
+      else if (at < open && isOrthographic) hidden.add(name)
+    }
+    return { glass: above, off: hidden }
+  }, [storeys, unitByMesh, selected, floor, focusMeshes, isOrthographic])
+
   useLayoutEffect(() => {
     for (const mesh of meshes.list) {
       const unit = unitByMesh.get(mesh.name)
       const material = mesh.material
       if (!material) continue
+      // Tapped through while it is glass, or not there at all.
+      if (glass.has(mesh.name) || off.has(mesh.name)) mesh.raycast = () => {}
+      else delete mesh.raycast
+
+      // The ground keeps its colours whatever is open: it is what the open
+      // building stands on. Only the other phase's buildings recede with the rest.
+      const layer = unit ? null : siteLayer(mesh.name)
+      if (layer && !(focusMeshes && layer === 'context')) {
+        mesh.visible = true
+        material.transparent = false
+        material.opacity = 1
+        material.color.set(LAYER_HEX[layer])
+        material.emissive.setHex(0x000000)
+        material.emissiveIntensity = 0
+        continue
+      }
+
+      if (off.has(mesh.name)) {
+        mesh.visible = false
+        continue
+      }
 
       // Drilled into one building: everything else recedes. Dimming
       // rather than hiding is the default because the site is the
@@ -693,12 +818,16 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
       const isSelected = selected.has(unit.index)
       const isHovered = mesh.name === hoveredName
 
+      if (glass.has(mesh.name)) {
+        material.transparent = true
+        material.opacity = 0.14
+      }
       material.color.set(excluded ? meta.mutedHex : meta.hex)
       material.emissive.set(isSelected || isHovered ? meta.hex : '#000000')
       material.emissiveIntensity = isSelected ? 0.5 : isHovered ? 0.28 : 0
     }
     invalidate()
-  }, [meshes, unitByMesh, selected, hoveredName, statusFilter, flaggedMeshes, bindingMode, focusMeshes, isolateFocus, dark, invalidate])
+  }, [meshes, unitByMesh, selected, glass, off, hoveredName, statusFilter, flaggedMeshes, bindingMode, focusMeshes, isolateFocus, dark, invalidate])
 
   // Deliberately split from the frames effect below. Bounds drive the default
   // camera framing, so they must change only when the *model* changes — if
@@ -824,33 +953,44 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
     }
 
     const boxes = new Map()
+    // What is for sale, as one box: a road is named where it passes this.
+    const site = new THREE.Box3()
     for (const [name, entry] of unitByMesh) {
       const unit = byBuilding && entry.building && entry.buildingIndex != null ? buildingTarget(entry) : entry
       if (labelKinds && unit.kind && !labelKinds.includes(unit.kind)) continue
       // And nothing outside the building being drilled into, whose
       // labels would otherwise float over the dimmed context.
       if (focusMeshes && !focusMeshes.has(name)) continue
+      // Only the floor on show is numbered.
+      if (!byBuilding && (glass.has(name) || off.has(name))) continue
       const mesh = meshes.list.find((m) => m.name === name)
       if (!mesh) continue
       const box = new THREE.Box3().setFromObject(mesh)
+      if (unit.kind !== 'road') site.union(box)
       const existing = boxes.get(unit.index)
       if (existing) existing.box.union(box)
       // A site-model entry wraps the unit record; a per-building one is the
       // record. Both are read here so the mark works in either viewer.
-      else boxes.set(unit.index, { unit, box, logo: unit.logo ?? unit.unit?.logo ?? '' })
+      else boxes.set(unit.index, { unit, box, logo: unit.logo ?? unit.unit?.logo ?? '', mesh })
     }
     // Lifted clear of the roof by a fraction of the block's own height rather
     // than a fixed 0.35. Model units vary by three orders of magnitude between
     // exports — 0.35 is a comfortable gap in a metres-scale model and invisible
     // in this one, where a unit is 120 tall — so the label sat *on* the roof and
     // read as part of the geometry.
-    return [...boxes.values()].map(({ unit, box, logo }) => {
+    return [...boxes.values()].map(({ unit, box, logo, mesh }) => {
       const center = box.getCenter(new THREE.Vector3())
+      // A road bends, so the middle of its box is usually somebody's lot, and it
+      // runs on past the site, so its own middle is often out of the picture.
+      if (unit.kind === 'road') {
+        if (!site.isEmpty()) site.getCenter(center)
+        nearestSurface(mesh, center)
+      }
       const size = box.getSize(new THREE.Vector3())
       const lift = Math.max(size.y * 0.25, 0.35)
       return { unit, logo, position: [center.x, box.max.y + lift, center.z] }
     })
-  }, [showLabels, unitByMesh, meshes, labelKinds, focusMeshes])
+  }, [showLabels, unitByMesh, meshes, labelKinds, focusMeshes, glass, off])
 
   const pick = (event) => unitByMesh.get(event.object.name) ?? null
 
@@ -896,7 +1036,7 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
           // the whole point is to see which unnamed shape is under the cursor.
           // `unit: null` marks it as a highlight with no tooltip.
           if (!unit) {
-            if (bindingMode) {
+            if (bindingMode && !siteLayer(event.object.name)) {
               event.stopPropagation()
               onHover({
                 name: event.object.name,
@@ -927,6 +1067,8 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
           // is grouped into blocks, so a tap would re-bind one wall of a shop.
           if (onMeshClick && (siteEntries || !pick(event))) {
             event.stopPropagation()
+            // Nobody means to sell the grass.
+            if (siteLayer(event.object.name)) return
             // The whole connected block, so one tap tags the shop rather than
             // the one wall panel the ray happened to hit. Falls back to the
             // single mesh when the geometry has no separable block — a
@@ -948,9 +1090,16 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
         }}
       />
 
-      {labels.map(({ unit, logo, position }) => (
+      {labels.map(({ unit, logo, position }) => {
+        // In plan, inside a building, there is room to say the status as well as
+        // colour it. The open unit's label is in the accent, so it can be found.
+        const status = isOrthographic && focusMeshes && unit.kind === 'unit' ? unitStatusMeta(unit.status).label : null
+        const isOpen = selected.size === 1 && selected.has(unit.index)
+        return (
         <Html
-          key={unit.index}
+          // The declutter pass measures a label once, so one that gains its
+          // status word has to be a new label.
+          key={`${unit.index}${status ? ':status' : ''}`}
           position={position}
           center
           // Hidden while the block it names is behind other geometry. Without
@@ -998,7 +1147,9 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
                 // partner wall does: most logos are dark artwork, and half of
                 // them carry a white background baked into the file.
                 ? 'flex items-center justify-center rounded-md bg-white px-1.5 py-1 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.6)]'
-                : 'whitespace-nowrap rounded-full bg-void/85 px-2 py-0.5 font-body text-[10px] font-bold tracking-[0.08em] text-bone'
+                : `whitespace-nowrap rounded-full px-2 py-0.5 font-body text-[10px] font-bold tracking-[0.08em] ${
+                    isOpen ? 'bg-white text-ink ring-2 ring-accent' : 'bg-void/85 text-bone'
+                  }`
             }
           >
             {logo ? (
@@ -1013,11 +1164,15 @@ function Model({ url, units, bindings, siteEntries, dark, focusMeshes, isolateFo
                 <span className="sr-only">{unit.label}</span>
               </>
             ) : (
-              unit.label
+              <>
+                {unit.label}
+                {status && <span className="ml-1.5 font-semibold tracking-normal opacity-75">{status}</span>}
+              </>
             )}
           </span>
         </Html>
-      ))}
+        )
+      })}
 
       {showLabels && (
         <LabelDeclutter
@@ -1052,19 +1207,18 @@ function LabelDeclutter({ labels, nodes, selected, hoveredIndex, distanceFactor 
   const camera = useThree((state) => state.camera)
   const size = useThree((state) => state.size)
   const point = useRef(new THREE.Vector3())
+  const sizes = useRef(new WeakMap())
 
   useFrame(() => {
     if (!labels.length) return
 
-    // Base pill size, measured once — every label is the same three-character
-    // shape, and `offsetWidth` ignores the transform drei applies, so this is
-    // the unscaled size and stays valid as the camera moves.
-    const sample = nodes.current.get(labels[0].unit.index)
-    if (!sample) return
-    const baseWidth = sample.offsetWidth || 30
-    const baseHeight = sample.offsetHeight || 16
-
-    const placed = []
+    // The viewer's own buttons, compass and hint, as if they were labels already
+    // placed: a pill half under a button reads as a mistake.
+    const placed = [
+      { x: 35, y: size.height - 105, halfWidth: 25, halfHeight: 105 },
+      { x: size.width - 48, y: size.height - 62, halfWidth: 48, halfHeight: 62 },
+      { x: size.width / 2, y: size.height - 30, halfWidth: 112, halfHeight: 18 },
+    ]
     // Selected first, then hovered, then nearest the camera: when two labels
     // collide the one the visitor is dealing with — or the one in front —
     // survives, which is the opposite of letting draw order decide.
@@ -1098,11 +1252,18 @@ function LabelDeclutter({ labels, nodes, selected, hoveredIndex, distanceFactor 
         ? (1 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov ?? 45) / 2) * candidate.distance)) *
           distanceFactor
         : 1
-      const halfWidth = (baseWidth * scale) / 2
-      const halfHeight = (baseHeight * scale) / 2
+      // Each pill's own size, measured once: "C9" and "Ronald Reagan Blvd" are not
+      // the same shape. `offsetWidth` ignores the transform drei applies, so this
+      // is the unscaled size and stays valid as the camera moves.
+      if (!sizes.current.has(node)) sizes.current.set(node, [node.offsetWidth || 30, node.offsetHeight || 16])
+      const [width, height] = sizes.current.get(node)
+      const halfWidth = (width * scale) / 2
+      const halfHeight = (height * scale) / 2
 
       const clash =
         candidate.behind ||
+        candidate.x < halfWidth ||
+        candidate.x > size.width - halfWidth ||
         placed.some(
           (other) =>
             Math.abs(other.x - candidate.x) < halfWidth + other.halfWidth &&
@@ -1590,8 +1751,15 @@ function CameraRig({ bounds, focus, home, fixedZoom, mode, navMode, resetSignal,
   // Framing a unit deliberately keeps the viewer's current orbit angle and
   // only moves the target and distance. Snapping to a canonical angle throws
   // away the orientation they just chose, which reads as the app fighting them.
+  //
+  // A view that opens on a unit starts there. Flying needs somewhere to fly from,
+  // and a camera that has not drawn yet has shown the visitor nothing.
+  const placed = useRef(null)
   useEffect(() => {
-    if (!focus || !controls.current) return
+    if (!controls.current) return
+    const opening = placed.current !== camera
+    if (bounds) placed.current = camera
+    if (!focus) return
     const target = new THREE.Vector3(...focus.center)
     const siteRadius = bounds?.radius ?? 10
 
@@ -1613,7 +1781,8 @@ function CameraRig({ bounds, focus, home, fixedZoom, mode, navMode, resetSignal,
       fitAspect: fixedZoom,
     })
 
-    if (prefersReducedMotion()) {
+    if (opening || prefersReducedMotion()) {
+      goal.current.active = false
       const direction = isPlan
         ? new THREE.Vector3(0, 1, 0.00025)
         : camera.position.clone().sub(controls.current.target).normalize()
@@ -1625,7 +1794,7 @@ function CameraRig({ bounds, focus, home, fixedZoom, mode, navMode, resetSignal,
       }
       controls.current.update()
     } else {
-      goal.current = { target, distance, zoom, active: true }
+      goal.current = { target, distance, zoom, active: true, fresh: true }
     }
     invalidate()
     // `planFitZoom` and `size` are deliberately absent — see the refs above.
@@ -1668,7 +1837,7 @@ function CameraRig({ bounds, focus, home, fixedZoom, mode, navMode, resetSignal,
     }
   }, [bounds])
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const control = controls.current
     if (!control) return
 
@@ -1720,20 +1889,27 @@ function CameraRig({ bounds, focus, home, fixedZoom, mode, navMode, resetSignal,
 
     if (!goal.current.active) return
 
-    control.target.lerp(goal.current.target, 0.14)
+    // By the clock, not by the frame: a fixed share of the way each frame took a
+    // slow phone many times longer to arrive. The first frame after a pause
+    // carries the whole pause as its delta, so it counts as one ordinary frame.
+    const elapsed = goal.current.fresh ? 1 / 60 : Math.min(delta, 0.1)
+    goal.current.fresh = false
+    const ease = 1 - (1 - 0.14) ** (elapsed * 60)
+
+    control.target.lerp(goal.current.target, ease)
     // Straight down in plan: the camera's own offset degenerates when it
     // is already overhead, and normalising a near-zero vector yields NaN,
     // which puts the camera nowhere and blanks the view.
     const direction = goal.current.zoom != null
       ? new THREE.Vector3(0, 1, 0.00025).normalize()
       : camera.position.clone().sub(control.target).normalize()
-    const distance = THREE.MathUtils.lerp(camera.position.distanceTo(control.target), goal.current.distance, 0.14)
+    const distance = THREE.MathUtils.lerp(camera.position.distanceTo(control.target), goal.current.distance, ease)
     camera.position.copy(control.target).addScaledVector(direction, distance)
 
     // Orthographic "approach" — see the focus effect.
     let zoomSettled = true
     if (goal.current.zoom != null && camera.isOrthographicCamera) {
-      camera.zoom = THREE.MathUtils.lerp(camera.zoom, goal.current.zoom, 0.14)
+      camera.zoom = THREE.MathUtils.lerp(camera.zoom, goal.current.zoom, ease)
       camera.updateProjectionMatrix()
       zoomSettled = Math.abs(camera.zoom - goal.current.zoom) < goal.current.zoom * 0.005
     }
@@ -1903,6 +2079,9 @@ export default function ModelViewer({
   // `isolateFocus` is set. Null means "show the whole site equally".
   focusMeshes = null,
   isolateFocus = false,
+  // The floor to show of the building drilled into, from 0 at the ground. Null
+  // follows the open unit.
+  floor = null,
   // Which entry kinds get a label pill. Null labels everything.
   labelKinds = null,
   // Bumped by the parent to re-frame the whole model — used when the
@@ -1933,6 +2112,9 @@ export default function ModelViewer({
   onModelReady,
   onCaptureReady,
   onFacings,
+  // Told which floor each unit is on: a Map of entry index to `{ floor, floors }`,
+  // holding only the units of buildings with more than one.
+  onFloors,
   onError,
   // Degrees clockwise about the world up. A display transform only — see the
   // note where it is applied. `null` means the admin has not set an
@@ -1949,6 +2131,8 @@ export default function ModelViewer({
   // stays on screen under it, and the size says why the wait is a wait.
   poster = null,
   fileSize = null,
+  // What the visitor is choosing between: units in a building, lots on land.
+  noun = 'unit',
 }) {
   const containerRef = useRef(null)
   const { isDark } = useTheme()
@@ -2285,6 +2469,7 @@ export default function ModelViewer({
               dark={groundIsDark}
               focusMeshes={focusMeshes}
               isolateFocus={isolateFocus}
+              floor={floor}
               labelKinds={labelKinds}
               rotation={orientation ?? 0}
               selected={selected}
@@ -2301,6 +2486,7 @@ export default function ModelViewer({
               onReady={handleReady}
               onFrames={setFrames}
               onFacings={handleFacings}
+              onFloors={onFloors}
             />
           </Suspense>
         </ModelErrorBoundary>
@@ -2390,7 +2576,7 @@ export default function ModelViewer({
       </div>
 
       <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 rounded-full border border-[var(--color-line-inv)] bg-void/75 px-4 py-2 font-body text-[10px] font-bold uppercase tracking-[0.1em] text-bone/65 backdrop-blur sm:block">
-        {mode === '2d' ? 'Drag to pan · select a unit' : 'Drag to explore · select a unit'}
+        {mode === '2d' ? `Drag to pan · select a ${noun}` : `Drag to explore · select a ${noun}`}
       </div>
       {/* Hover chip lives in the DOM rather than in the scene: it stays crisp
           at any zoom and costs nothing to render. Suppressed on touch, where
@@ -2443,7 +2629,7 @@ export default function ModelViewer({
           <HandIcon />
         </ViewerButton>
         <ViewerButton
-          label={showLabels ? 'Hide unit labels' : 'Show unit labels'}
+          label={showLabels ? `Hide ${noun} labels` : `Show ${noun} labels`}
           active={showLabels}
           onClick={() => setShowLabels((v) => !v)}
         >

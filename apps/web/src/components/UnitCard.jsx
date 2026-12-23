@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowsVertical, Buildings, Camera, MapPin, Ruler, Tag } from '@phosphor-icons/react'
 import { formatArea, formatClearHeight, formatUnitLabel, getUnitImages, unitPath, unitPrices } from '../lib/units'
 import { unitStatusMeta } from '../lib/unitStatus'
-import { hasInfoPage } from '../lib/infoSets'
+import { hasInfoPhotos } from '../lib/infoSets'
 import { sized } from '../lib/images'
 import { coverImage } from '../lib/covers'
 import { attachTilt } from '../lib/tilt'
@@ -95,7 +95,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
   // Only a property with a real media set gets the button. Every other slug
   // redirects straight back to its own listing, so the control would promise
   // photographs and deliver the page the visitor is already looking at.
-  const hasPhotos = hasInfoPage(property)
+  const hasPhotos = hasInfoPhotos(property)
 
   // The same perspective shift as the homepage property cards (lib/tilt),
   // scaled for a card that is narrow and tall: more side-to-side lean, less
@@ -196,11 +196,13 @@ export default function UnitCard({ property, building, unit, className = '' }) {
 
         <p className="line-clamp-2 font-body text-[13px] leading-relaxed text-content/65">
           {unit.description ||
-            (unit.status === 'available' || unit.status === 'coming-soon'
+            (unit.status === 'available'
               ? `Flexible space at ${property.name}, ready to move in.`
-              : unit.tenant
-                ? `${unit.tenant} at ${property.name}.`
-                : `Part of ${property.name}.`)}
+              : unit.status === 'coming-soon'
+                ? `Space coming soon at ${property.name}.`
+                : unit.tenant
+                  ? `${unit.tenant} at ${property.name}.`
+                  : `Part of ${property.name}.`)}
         </p>
 
         {chips.length > 0 && (

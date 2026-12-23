@@ -18,3 +18,11 @@ export const hasInfoPage = (property) => {
   if (stored && typeof stored === 'object') return stored.published !== false
   return INFO_SLUGS.has(property?.slug)
 }
+
+/** Whether that page has photographs to show, not only plans and links. */
+export const hasInfoPhotos = (property) => {
+  if (!hasInfoPage(property)) return false
+  const stored = property?.detail?.info
+  if (!stored || typeof stored !== 'object') return true
+  return Boolean(stored.gallery?.images?.some((image) => image?.src) || stored.buildings?.items?.some((item) => item?.photo))
+}

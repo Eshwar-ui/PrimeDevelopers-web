@@ -21,6 +21,7 @@ import LatestUpdates from './components/LatestUpdates'
 // `cta_home` copy are both kept — the footer panel reads the same section, and
 // deleting the file would take the photographic treatment with it.
 import Footer from './components/Footer'
+import Redirect, { transitionKey } from './components/Redirect'
 import ErrorBoundary, { PageError } from './components/ErrorBoundary'
 import { useHead } from './hooks/useHead'
 import { staticHead } from './lib/seo'
@@ -307,7 +308,7 @@ function RouteHead() {
 // paths from before the Properties/News rename, rather than letting them 404.
 function RedirectSlug({ to }) {
   const { slug } = useParams()
-  return <Navigate to={`${to}/${slug}`} replace />
+  return <Redirect to={`${to}/${slug}`} />
 }
 
 function RedirectId({ to }) {
@@ -413,7 +414,7 @@ function PublicSite() {
             onExitComplete={sharedPropertyTransition ? undefined : () => scrollToNow(0)}
           >
             <motion.div
-              key={location.pathname}
+              key={transitionKey(location)}
               initial={reduced ? false : PAGE.initial}
               animate={PAGE.animate}
               exit={
@@ -471,9 +472,9 @@ function PublicSite() {
                 <Route path="/terms" element={<TermsPage />} />
 
                 {/* Legacy routes — pre-rename links keep working */}
-                <Route path="/projects" element={<Navigate to="/properties" replace />} />
+                <Route path="/projects" element={<Redirect to="/properties" />} />
                 <Route path="/projects/:slug" element={<RedirectSlug to="/properties" />} />
-                <Route path="/blog" element={<Navigate to="/news" replace />} />
+                <Route path="/blog" element={<Redirect to="/news" />} />
                 <Route path="/blog/:slug" element={<RedirectSlug to="/news" />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

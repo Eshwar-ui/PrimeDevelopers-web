@@ -3,11 +3,12 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { useSection } from '../context/ContentContext'
+import { usePropertiesLoaded, useSection } from '../context/ContentContext'
 import QuoteForm from '../components/QuoteForm'
 import Testimonials from '../components/Testimonials'
 import { useCapListings, useCapListingsSection, CapListingGrid } from '../components/CapListings'
 import CapCalculator from '../components/CapCalculator'
+import DataPending from '../components/DataPending'
 import { lenis } from '../hooks/useSmoothScroll'
 import { scrollToElement } from '../lib/scrollToElement'
 import { sized } from '../lib/images'
@@ -148,11 +149,14 @@ export default function InvestPage() {
 
   // The calculator runs any deal a visitor could still buy into — the same
   // rule as the deal pages, so no deal is runnable here and not there.
+  // Which those are depends on their units, so none until the units are in.
   const capSection = useCapListingsSection()
+  const loaded = usePropertiesLoaded()
   const runnable = useMemo(() => {
+    if (!loaded) return []
     const settings = calculatorSettings(capSection.calculator)
     return capListings.filter((l) => canRunNumbers(l, settings))
-  }, [capListings, capSection])
+  }, [capListings, capSection, loaded])
   const [calcSlug, setCalcSlug] = useState(dealParam)
   const calcListing = runnable.find((l) => l.slug === calcSlug) ?? runnable[0] ?? null
   const calcReady = Boolean(calcListing)
@@ -285,17 +289,17 @@ export default function InvestPage() {
         <div className="mx-auto max-w-[1360px]">
           <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Structured for CAP / NNN investment</p>
           <CapListingGrid
-            items={capListings}
+            items={loaded ? capListings : []}
             limit={6}
             className="mt-6"
-            emptyState={
+            emptyState={!loaded ? <DataPending of="properties" className="mt-6 min-h-[28rem]" /> : (
               <div className="mt-6 rounded-panel border border-dashed border-content/20 px-5 py-8 text-center sm:px-8 sm:py-10">
                 <p className="font-display text-lg font-bold text-content">CAP / NNN listings are still being structured</p>
                 <p className="mx-auto mt-2 max-w-md font-body text-[14px] leading-relaxed text-content/60">
                   Stabilized properties will be shown here once they're set up for CAP / NNN investment.
                 </p>
               </div>
-            }
+            )}
           />
           {capListings.length > 6 && (
             <Link

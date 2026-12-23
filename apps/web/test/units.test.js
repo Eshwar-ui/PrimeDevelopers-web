@@ -325,3 +325,11 @@ test('findUnitByLabel: a label that is part of a combined unit finds the combine
   assert.equal(findUnitByLabel(units, '60'), null)
   assert.equal(findUnitByLabel(units, '607'), null)
 })
+
+test('an older free-text price is called what it is: a yearly rate, or a sale total', () => {
+  assert.deepEqual(unitPrices({ rate: '$995,625' }), { lease: null, sale: '$995,625', sold: null })
+  assert.deepEqual(unitPrices({ rate: '$28 / SF / yr' }), { lease: '$28 / SF / yr', sale: null, sold: null })
+  assert.deepEqual(unitPrices({ rate: '28' }), { lease: '28', sale: null, sold: null })
+  // The structured fields come first.
+  assert.deepEqual(unitPrices({ rate: '$995,625', leasePrice: '27', salePrice: '900000' }), { lease: '$27 / SF / yr', sale: '$900,000', sold: null })
+})

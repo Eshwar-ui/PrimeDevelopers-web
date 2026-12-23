@@ -35,7 +35,11 @@ function loadScene(url) {
   return scenes.get(url)
 }
 
-/** `Map<meshName, [[x, z], ...]>` in world space, for the names asked for. */
+/**
+ * `Map<meshName, { points: [[x, z], ...], low, high }>` in world space, for the
+ * names asked for. `low` and `high` are the shape's own heights: what tells a
+ * second floor from the ground floor it stands on.
+ */
 export async function loadFootprints(url, meshNames) {
   const scene = await loadScene(url)
   const out = new Map()
@@ -46,12 +50,14 @@ export async function loadFootprints(url, meshNames) {
     const name = meshNames.has(object.name) ? object.name : meshNames.has(object.parent?.name) ? object.parent.name : null
     const position = name && object.geometry?.attributes?.position
     if (!position) return
-    const points = out.get(name) ?? []
+    const shape = out.get(name) ?? { points: [], low: Infinity, high: -Infinity }
     for (let i = 0; i < position.count; i++) {
       v.fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld)
-      points.push([v.x, v.z])
+      shape.points.push([v.x, v.z])
+      if (v.y < shape.low) shape.low = v.y
+      if (v.y > shape.high) shape.high = v.y
     }
-    out.set(name, points)
+    out.set(name, shape)
   })
   return out
 }

@@ -24,10 +24,23 @@ export const makeInfoImage = () => ({ src: '', alt: '', caption: '' })
  * sales sheet — unit numbers, square footage, SOLD and UNDER CONTRACT marked on
  * it. The `label` is what ties the two together: a building here whose label
  * matches one in Floor plans shows that building's live unit counts.
+ *
+ * `links` are this building's own documents (`{ label, href }`), a flyer say.
  */
-export const makeInfoBuilding = (label = '') => ({ label, photo: '', photoAlt: '', plan: '', planAlt: '', note: '' })
+export const makeInfoBuilding = (label = '') => ({ label, photo: '', photoAlt: '', plan: '', planAlt: '', note: '', links: [] })
 
 const imageSet = (tag) => ({ tag, heading: '', body: '', images: [] })
+
+/**
+ * The words over the Availability band. Only the words: the units, sizes and
+ * statuses under them are the property's live record (lib/infoAvailability.js),
+ * so they are written to be true of buildings and of land alike.
+ */
+const unitsCopy = () => ({
+  tag: 'Availability',
+  heading: 'Sizes and current status',
+  body: 'Updated as sales and leases are recorded.',
+})
 
 /** A blank page, for a property that has never had one. Off until published. */
 export const emptyInfo = () => ({
@@ -38,6 +51,7 @@ export const emptyInfo = () => ({
   summary: '',
   heroImage: '',
   facts: [],
+  units: unitsCopy(),
   site: imageSet('The Site'),
   buildings: { tag: 'Floor Plans', heading: '', body: '', items: [] },
   gallery: imageSet('As Built'),
@@ -63,6 +77,30 @@ export const isInfoLive = (info) => Boolean(info && info.published !== false)
 
 /** The bands that hold images, in page order. */
 export const IMAGE_BANDS = ['site', 'gallery', 'investment']
+
+const usable = (links) => (links ?? []).filter((link) => link?.label && link?.href)
+
+/** The headings a link can sit under, in page order. */
+export const LINK_GROUPS = ['Listings', 'Documents', 'Map', 'Media']
+
+/**
+ * The page's links as `[{ group, links }]`. The ones with no group come first,
+ * under `''`; the known groups follow in their order, then any other name in
+ * the order it was first used. A group with nothing usable in it is left out.
+ */
+export function groupLinks(links) {
+  const byGroup = new Map(['', ...LINK_GROUPS].map((group) => [group, []]))
+  for (const link of usable(links)) {
+    const typed = String(link.group ?? '').trim()
+    const group = LINK_GROUPS.find((known) => known.toLowerCase() === typed.toLowerCase()) ?? typed
+    if (!byGroup.has(group)) byGroup.set(group, [])
+    byGroup.get(group).push(link)
+  }
+  return [...byGroup].filter(([, items]) => items.length).map(([group, items]) => ({ group, links: items }))
+}
+
+/** A building's own links that have both a label and somewhere to go. */
+export const buildingLinks = (item) => usable(item?.links)
 
 /** Digits and a leading + only, for a tel: link. */
 export const telHref = (phone) => `tel:${String(phone ?? '').replace(/[^\d+]/g, '')}`

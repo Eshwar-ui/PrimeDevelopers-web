@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { usePropertiesLoaded } from '../context/ContentContext'
 import { CAP_STATUSES } from '../lib/capListings'
 import { telHref } from '../lib/propertyInfo'
+import DataPending from '../components/DataPending'
 import { CapListingGrid, useCapListings, useCapListingsSection } from '../components/CapListings'
 
 const FILTERS = [{ value: 'all', label: 'All' }, ...CAP_STATUSES]
@@ -60,6 +62,9 @@ export function CapContactBand({ section }) {
 export default function CapListingsPage() {
   const section = useCapListingsSection()
   const listings = useCapListings()
+  // Whether a deal is still open depends on its unit, so nothing is counted or
+  // labelled before the units are in.
+  const loaded = usePropertiesLoaded()
   const [params, setParams] = useSearchParams()
 
   const filter = FILTERS.some((f) => f.value === params.get('status')) ? params.get('status') : 'all'
@@ -100,7 +105,7 @@ export default function CapListingsPage() {
             <p className="mt-6 max-w-[40rem] font-body text-[15px] leading-relaxed text-bone/80 md:text-[16px]">{section.intro}</p>
           )}
 
-          {listings.length > 0 && (
+          {loaded && listings.length > 0 && (
             <div role="group" aria-label="Filter by status" className="mt-10 flex flex-wrap gap-2">
               {FILTERS.map((f) => {
                 const active = filter === f.value
@@ -128,17 +133,21 @@ export default function CapListingsPage() {
 
       <section data-band="light" className="border-t border-[var(--color-line)] bg-base px-gutter py-14 text-content md:py-20">
         <div className="mx-auto max-w-[1360px]">
-          <CapListingGrid
-            items={shown}
-            emptyState={
-              <div className="rounded-panel border border-dashed border-content/20 px-6 py-12 text-center">
-                <p className="font-display text-lg font-bold text-content">No listings here right now</p>
-                <p className="mx-auto mt-2 max-w-md font-body text-[14px] leading-relaxed text-content/60">
-                  New CAP / NNN deals are added as they're structured — talk to the team below for what's coming.
-                </p>
-              </div>
-            }
-          />
+          {loaded ? (
+            <CapListingGrid
+              items={shown}
+              emptyState={
+                <div className="rounded-panel border border-dashed border-content/20 px-6 py-12 text-center">
+                  <p className="font-display text-lg font-bold text-content">No listings here right now</p>
+                  <p className="mx-auto mt-2 max-w-md font-body text-[14px] leading-relaxed text-content/60">
+                    New CAP / NNN deals are added as they're structured — talk to the team below for what's coming.
+                  </p>
+                </div>
+              }
+            />
+          ) : (
+            <DataPending of="properties" className="min-h-[28rem]" />
+          )}
         </div>
       </section>
 

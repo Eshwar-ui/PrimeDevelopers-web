@@ -378,17 +378,26 @@ export const formatTotalPrice = (value) => {
 }
 
 /**
+ * The older free-text `rate` as a price for the whole unit, or null. It holds
+ * a yearly rate on some units and a sale total on others (POW Lewisville Phase
+ * II's "$995,625"), with nothing saying which. No space here lets for $1,000 a
+ * square foot, so a bare amount from there up is a sale.
+ */
+const rateAsTotal = (rate) => (/^\$?\s*[\d,]+(\.\d+)?$/.test(rate) && parsePrice(rate) >= 1000 ? formatTotalPrice(rate) : null)
+
+/**
  * What a unit costs, as the lines a visitor reads. A unit holds up to three;
  * the API sends only those its status makes public, so whatever is here is
- * fair to show. The older free-text `rate` stands in for a lease price the unit
+ * fair to show. The older free-text `rate` stands in for the price the unit
  * does not have, so a unit priced before the structured fields existed keeps
  * its price.
  */
 export function unitPrices(unit) {
-  const lease = formatLeasePrice(unit?.leasePrice) ?? (String(unit?.rate ?? '').trim() || null)
+  const rate = String(unit?.rate ?? '').trim()
+  const total = rateAsTotal(rate)
   return {
-    lease,
-    sale: formatTotalPrice(unit?.salePrice),
+    lease: formatLeasePrice(unit?.leasePrice) ?? (total ? null : rate || null),
+    sale: formatTotalPrice(unit?.salePrice) ?? total,
     sold: formatTotalPrice(unit?.soldPrice),
   }
 }

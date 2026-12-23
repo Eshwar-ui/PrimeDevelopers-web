@@ -2,7 +2,7 @@
 // building's long side runs top to bottom, at one fixed size.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { convexHull, layoutPlan, labelMode } from '../src/lib/planGeometry.js'
+import { convexHull, layoutPlan, labelMode, splitFloors } from '../src/lib/planGeometry.js'
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps
 
@@ -74,4 +74,18 @@ test('labelMode fits what the box can hold', () => {
   assert.equal(labelMode(160, 36), 'row') // one line: number, tenant, size
   assert.equal(labelMode(70, 44), 'compact') // number and size
   assert.equal(labelMode(30, 20), 'number')
+})
+
+test('two bays of one suite with another suite between them are drawn apart', () => {
+  const bay = (index, x) => ({ index, kind: 'unit', points: rect(x, 0, 4, 20, 0) })
+  assert.equal(layoutPlan([bay(0, 0), bay(1, 4), bay(0, 8)], { pad: 0 }).shapes.length, 3)
+  assert.equal(layoutPlan([bay(0, 0), bay(0, 4), bay(1, 8)], { pad: 0 }).shapes.length, 2)
+})
+
+test('splitFloors puts upstairs units on a floor of their own', () => {
+  const at = (name, low, high) => ({ name, low, high })
+  const floors = splitFloors([at('1201', 0, 3.95), at('1209', 3.95, 7.9), at('1202', 0.1, 3.95), at('1210', 3.95, 7.9)])
+  assert.deepEqual(floors.map((f) => f.map((s) => s.name)), [['1201', '1202'], ['1209', '1210']])
+  assert.equal(splitFloors([at('a', 0, 4), at('b', 0.5, 9)]).length, 1)
+  assert.deepEqual(splitFloors([]), [])
 })

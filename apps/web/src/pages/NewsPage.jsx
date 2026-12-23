@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { useSection, useNews } from '../context/ContentContext'
+import { useSection, useNews, useNewsLoaded } from '../context/ContentContext'
+import DataPending from '../components/DataPending'
 import MaskedHeading from '../components/MaskedHeading'
 import { sized } from '../lib/images'
 import { rise, stagger } from '../lib/motion'
@@ -12,6 +13,7 @@ const Arrow = () => <span className="transition-transform duration-300 group-hov
 export default function NewsPage() {
   const p = useSection('news_page')
   const posts = useNews().map(postView)
+  const loaded = useNewsLoaded()
   const [featured, ...articles] = posts
 
   return (
@@ -28,7 +30,9 @@ export default function NewsPage() {
 
       <section data-band="light" className="bg-base px-6 pb-24 pt-8 md:px-12 md:pb-36 md:pt-12">
         <div className="mx-auto max-w-[1560px]">
-          {!featured ? (
+          {!loaded ? (
+            <DataPending of="news" className="min-h-[28rem]" />
+          ) : !featured ? (
             <div className="mt-14 border-y border-line py-20 text-center">
               <h2 className="font-display text-2xl font-bold text-content">No articles found</h2>
               <p className="mt-3 font-body text-[15px] text-content/60">Try a different title, topic, or keyword.</p>

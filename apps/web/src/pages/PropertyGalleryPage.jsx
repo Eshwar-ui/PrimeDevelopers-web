@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { useProperty, usePropertiesLoaded } from '../context/ContentContext'
+import { useLoadFailed, useProperty, usePropertiesLoaded } from '../context/ContentContext'
+import DataPending from '../components/DataPending'
 import { useHead } from '../hooks/useHead'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { propertyHead, brandedTitle } from '../lib/seo'
@@ -74,6 +75,7 @@ export default function PropertyGalleryPage() {
   const { slug } = useParams()
   const property = useProperty(slug)
   const loaded = usePropertiesLoaded()
+  const failed = useLoadFailed('properties')
   const groups = useMemo(() => collectGroups(property), [property])
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
@@ -125,6 +127,7 @@ export default function PropertyGalleryPage() {
     [flat.length],
   )
 
+  if (failed) return <DataPending of="properties" />
   if (!loaded)
     return (
       <div className="min-h-[70vh] overflow-x-hidden bg-base px-gutter pt-32 md:pt-40">

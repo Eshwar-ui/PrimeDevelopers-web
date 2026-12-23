@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, useInView, useReducedMotion } from 'motion/react'
 import { DEFAULT_INFO } from '../data/centroPlazaInfo'
-import { useProperty, useSection } from '../context/ContentContext'
+import { useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
 import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
 import { sized } from '../lib/images'
-import { buildingKey, isInfoLive, resolveInfo, telHref } from '../lib/propertyInfo'
+import { buildingKey, buildingLinks, groupLinks, isInfoLive, resolveInfo, telHref } from '../lib/propertyInfo'
+import { countIn, propertyAvailability, statusCounts } from '../lib/infoAvailability'
+import { countBuilding } from '../lib/unitTotals'
 import { useScrollLock } from '../hooks/useScrollLock'
-import { countByStatus, formatArea, formatUnitLabel, getBuildings, getUnits, unitPath } from '../lib/units'
+import { formatArea, formatUnitLabel, getBuildings, getUnits, unitPath } from '../lib/units'
 import { unitStatusMeta } from '../lib/unitStatus'
+import DataPending from '../components/DataPending'
 import BuildingPlan2D from '../components/BuildingPlan2D'
+import InfoAvailability from '../components/InfoAvailability'
 import UnitDetailCard from '../components/UnitDetailCard'
+import Redirect from '../components/Redirect'
 
 // Section kicker — the accent dash and letter-spaced label the rest of the site
 // uses. `inv` means "on one of the dark bands", not "dark mode": the bands it
@@ -22,6 +27,54 @@ function SectionTag({ children, tone = 'light' }) {
       <span aria-hidden className={`h-px w-10 shrink-0 ${inv ? 'bg-accent-soft' : 'bg-accent'}`} />
       <span className={`eyebrow font-body text-[13px] ${inv ? 'text-bone/80' : 'text-content/70'}`}>{children}</span>
     </div>
+  )
+}
+
+/** A band's label, heading and intro. Each is optional: an editor who empties one means it. */
+function BandHeader({ band, dark = false }) {
+  return (
+    <>
+      {band?.tag && <SectionTag tone={dark ? 'inv' : 'light'}>{band.tag}</SectionTag>}
+      {band?.heading && (
+        <h2
+          className={`mt-6 max-w-[22ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.9rem,3.4vw,3rem)] ${
+            dark ? 'text-bone' : 'text-content'
+          }`}
+        >
+          {band.heading}
+        </h2>
+      )}
+      {band?.body && (
+        <p className={`mt-5 max-w-[44rem] font-body text-[15px] leading-relaxed ${dark ? 'text-bone-2' : 'text-content/70'}`}>
+          {band.body}
+        </p>
+      )}
+    </>
+  )
+}
+
+/**
+ * Opens a link in a new tab, from script.
+ *
+ * Every outside link on this page is a button that calls this, not an anchor,
+ * and deliberately so: the page is handed to named prospects, and an <a href>
+ * puts the destination in the status bar, in the right-click menu and in
+ * anything that copies the link. Opening it from script keeps the address off
+ * the page while the link still works. The trade is real — no middle-click, no
+ * "open in new tab", and a control that navigates is worse for a screen reader
+ * than a link — which is why it is scoped to this unlisted page and not applied
+ * to the public property pages.
+ */
+function openOutside(href) {
+  // React's javascript: guard covers href, not window.open.
+  if (/^(https?:\/\/|\/(?!\/))/i.test(href ?? '')) window.open(href, '_blank', 'noopener,noreferrer')
+}
+
+function OutwardArrow() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17L17 7M8 7h9v9" />
+    </svg>
   )
 }
 
@@ -248,6 +301,8 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   const tabs = useRef([])
   const current = items[Math.min(active, items.length - 1)]
   const stats = unitsFor(current.label)
+  const links = buildingLinks(current)
+  const comingSoon = stats ? countIn(stats, 'coming-soon') : 0
   const navigate = useNavigate()
 
   // The building's own record in the property's floor-plan data, matched the
@@ -322,6 +377,67 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   const planIndex = indexOf(`building:${active}:plan`)
   const arrow = 'grid size-11 shrink-0 place-items-center rounded-full border border-[var(--color-line-inv)] text-bone/80 transition-colors hover:bg-white/10 hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft'
 
+  // Beside the photograph, or over the unit list when there is none.
+  const planFigure = (
+    <figure className={`flex flex-col ${current.photo ? 'lg:col-span-5' : 'mb-8 has-[>div:only-of-type:empty]:hidden'}`}>
+      {/* The live 2D plan where the property has a site model with
+          this building in it: unit colours follow the admin and the
+          tracker. The published sheet stays as the fallback, and is
+          what shows while the plan loads. */}
+      <BuildingPlan2D
+        property={property}
+        buildingLabel={current.label}
+        selectedLabel={selectedLabel}
+        onSelectUnit={openUnit}
+        fallback={
+          <>
+            {current.plan ? (
+              <button
+                type="button"
+                onClick={() => onOpen(planIndex)}
+                className={`group relative block ${current.photo ? 'aspect-[4/5] lg:aspect-auto lg:flex-1' : 'aspect-[4/3]'} w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                  loaded.has(current.plan) ? '' : 'motion-safe:animate-pulse'
+                }`}
+              >
+                <span className="sr-only">Open full size: </span>
+                <img
+                  src={sized(current.plan, 'card')}
+                  alt={current.planAlt || `${current.label} floor plan`}
+                  decoding="async"
+                  onLoad={() => markLoaded(current.plan)}
+                  onError={() => markLoaded(current.plan)}
+                  className={`absolute inset-0 size-full object-contain transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
+                    loaded.has(current.plan) ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </button>
+            ) : current.photo ? (
+              <EmptyFrame className="aspect-[4/5] lg:aspect-auto lg:flex-1">
+                No floor plan published for this building yet — ask the team below for the latest sheet.
+              </EmptyFrame>
+            ) : null}
+          </>
+        }
+      />
+      {/* The published sheet stays one tap away: on a building the
+          model draws as a shell it is still the only place its sold
+          and under-contract markings appear. */}
+      {current.plan && (
+        <button
+          type="button"
+          onClick={() => onOpen(planIndex)}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 font-body text-sm font-semibold text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+          </svg>
+          View published floor-plan sheet
+        </button>
+      )}
+      <figcaption className="sr-only">{current.label} — floor plan</figcaption>
+    </figure>
+  )
+
   return (
     <div className="mt-12">
       {/* Bleeds to the screen edge on a phone so the rail can scroll under the
@@ -386,10 +502,8 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
               <h3 className="font-display font-bold leading-[1.08] tracking-[-0.02em] text-bone [font-size:clamp(1.6rem,2.6vw,2.4rem)]">
                 {current.label}
               </h3>
-              {/* Availability only, never a total. A unit record can be a
-                  combined suite — Building 1's "101+102+103+106" is one — so a
-                  count of records reads as "2 units" beside a sheet showing
-                  six. What a prospect acts on is whether anything is free. */}
+              {/* Availability only, never a total: what a prospect acts on is
+                  whether anything is free. The rest is in the band above. */}
               {stats?.total > 0 &&
                 (stats.available > 0 ? (
                   <p className="mt-2 flex items-center gap-2 font-body text-[15px] text-[var(--color-status-available)]">
@@ -399,9 +513,27 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                     </span>
                   </p>
                 ) : (
-                  <p className="mt-2 font-body text-[15px] text-bone-2">No units currently available</p>
+                  <p className="mt-2 font-body text-[15px] text-bone-2">
+                    {comingSoon > 0 ? `${comingSoon} ${comingSoon === 1 ? 'unit' : 'units'} coming soon` : 'No units currently available'}
+                  </p>
                 ))}
               {current.note && <p className="mt-3 max-w-[44rem] font-body text-[15px] leading-relaxed text-bone-2">{current.note}</p>}
+              {links.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {links.map((link) => (
+                    <li key={`${link.label}-${link.href}`}>
+                      <button
+                        type="button"
+                        onClick={() => openOutside(link.href)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-line-inv)] px-4 font-body text-sm font-bold text-bone/80 transition-colors duration-300 hover:border-bone/50 hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                      >
+                        {link.label}
+                        <OutwardArrow />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             {items.length > 1 && (
               <div className="flex items-center gap-3">
@@ -425,10 +557,14 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
           {/* 7 / 5, photograph first: the building is what a visitor
               recognises, the sheet is what they read. On a wide screen the
               plan's frame is stretched to the photograph's height, so the
-              pair always lands as one level block. */}
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
-            <figure className="lg:col-span-7">
-              {current.photo ? (
+              pair always lands as one level block.
+
+              A building not photographed yet skips the pair: an empty frame
+              would be the biggest thing about it. Its plan, where it has one,
+              stands over the unit list instead. */}
+          {current.photo && (
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
+              <figure className="lg:col-span-7">
                 <button
                   type="button"
                   onClick={() => onOpen(photoIndex)}
@@ -448,76 +584,19 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                     }`}
                   />
                 </button>
-              ) : (
-                <EmptyFrame className="aspect-[4/3]">No photograph of this building yet.</EmptyFrame>
-              )}
-              <figcaption className="sr-only">{current.label} — photograph</figcaption>
-            </figure>
+                <figcaption className="sr-only">{current.label} — photograph</figcaption>
+              </figure>
 
-            <figure className="flex flex-col lg:col-span-5">
-              {/* The live 2D plan where the property has a site model with
-                  this building in it: unit colours follow the admin and the
-                  tracker. The published sheet stays as the fallback, and is
-                  what shows while the plan loads. */}
-              <BuildingPlan2D
-                property={property}
-                buildingLabel={current.label}
-                selectedLabel={selectedLabel}
-                onSelectUnit={openUnit}
-                fallback={
-                  <>
-                    {current.plan ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpen(planIndex)}
-                        className={`group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:aspect-auto lg:flex-1 ${
-                          loaded.has(current.plan) ? '' : 'motion-safe:animate-pulse'
-                        }`}
-                      >
-                        <span className="sr-only">Open full size: </span>
-                        <img
-                          src={sized(current.plan, 'card')}
-                          alt={current.planAlt || `${current.label} floor plan`}
-                          decoding="async"
-                          onLoad={() => markLoaded(current.plan)}
-                          onError={() => markLoaded(current.plan)}
-                          className={`absolute inset-0 size-full object-contain transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
-                            loaded.has(current.plan) ? 'opacity-100' : 'opacity-0'
-                          }`}
-                        />
-                      </button>
-                    ) : (
-                      <EmptyFrame className="aspect-[4/5] lg:aspect-auto lg:flex-1">
-                        No floor plan published for this building yet — ask the team below for the latest sheet.
-                      </EmptyFrame>
-                    )}
-                  </>
-                }
-              />
-              {/* The published sheet stays one tap away: on a building the
-                  model draws as a shell it is still the only place its sold
-                  and under-contract markings appear. */}
-              {current.plan && (
-                <button
-                  type="button"
-                  onClick={() => onOpen(planIndex)}
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 font-body text-sm font-semibold text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
-                  </svg>
-                  View published floor-plan sheet
-                </button>
-              )}
-              <figcaption className="sr-only">{current.label} — floor plan</figcaption>
-            </figure>
-          </div>
+              {planFigure}
+            </div>
+          )}
 
           {/* Every unit of the building, so a unit the model does not draw —
               Buildings 3, 4 and 7 are shells — can still be opened, and the
               details of whichever one is open, in place. */}
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
+              {!current.photo && planFigure}
               <h4 className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-bone-2">
                 Units in {current.label}
               </h4>
@@ -561,6 +640,8 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                 <UnitDetailCard
                   unit={selectedUnit}
                   units={units}
+                  totals={stats}
+                  breakdown={statusCounts(stats)}
                   buildingLabel={current.label}
                   onEnquire={enquire}
                   onSelectUnit={(u) => openUnit(u.label)}
@@ -710,28 +791,36 @@ const withSrc = (images) => (images ?? []).filter((image) => image?.src)
 export default function PropertyInfoPage() {
   const { slug } = useParams()
   const property = useProperty(slug)
+  const loaded = usePropertiesLoaded()
   const info = useMemo(() => resolveInfo(property, slug, DEFAULT_INFO), [property, slug])
   const t = useSection('property_info_page')
 
   const name = info?.name || property?.name || 'Property'
   useUnlisted(info ? `${name} — Property Information` : 'Property Information')
 
-  const buildings = useMemo(
-    () => (info?.buildings?.items ?? []).filter((b) => b?.label && (b.photo || b.plan)),
-    [info],
-  )
+  // Every unit or lot on the live record; null where the property has neither.
+  const availability = useMemo(() => propertyAvailability(property), [property])
 
   // Live unit counts for a building on this page, from the matching building
-  // in the property's Floor plans data.
+  // in the property's Floor plans data. Counted in units, the way every other
+  // page counts, so "480+490" is two here and in the band above.
   const unitsFor = useMemo(() => {
     const byKey = new Map(getBuildings(property).map((b) => [buildingKey(b.building), b]))
     return (label) => {
       const match = byKey.get(buildingKey(label))
-      if (!match) return null
-      const units = getUnits(match)
-      return { total: units.length, available: countByStatus(units).available ?? 0 }
+      return match ? { ...countBuilding(match), listed: getUnits(match).length } : null
     }
   }, [property])
+
+  // A building is worth a tab for its pictures, its units or its own links. One
+  // the editor never listed is not added: the Availability band has it.
+  const buildings = useMemo(
+    () =>
+      (info?.buildings?.items ?? []).filter(
+        (b) => b?.label && (b.photo || b.plan || unitsFor(b.label)?.listed > 0 || buildingLinks(b).length > 0),
+      ),
+    [info, unitsFor],
+  )
 
   // The bands, in page order, skipping any with nothing in it. Their ground
   // alternates from this list rather than from fixed positions, so removing a
@@ -788,11 +877,14 @@ export default function PropertyInfoPage() {
 
   // A slug with no page — or one switched off in the admin — is not a page.
   // Sending it back to the listing is kinder than a 404 for what is almost
-  // always a hand-typed URL.
-  if (!isInfoLive(info)) return <Navigate to={slug ? `/properties/${slug}` : '/properties'} replace />
+  // always a hand-typed URL. Only the property list can say so, though: asked
+  // before it is in, every page but the ones with a set in code looks missing.
+  // A page with a set in code waits too: its unit figures come from that list.
+  if (!loaded) return <DataPending of="properties" />
+  if (!isInfoLive(info)) return <Redirect to={slug ? `/properties/${slug}` : '/properties'} />
 
   const address = info.address || property?.address
-  const links = (info.links ?? []).filter((l) => l?.label && l?.href)
+  const linkGroups = groupLinks(info.links)
   const contacts = (info.contacts ?? []).filter((c) => c?.name && c?.phone)
   const facts = (info.facts ?? []).filter((f) => f?.value)
   const hasEnquiries = contacts.length > 0 || info.email
@@ -862,6 +954,21 @@ export default function PropertyInfoPage() {
 
           The hairline is for the dark theme, where `base` and `void` are the
           same colour and the alternation alone no longer separates anything. */}
+      {availability && (
+        // Outside the alternation, on the ground of the closing band: it always
+        // follows the dark hero, and a table of figures reads best on a light one.
+        <section
+          id="availability"
+          data-band="light"
+          className="border-t border-[var(--color-line)] bg-surface-alt px-gutter py-16 text-content md:py-24"
+        >
+          <div className="mx-auto max-w-[1600px]">
+            <BandHeader band={info.units} />
+            <InfoAvailability data={availability} />
+          </div>
+        </section>
+      )}
+
       {bands.map((b, bandIndex) => {
         const dark = (bandIndex + groundOffset) % 2 === 1
         return (
@@ -872,21 +979,7 @@ export default function PropertyInfoPage() {
             className={`border-t border-[var(--color-line)] px-gutter py-16 md:py-24 ${dark ? 'bg-void text-bone' : 'bg-base text-content'}`}
           >
             <div className="mx-auto max-w-[1600px]">
-              {b.band.tag && <SectionTag tone={dark ? 'inv' : 'light'}>{b.band.tag}</SectionTag>}
-              {b.band.heading && (
-                <h2
-                  className={`mt-6 max-w-[22ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.9rem,3.4vw,3rem)] ${
-                    dark ? 'text-bone' : 'text-content'
-                  }`}
-                >
-                  {b.band.heading}
-                </h2>
-              )}
-              {b.band.body && (
-                <p className={`mt-5 max-w-[44rem] font-body text-[15px] leading-relaxed ${dark ? 'text-bone-2' : 'text-content/70'}`}>
-                  {b.band.body}
-                </p>
-              )}
+              <BandHeader band={b.band} dark={dark} />
 
               {b.kind === 'buildings' ? (
                 <BuildingExplorer items={buildings} unitsFor={unitsFor} indexOf={indexOf} onOpen={setOpen} property={property} />
@@ -900,43 +993,34 @@ export default function PropertyInfoPage() {
         )
       })}
 
-      {(links.length > 0 || hasEnquiries) && (
+      {(linkGroups.length > 0 || hasEnquiries) && (
         <section data-band="light" className="bg-surface-alt px-gutter py-16 text-content md:py-24">
-          <div className={`mx-auto grid max-w-[1600px] gap-14 ${links.length && hasEnquiries ? 'lg:grid-cols-2' : ''}`}>
-            {links.length > 0 && (
+          <div className={`mx-auto grid max-w-[1600px] gap-14 ${linkGroups.length && hasEnquiries ? 'lg:grid-cols-2' : ''}`}>
+            {linkGroups.length > 0 && (
               <div>
                 <SectionTag>{t.listingsLabel}</SectionTag>
                 <h2 className="mt-6 font-display font-bold leading-[1.15] tracking-[-0.02em] [font-size:clamp(1.6rem,2.4vw,2.25rem)]">
                   {t.elsewhereHeading}
                 </h2>
-                <ul className="mt-8 flex flex-col">
-                  {/* A button, not an anchor, and deliberately so: this page is
-                      handed to named prospects, and an <a href> puts the
-                      destination in the status bar, in the right-click menu and
-                      in anything that copies the link. Opening it from script
-                      keeps the address off the page while the link still works.
-                      The trade is real — no middle-click, no "open in new tab",
-                      and a control that navigates is worse for a screen reader
-                      than a link — which is why it is scoped to this unlisted
-                      page and not applied to the public property pages. */}
-                  {links.map((link) => (
-                    <li key={`${link.label}-${link.href}`}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // React's javascript: guard covers href, not window.open.
-                          if (/^(https?:\/\/|\/(?!\/))/i.test(link.href ?? '')) window.open(link.href, '_blank', 'noopener,noreferrer')
-                        }}
-                        className="flex min-h-14 w-full items-center justify-between gap-6 border-b border-[var(--color-line)] py-4 text-left font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
-                      >
-                        {link.label}
-                        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M7 17L17 7M8 7h9v9" />
-                        </svg>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {linkGroups.map(({ group, links }) => (
+                  <div key={group} className="mt-8">
+                    {group && <h3 className="font-body text-[13px] font-bold text-content/70">{group}</h3>}
+                    <ul className={`flex flex-col ${group ? 'mt-1' : ''}`}>
+                      {links.map((link) => (
+                        <li key={`${link.label}-${link.href}`}>
+                          <button
+                            type="button"
+                            onClick={() => openOutside(link.href)}
+                            className="flex min-h-14 w-full items-center justify-between gap-6 border-b border-[var(--color-line)] py-4 text-left font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                          >
+                            {link.label}
+                            <OutwardArrow />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
 

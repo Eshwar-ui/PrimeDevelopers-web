@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import PropertyPlaceholder from './PropertyPlaceholder'
 import SocialIcon from './SocialIcon'
 import ArrowRight from './ArrowRight'
 import { imageAlt, sized, srcSetFor } from '../lib/images'
@@ -69,6 +70,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
 
   return (
     <section ref={scope} data-property-hero={property.slug} className="relative min-h-[100svh] overflow-hidden bg-void text-white">
+      {!coverImage(property, 'detailHero') && <PropertyPlaceholder variant="hero" />}
       {coverImage(property, 'detailHero') && (
         <div className="bleed-fill overflow-hidden">
           <img

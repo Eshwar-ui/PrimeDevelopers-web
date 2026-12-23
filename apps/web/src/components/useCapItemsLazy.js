@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useSection } from '../context/ContentContext'
+import { useEffect, useMemo, useState } from 'react'
+import { useProperties, useSection } from '../context/ContentContext'
+import { withUnitStatus } from '../lib/capListings'
 
 /**
  * The CAP / NNN deals, for a component on the main bundle that only sometimes
@@ -24,5 +25,7 @@ export function useCapItemsLazy(needed) {
     }
   }, [needed, hasStored, shipped])
 
-  return hasStored ? stored.items : shipped ?? []
+  const properties = useProperties()
+  const items = hasStored ? stored.items : shipped
+  return useMemo(() => (items ?? []).map((l) => withUnitStatus(l, properties)), [items, properties])
 }

@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api } from '../lib/api'
 import { MEDIA_BASE, withTransformedImages } from '../lib/images'
 import { collapsePhases } from '../lib/phases'
+import { withRetry } from '../lib/retry'
+import { withCountedTotals } from '../lib/unitTotals'
 import { useAuth } from './AuthContext'
 import LogoLoader from '../components/LogoLoader'
 
@@ -49,7 +51,8 @@ const DEFAULTS = {
     paragraph:
       'Office warehouse condos in Lewisville. Flex space and retail in Leander. One-acre commercial lots in Liberty Hill. One team, start to finish — acquisition, design, and handover.',
     ctaLabel: 'View Properties',
-    ctaHref: '#properties',
+    // The full list. It used to scroll to the three-property teaser below.
+    ctaHref: '/properties',
     slides: [],
     // No SEO fields here. The homepage's title and description live in the
     // route table in lib/seo.js, because scripts/prerender.mjs and
@@ -918,8 +921,8 @@ const DEFAULTS = {
   // Shared chrome for the /properties/:slug/info template — independent of
   // which properties currently have an info set (see PropertyInfoPage.jsx).
   property_info_page: {
-    listingsLabel: 'Listings',
-    elsewhereHeading: 'Elsewhere',
+    listingsLabel: 'Links',
+    elsewhereHeading: 'Listings and documents',
     enquiriesLabel: 'Enquiries',
     talkToTeamHeading: 'Talk to the team',
     emailLinkLabel: 'Email',
@@ -955,6 +958,9 @@ export function ContentProvider({ children }) {
   // A timer rather than rAF, deliberately: rAF does not fire in a tab that is
   // not rendering, which would leave a backgrounded first visit without its
   // splash until it was focused (DESIGN.md §9).
+  // Which of the optional lists failed after every retry: a page waiting on one
+  // says so instead of waiting for ever (components/DataPending).
+  const [failed, setFailed] = useState({})
   const [showSplash, setShowSplash] = useState(false)
 
   useEffect(() => {
@@ -979,11 +985,17 @@ export function ContentProvider({ children }) {
     // `/content` is required: the shell waits on it. Properties and news are
     // optional for public routes, so a slow or failed secondary request cannot
     // blank the site. Admin routes still require all three datasets.
-    const request = (promise, apply, optional = false) =>
-      promise.then((data) => apply(transform(data))).catch((err) => {
-        if (!optional) throw err
-        console.warn('Optional site data failed to load:', err)
-      })
+    const request = (promise, apply) => promise.then((data) => apply(transform(data)))
+    const optional = (name, path, apply) => {
+      if (isAdmin) return request(api.get(path), apply)
+      return request(withRetry(() => api.get(path)), apply).then(
+        () => setFailed((f) => ({ ...f, [name]: false })),
+        (err) => {
+          console.error(`Site ${name} failed to load:`, err)
+          setFailed((f) => ({ ...f, [name]: true }))
+        },
+      )
+    }
 
     // The same exclusion as the images, for the same reason: the admin edits
     // the stored name, and a shortened one would be saved back over it.
@@ -994,7 +1006,7 @@ export function ContentProvider({ children }) {
     const publicProperties = (list) =>
       isAdmin || !Array.isArray(list)
         ? list
-        : list.map((p) => ({ ...p, name: publicName(p.name), fullName: p.name }))
+        : list.map((p) => ({ ...withCountedTotals(p), name: publicName(p.name), fullName: p.name }))
 
     return Promise.all([
       // Content has drafts too (unpublished CAP/NNN listings), so it follows the
@@ -1011,8 +1023,8 @@ export function ContentProvider({ children }) {
         console.error('Site content failed to load — showing the built-in defaults.', err)
         setContent({})
       }),
-      request(api.get(`${prefix}/properties`), (list) => setProperties(publicProperties(list)), !isAdmin),
-      request(api.get(`${prefix}/news`), setNews, !isAdmin),
+      optional('properties', `${prefix}/properties`, (list) => setProperties(publicProperties(list))),
+      optional('news', `${prefix}/news`, setNews),
     ])
   }, [isAdmin])
 
@@ -1044,6 +1056,8 @@ export function ContentProvider({ children }) {
       // after the page has mounted. A page that redirects when a slug isn't
       // found has to wait for this, or it bounces every deep link.
       propertiesLoaded: properties !== null,
+      newsLoaded: news !== null,
+      failed: { properties: properties === null && Boolean(failed.properties), news: news === null && Boolean(failed.news) },
       // One entry per development — see collapsePhases. For anything that
       // lists properties as cards, pins or options; `properties` stays the
       // full set of records for anything that looks one up by slug.
@@ -1055,7 +1069,7 @@ export function ContentProvider({ children }) {
       getSection,
       refetch: load,
     }
-  }, [content, properties, news, error, load, isAdmin])
+  }, [content, properties, news, error, failed, load, isAdmin])
 
   // Only ever an admin here: a visitor's failed load falls back to DEFAULTS in
   // `load`. The editors need the real data, so this stops short of them and
@@ -1109,6 +1123,8 @@ export const sectionDefaults = (section) => DEFAULTS[section] ?? {}
 export const useSection = (section) => useContentContext().getSection(section)
 export const useProperties = () => useContentContext().properties
 export const usePropertiesLoaded = () => useContentContext().propertiesLoaded
+export const useNewsLoaded = () => useContentContext().newsLoaded
+export const useLoadFailed = (list) => useContentContext().failed[list]
 export const useListings = () => useContentContext().listings
 export const useCategories = () => useContentContext().categories
 export const useProperty = (slug) => useContentContext().getProperty(slug)

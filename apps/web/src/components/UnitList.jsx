@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { unitStatusMeta } from '../lib/unitStatus'
 import { formatArea, formatUnitLabel } from '../lib/units'
+import { countBuilding } from '../lib/unitTotals'
 
 // The DOM unit list does four jobs at once, which is why it is a visible part
 // of the interface rather than a hidden accessibility shim:
@@ -36,6 +37,7 @@ export default function UnitList({ units, selection = [], onSelect, statusFilter
   }, [primaryIndex])
 
   if (!units.length) return null
+  const suites = countBuilding({ unitList: units }).total
 
   const onKeyDown = (event, index) => {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
@@ -61,7 +63,7 @@ export default function UnitList({ units, selection = [], onSelect, statusFilter
         className="flex min-h-11 items-center gap-2 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-content/70 transition-colors duration-200 hover:text-content"
       >
         <span aria-hidden className={`transition-transform duration-200 ${open ? 'rotate-90' : ''}`}>›</span>
-        {open ? 'Hide all units' : `Browse all ${units.length} units`}
+        {open ? 'Hide all units' : suites === 1 ? 'Show the unit' : `Browse all ${suites} units`}
       </button>
 
       {/* Selection is announced here rather than on the buttons, so a screen

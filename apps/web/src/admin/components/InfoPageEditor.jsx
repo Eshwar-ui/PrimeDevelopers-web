@@ -1,11 +1,17 @@
 import { ArrowSquareOut, Buildings, Plus } from '@phosphor-icons/react'
-import { CheckboxField, Section, TextAreaField, TextField } from './Field'
+import { CheckboxField, Section, SelectField, TextAreaField, TextField } from './Field'
 import ImageUploader from './ImageUploader'
 import RepeatableList from './RepeatableList'
 import { Button, EmptyState } from './ui'
-import { buildingKey, makeInfoBuilding, makeInfoImage } from '../../lib/propertyInfo'
-import { countByStatus, getUnits } from '../../lib/units'
+import { LINK_GROUPS, buildingKey, buildingLinks, makeInfoBuilding, makeInfoImage } from '../../lib/propertyInfo'
+import { countBuilding, countBuildings } from '../../lib/unitTotals'
 import { mergeFields } from '../adminUtils'
+
+// The page only ever receives the units shown on the website, so the counts this
+// editor quotes leave the hidden ones out as well.
+const asPublished = (building) => ({ ...building, unitList: (building?.unitList ?? []).filter((unit) => !unit?.hidden) })
+
+const makeLink = () => ({ label: '', href: '' })
 
 /**
  * The Info page tab of the property editor — everything on
@@ -40,6 +46,8 @@ export default function InfoPageEditor({ info, usingDefault, slug, property, flo
   const patchBand = (band, partial) => patch({ [band]: (current) => mergeFields(current, partial) })
   const folder = `projects/${slug}/info`
   const pageUrl = `/properties/${slug}/info`
+  const shown = (floorBuildings ?? []).map(asPublished)
+  const listed = shown.some((b) => b.unitList.length) ? countBuildings(shown) : null
 
   return (
     <>
@@ -100,6 +108,19 @@ export default function InfoPageEditor({ info, usingDefault, slug, property, flo
         </div>
       </Section>
 
+      <Section
+        {...section('info-units')}
+        title="Availability"
+        description="Every unit or lot with its size and status, straight after the header. Only the words over it are edited here: the list itself comes from Floor plans & 3D, or from the property's lots, and changes when they do."
+      >
+        <BandCopy band={info.units ?? {}} onChange={(partial) => patchBand('units', partial)} />
+        <p className="text-xs text-bone-3">
+          {listed
+            ? `Showing ${listed.total} ${listed.total === 1 ? 'unit' : 'units'} from Floor plans · ${listed.available ? `${listed.available} available` : 'none available'} right now`
+            : 'No units listed in Floor plans. The band shows only if the property has lots.'}
+        </p>
+      </Section>
+
       <ImageBandEditor
         sectionProps={section('info-site')}
         title="Site plan & sheets"
@@ -147,16 +168,18 @@ export default function InfoPageEditor({ info, usingDefault, slug, property, flo
       <Section {...section('info-contact')} title="Listings & contacts" description="The closing band: outside listings, the sales team and an email address.">
         <div>
           <span className="text-xs font-bold uppercase tracking-wide text-bone-3">Listings & documents</span>
+          <p className="mt-1 text-xs text-bone-3">Links with a group sit under a small heading of that name. Links without one come first.</p>
           <div className="mt-3">
             <RepeatableList
               items={info.links}
               onChange={(links) => patch({ links })}
-              makeItem={() => ({ label: '', href: '' })}
+              makeItem={makeLink}
               addLabel="Add link"
               renderItem={(item, set) => (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <TextField label="Label" value={item.label} onChange={(label) => set({ ...item, label })} placeholder="Crexi listing" />
                   <TextField label="URL" value={item.href} onChange={(href) => set({ ...item, href })} placeholder="https://" />
+                  <SelectField label="Group (optional)" value={item.group} onChange={(group) => set({ ...item, group })} options={groupOptions(item.group)} />
                 </div>
               )}
             />
@@ -184,6 +207,13 @@ export default function InfoPageEditor({ info, usingDefault, slug, property, flo
     </>
   )
 }
+
+// A group this list does not know, typed elsewhere, stays choosable: dropped, the
+// box would read "No heading" over a link that has one.
+const groupOptions = (current) => [
+  { value: '', label: 'No heading' },
+  ...LINK_GROUPS.concat(current && !LINK_GROUPS.includes(current) ? current : []),
+]
 
 function BandCopy({ band, onChange }) {
   return (
@@ -235,11 +265,12 @@ function BuildingList({ items, onChange, floorBuildings, folder }) {
     if (!label?.trim()) return null
     const match = byKey.get(buildingKey(label))
     if (!match) return { ok: false, text: `No building called “${label}” in Floor plans & 3D — availability won't show.` }
-    const units = getUnits(match)
-    const available = countByStatus(units).available ?? 0
+    const { unitList } = asPublished(match)
+    const { available } = countBuilding(asPublished(match))
     return {
       ok: true,
-      text: units.length
+      listed: unitList.length > 0,
+      text: unitList.length
         ? `Linked to Floor plans · ${available ? `${available} available` : 'none available'} right now`
         : 'Linked to Floor plans · no units listed there',
     }
@@ -281,7 +312,27 @@ function BuildingList({ items, onChange, floorBuildings, folder }) {
                 onChange={(note) => set({ ...item, note })}
                 hint="A line under the building's name — e.g. drive-through end cap, delivery in Q2."
               />
-              {!item.photo && !item.plan && <p className="text-xs text-bone-3">Needs a photograph or a floor plan to appear on the page.</p>}
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wide text-bone-3">Links for this building (optional)</span>
+                <p className="mt-1 text-xs text-bone-3">Its own flyer or sheet, shown as buttons under its name.</p>
+                <div className="mt-3">
+                  <RepeatableList
+                    items={item.links}
+                    onChange={(links) => set((it) => mergeFields(it, { links }))}
+                    makeItem={makeLink}
+                    addLabel="Add link"
+                    renderItem={(link, setLink) => (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <TextField label="Label" value={link.label} onChange={(label) => setLink({ ...link, label })} placeholder="Building flyer" />
+                        <TextField label="URL" value={link.href} onChange={(href) => setLink({ ...link, href })} placeholder="https://" />
+                      </div>
+                    )}
+                  />
+                </div>
+              </div>
+              {!item.photo && !item.plan && !status?.listed && !buildingLinks(item).length && (
+                <p className="text-xs text-bone-3">Needs a photograph, a floor plan, a link, or units in Floor plans to appear on the page.</p>
+              )}
             </div>
           )
         }}

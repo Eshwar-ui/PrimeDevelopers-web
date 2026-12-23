@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { useProperty } from '../context/ContentContext'
+import { useProperty, usePropertiesLoaded } from '../context/ContentContext'
 import { sized } from '../lib/images'
 import { capFigures, capStatus, formatSf, unitLine } from '../lib/capListings'
 import { calculatorSettings, canRunNumbers } from '../lib/capCalculator'
 import CapCalculator from '../components/CapCalculator'
+import DataPending from '../components/DataPending'
 import { getBuildings, getUnitImages, getUnits } from '../lib/units'
 import PrimePill from '../components/PrimePill'
 import { useTextReveal } from '../hooks/useTextReveal'
@@ -35,6 +36,7 @@ export default function CapListingPage() {
   const listings = useCapListings()
   const listing = listings.find((l) => l.slug === slug)
   const property = useProperty(listing?.propertySlug)
+  const loaded = usePropertiesLoaded()
   const unitPhotos = useUnitPhotos(property, listing?.unitLabel)
 
   useEffect(() => {
@@ -61,12 +63,14 @@ export default function CapListingPage() {
   // deals scrambles the second one's figures rather than leaving the first
   // one's reveal in place over new numbers.
   const figuresScope = useRef(null)
-  useTextReveal(figuresScope, [listing?.slug])
+  useTextReveal(figuresScope, [listing?.slug, loaded])
 
   // An unknown or unpublished slug goes back to the list, not to a 404: these
   // links get forwarded, and a deal that was taken down should still land the
   // reader somewhere useful.
   if (!listing) return <Navigate to="/cap-properties" replace />
+  // Whether the deal is still open depends on its unit, so not before the units are in.
+  if (!loaded) return <DataPending of="properties" />
 
   const figures = capFigures(listing)
   const status = capStatus(listing.status)

@@ -74,28 +74,74 @@ function smallestTurn(r) {
 }
 
 /**
+ * The building's floors, lowest first, each a list of the shapes given
+ * (`{ low, high }`). A shape is on the next floor up when it starts at or above
+ * the ceiling of the lowest one left; most buildings come back as one floor.
+ */
+export function splitFloors(shapes = []) {
+  const floors = []
+  let rest = [...shapes].sort((a, b) => a.low - b.low)
+  while (rest.length) {
+    const { low, high } = rest[0]
+    const ceiling = high - (high - low) * 0.1
+    const floor = rest.filter((s) => s.low < ceiling || s.low === low)
+    floors.push(floor)
+    rest = rest.filter((s) => !floor.includes(s))
+  }
+  return floors
+}
+
+const FLOOR_NAMES = ['Ground floor', 'Second floor', 'Third floor']
+
+/** What visitors read for a floor, counted from 0 at the ground. */
+export const floorName = (floor) => FLOOR_NAMES[floor] ?? `Floor ${floor + 1}`
+
+/** One suite can be two bays with somebody else's between them; those stay apart. */
+function touching(groups) {
+  const out = []
+  for (const group of groups) {
+    let merged = { ...group, box: bounds(group.points) }
+    for (let i = 0; i < out.length; ) {
+      const a = out[i].box
+      const b = merged.box
+      const slack = Math.min(a.w, a.h, b.w, b.h) * 0.25
+      const apart =
+        out[i].index !== merged.index ||
+        a.minX > b.maxX + slack || b.minX > a.maxX + slack || a.minY > b.maxY + slack || b.minY > a.maxY + slack
+      if (apart) {
+        i += 1
+        continue
+      }
+      const points = [...out[i].points, ...merged.points]
+      merged = { ...merged, points, box: bounds(points) }
+      out.splice(i, 1)
+      i = 0
+    }
+    out.push(merged)
+  }
+  return out
+}
+
+/**
  * Lay a building out for drawing.
  *
  * `shapes` — `{ index, kind, points: [[x, y], ...] }`, any number per index (a
- * unit modelled as several blocks); each index becomes one outline.
+ * unit modelled as several blocks); blocks that touch become one outline.
  * Returns `{ width, height, rotation, shapes: [{ index, kind, polygon, box }] }` in
  * plan units, with the drawing moved to the origin and `pad` around it, or null
  * when there is nothing to draw.
  */
 export function layoutPlan(shapes = [], { pad } = {}) {
-  const groups = new Map()
-  for (const s of shapes) {
-    if (!s.points?.length) continue
-    const g = groups.get(s.index)
-    if (g) g.points.push(...s.points)
-    else groups.set(s.index, { index: s.index, kind: s.kind, points: [...s.points] })
-  }
-  if (!groups.size) return null
+  const drawn = shapes.filter((s) => s.points?.length)
+  if (!drawn.length) return null
 
-  const all = convexHull([...groups.values()].flatMap((g) => g.points))
+  const all = convexHull(drawn.flatMap((s) => s.points))
   const rotation = smallestTurn(Math.PI / 2 - longAxis(all))
 
-  const turned = [...groups.values()].map((g) => ({ ...g, polygon: convexHull(g.points.map((p) => rotate(p, rotation))) }))
+  // Turned first, so "touching" is judged square to the building.
+  const turned = touching(drawn.map(({ index, kind, points }) => ({ index, kind, points: points.map((p) => rotate(p, rotation)) }))).map(
+    (g) => ({ ...g, polygon: convexHull(g.points) }),
+  )
   const whole = bounds(turned.flatMap((g) => g.polygon))
   const margin = pad ?? Math.max(whole.w, whole.h) * 0.02
   const shift = ([x, y]) => [x - whole.minX + margin, y - whole.minY + margin]

@@ -7,6 +7,7 @@ import { sized } from '../lib/images'
 import ArrowRight from './ArrowRight'
 import { coverImage } from '../lib/covers'
 import { availabilityLabel } from '../lib/propertyStatus'
+import PropertyPlaceholder from './PropertyPlaceholder'
 
 /**
  * The property strip that opens the footer plate, directly below the closing
@@ -175,6 +176,7 @@ export default function FooterSimilarProperties({
                 to={`/properties/${property.slug}`}
                 className="relative block h-64 overflow-hidden rounded-[18px] bg-carbon outline-none sm:h-80 sm:rounded-[22px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-void"
               >
+                {!coverImage(property, 'footerCard') && <PropertyPlaceholder />}
                 {coverImage(property, 'footerCard') && (
                   <img
                     src={sized(coverImage(property, 'footerCard'), 'card')}

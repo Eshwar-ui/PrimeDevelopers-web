@@ -1,8 +1,10 @@
+import { useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import LotsSiteModel from './LotsSiteModel'
 import Prose from './Prose'
 import { sized } from '../lib/images'
 import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
+import { scrollToElement } from '../lib/scrollToElement'
 import { unitStatusMeta } from '../lib/unitStatus'
 
 // Land sold by the lot (Rio Ranch), from `detail.lots`:
@@ -15,6 +17,9 @@ import { unitStatusMeta } from '../lib/unitStatus'
 // content script leaves them off while prices are unapproved (SHOW_LOT_PRICES),
 // and a field no lot carries is not shown at all, rather than as a column of
 // dashes. `status` reuses the unit statuses; a lot with none reads as available.
+//
+// Lots still for sale get a card each. The rest are one row of letters under
+// them: a visitor wants to know they are gone, not to read their sizes.
 
 const acres = (n) => (Number.isFinite(n) ? n.toFixed(2) : '')
 const sf = (n) => (Number.isFinite(n) ? n.toLocaleString('en-US') : '')
@@ -27,13 +32,25 @@ const FIELDS = [
   ['price', 'Price', usd],
 ]
 
-export default function PropertyLots({ lots, siteModel }) {
-  const rows = (lots?.rows ?? []).filter((row) => row?.lot)
+const isOpen = (row) => (row.status || 'available') === 'available'
+
+export default function PropertyLots({ property, lots, siteModel }) {
+  const rows = useMemo(() => (lots?.rows ?? []).filter((row) => row?.lot), [lots])
+  const [selected, setSelected] = useState(null)
+  const planRef = useRef(null)
   if (!rows.length) return null
+  const available = rows.filter(isOpen)
+  const taken = rows.filter((row) => !isOpen(row))
+  const has3D = Boolean(siteModel?.url)
+  // From the list the plan may be a screen away, so the choice brings it back.
+  const show = (lot) => {
+    setSelected(lot)
+    if (planRef.current) scrollToElement(planRef.current)
+  }
   const fields = FIELDS.filter(([key]) => rows.some((row) => Number.isFinite(row[key])))
 
   return (
-    <div className="pt-8 md:pt-12">
+    <div>
       {lots.heading && (
         <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
           {lots.heading}
@@ -46,8 +63,17 @@ export default function PropertyLots({ lots, siteModel }) {
       )}
 
       {/* The 3D site plan stands in for the flat one when there is a model. */}
-      {siteModel?.url ? (
-        <LotsSiteModel siteModel={siteModel} />
+      {has3D ? (
+        <div ref={planRef} className="scroll-mt-36">
+          <LotsSiteModel
+            property={property}
+            siteModel={siteModel}
+            rows={rows}
+            fields={fields}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        </div>
       ) : lots.sitePlan?.src && (
         <figure className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface">
           <img
@@ -67,18 +93,35 @@ export default function PropertyLots({ lots, siteModel }) {
         viewport={inViewOnce}
         className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
-        {rows.map((row) => {
+        {available.map((row) => {
           const status = unitStatusMeta(row.status)
           return (
             <motion.li
               key={row.lot}
               variants={cardRise}
-              className="min-w-0 rounded-2xl border border-line bg-surface px-6 py-5 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)]"
+              className={`relative min-w-0 rounded-2xl border bg-surface px-6 py-5 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] transition-colors duration-200 ${
+                selected === row.lot ? 'border-accent' : 'border-line'
+              } ${has3D ? 'hover:border-accent/60' : ''}`}
             >
               <div className="flex items-center justify-between gap-4">
                 <p className="font-display text-[1.5rem] font-bold leading-none tracking-[-0.02em] text-content">
-                  <span className="sr-only">Lot </span>
-                  {row.lot}
+                  {has3D ? (
+                    <button
+                      type="button"
+                      aria-pressed={selected === row.lot}
+                      onClick={() => show(row.lot)}
+                      // The whole card is the target; the letter is its name.
+                      className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+                    >
+                      <span className="sr-only">Show on the plan: lot </span>
+                      {row.lot}
+                    </button>
+                  ) : (
+                    <>
+                      <span className="sr-only">Lot </span>
+                      {row.lot}
+                    </>
+                  )}
                 </p>
                 <span
                   className={`rounded-full px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] ${status.pill}`}
@@ -100,6 +143,27 @@ export default function PropertyLots({ lots, siteModel }) {
           )
         })}
       </motion.ul>
+
+      {taken.length > 0 && (
+        <div className="mt-8">
+          <h3 className="font-body text-[13px] font-bold uppercase tracking-[0.14em] text-content/70">No longer available</h3>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {taken.map((row) => {
+              const status = unitStatusMeta(row.status)
+              return (
+                <li
+                  key={row.lot}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 font-body text-[14px] font-medium text-content/80"
+                >
+                  <span aria-hidden className={`size-2 rounded-full ${status.swatch}`} />
+                  {row.lot}
+                  <span className="sr-only">, {status.label}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       {lots.note && (
         <div className="mt-6 max-w-[68ch] font-body text-[14px] leading-[1.7] text-content/60">

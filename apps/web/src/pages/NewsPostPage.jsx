@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { CalendarBlank, Check, Clock, EnvelopeSimple, FacebookLogo, LinkSimple, LinkedinLogo, XLogo } from '@phosphor-icons/react'
-import { useNews, useNewsPost } from '../context/ContentContext'
+import { useNews, useNewsLoaded, useNewsPost } from '../context/ContentContext'
+import DataPending from '../components/DataPending'
 import Markdown, { headingsOf, parseMarkdown } from '../components/Markdown'
 import NewsCard from '../components/NewsCard'
 import ActionButton from '../components/ActionButton'
@@ -136,6 +137,7 @@ export default function NewsPostPage() {
   const { slug } = useParams()
   const raw = useNewsPost(slug)
   const allPosts = useNews()
+  const loaded = useNewsLoaded()
   const post = useMemo(() => (raw ? postView(raw) : null), [raw])
   const blocks = useMemo(() => (post ? parseMarkdown(post.content) : []), [post])
   const headings = useMemo(() => headingsOf(blocks), [blocks])
@@ -151,6 +153,7 @@ export default function NewsPostPage() {
 
   useArticleHead(post)
 
+  if (!post && !loaded) return <DataPending of="news" />
   if (!post) {
     return (
       <section data-band="light" className="flex min-h-[70vh] flex-col items-center justify-center gap-6 bg-base px-6 text-center">

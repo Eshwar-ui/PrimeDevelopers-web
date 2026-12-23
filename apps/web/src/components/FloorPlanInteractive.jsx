@@ -19,7 +19,7 @@ export default function FloorPlanInteractive({ image, units, selection = [], onS
         role="img"
         aria-label="North reference"
         title="North"
-        className="pointer-events-none absolute bottom-4 right-4 z-20 flex size-14 items-center justify-center rounded-full border border-[var(--color-line-inv)] bg-void/85 shadow-[0_12px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur"
+        className="pointer-events-none absolute bottom-4 right-4 z-20 hidden size-14 items-center justify-center rounded-full border border-[var(--color-line-inv)] bg-void/85 sm:flex shadow-[0_12px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur"
       >
         <div className="relative size-full">
           <span className="absolute left-1/2 top-1.5 -translate-x-1/2 font-body text-[9px] font-bold tracking-[0.12em] text-accent-soft">N</span>
@@ -39,17 +39,21 @@ export default function FloorPlanInteractive({ image, units, selection = [], onS
           <button
             key={unit.index}
             type="button"
+            // On a phone the whole sheet is as wide as the screen, and round
+            // desktop-sized pins ran into each other: a low pill fits the
+            // spacing between two doors and is still a full tap target.
+            //
             // Modifier-click adds to the comparison without needing the mode,
             // matching what a desktop user already expects from a pin map.
             onClick={(event) => onSelect(unit.index, event.shiftKey || event.metaKey || event.ctrlKey)}
             aria-pressed={isSelected}
             aria-label={`Unit ${unit.label || unit.index + 1} — ${meta.label}`}
             style={{ left: `${unit.x}%`, top: `${unit.y}%` }}
-            className={`absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-bold shadow-lg transition-transform duration-200 ${meta.chip} ${
+            className={`absolute flex h-6 min-w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full px-1.5 text-[9px] font-bold shadow-lg transition-transform duration-200 sm:h-11 sm:min-w-11 sm:px-2 sm:text-[10px] ${meta.chip} ${
               isSelected ? 'z-10 scale-125 ring-2 ring-accent' : 'hover:scale-110'
             } ${isExcluded ? 'opacity-35' : ''}`}
           >
-            {(unit.label || '').slice(0, 4)}
+            {unit.label || unit.index + 1}
           </button>
         )
       })}

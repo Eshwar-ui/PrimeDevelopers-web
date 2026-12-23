@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
-import { useSection } from '../context/ContentContext'
+import { useProperties, useSection } from '../context/ContentContext'
 import { sized } from '../lib/images'
-import { capStatus, formatSf, unitLine } from '../lib/capListings'
+import { capStatus, formatSf, unitLine, withUnitStatus } from '../lib/capListings'
 import { CAP_LISTINGS_DEFAULTS } from '../data/capListings'
 import { calculatorSettings, canRunNumbers } from '../lib/capCalculator'
 import ArrowRight from './ArrowRight'
@@ -25,10 +25,18 @@ export function useCapListingsSection() {
   return useMemo(() => ({ ...CAP_LISTINGS_DEFAULTS, ...stored }), [key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Published listings, in the order the admin set. */
+/** Published listings in the order the admin set, each closed once its unit is sold. Sold ones come last. */
 export function useCapListings() {
   const section = useCapListingsSection()
-  return useMemo(() => (section.items ?? []).filter((l) => l?.published !== false && l?.slug), [section])
+  const properties = useProperties()
+  return useMemo(
+    () =>
+      (section.items ?? [])
+        .filter((l) => l?.published !== false && l?.slug)
+        .map((l) => withUnitStatus(l, properties))
+        .sort((a, b) => (a.status === 'sold') - (b.status === 'sold')),
+    [section, properties],
+  )
 }
 
 const BADGE_TONES = {

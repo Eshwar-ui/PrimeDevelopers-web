@@ -11,7 +11,8 @@
 // database change. Shipped defaults live in data/capListings.js and stay out
 // of the main bundle; see useCapListings in components/CapListings.jsx.
 
-import { slugify } from './slugify'
+import { slugify } from './slugify.js'
+import { getBuildings, getUnits, unitLabelParts } from './units.js'
 
 export const CAP_STATUSES = [
   // `priceLabel` follows the client's own sheets: an open listing shows its
@@ -23,6 +24,36 @@ export const CAP_STATUSES = [
 ]
 
 export const capStatus = (value) => CAP_STATUSES.find((s) => s.value === value) ?? CAP_STATUSES[0]
+
+/** The suites a deal covers: "513, 515" → 513 and 515, "902-B" → 902B. */
+const dealSuites = (units) =>
+  String(units ?? '')
+    .split(/[,+&]/)
+    .map((suite) => suite.replace(/[\s-]/g, '').toUpperCase())
+    .filter(Boolean)
+
+/**
+ * The deal as visitors see it. Once every suite it covers is sold on the
+ * property, an open deal is over, whatever was last typed for it: the unit's
+ * status comes from the tracker, and the two pages must not disagree. A deal
+ * with a suite the property does not list, or only some of them sold, stays as
+ * typed.
+ *
+ * `unitSold` marks one closed this way. Its price is what it was listed at —
+ * nobody has said what it sold for.
+ */
+export function withUnitStatus(listing, properties) {
+  if (!listing?.propertySlug || listing.status === 'sold') return listing
+  const property = (properties ?? []).find((p) => p.slug === listing.propertySlug)
+  const suites = dealSuites(listing.units)
+  if (!property || !suites.length) return listing
+  const statuses = new Map(
+    getBuildings(property)
+      .flatMap(getUnits)
+      .flatMap((unit) => unitLabelParts(unit.label).map((part) => [part.replace(/[\s-]/g, '').toUpperCase(), unit.status])),
+  )
+  return suites.every((suite) => statuses.get(suite) === 'sold') ? { ...listing, status: 'sold', unitSold: true } : listing
+}
 
 export const makeCapListing = () => ({
   id: `cap-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -93,7 +124,7 @@ export const unitLine = (units) => (units ? `Unit ${units}` : null)
 /** The figures a listing page shows, in the order the client's sheets set them. */
 export function capFigures(l) {
   return [
-    { key: 'price', label: capStatus(l.status).priceLabel, value: formatMoney(l.price) },
+    { key: 'price', label: l.unitSold ? 'Listed at' : capStatus(l.status).priceLabel, value: formatMoney(l.price) },
     { key: 'perSf', label: 'Price per SF', value: isNumber(pricePerSf(l)) ? moneyCents.format(pricePerSf(l)) : null },
     { key: 'capRate', label: 'Cap rate', value: formatPercent(l.capRate) },
     { key: 'leaseTerm', label: 'Lease term', value: formatYears(l.leaseTerm) },

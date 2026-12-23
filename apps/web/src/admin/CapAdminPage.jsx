@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowSquareOut, ArrowUp, CurrencyCircleDollar, GearSix, MagnifyingGlass, PencilSimple, Plus, Trash, Warning } from '@phosphor-icons/react'
+import { useProperties } from '../context/ContentContext'
 import { useCapSection, useCapSectionStored, useSaveCapSection } from './capStore'
-import { CAP_STATUSES, capRateMismatch, capStatus, formatMoney, formatPercent, formatSf, makeCapListing, unitLine } from '../lib/capListings'
+import { CAP_STATUSES, capRateMismatch, capStatus, formatMoney, formatPercent, formatSf, makeCapListing, unitLine, withUnitStatus } from '../lib/capListings'
 import { Alert, Badge, Button, Card, ConfirmButton, EmptyState, IconButton, PageHeader, SearchInput, StatusPill, focusRing } from './components/ui'
 import { useAdminTitle } from './adminUtils'
 
@@ -14,6 +15,7 @@ export default function CapAdminPage() {
   const section = useCapSection()
   const stored = useCapSectionStored()
   const save = useSaveCapSection()
+  const properties = useProperties()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -147,6 +149,12 @@ export default function CapAdminPage() {
                   </span>
                   <span className="block truncate text-xs text-bone-3">{l.address}</span>
                   <span className="block text-xs tabular-nums text-bone-2">{facts.join(' · ')}</span>
+                  {withUnitStatus(l, properties).unitSold && (
+                    <span className="mt-1 flex items-center gap-1 text-xs text-ember">
+                      <Warning weight="bold" className="size-3.5" aria-hidden />
+                      Shown as Sold on the site: the property has {unitLine(l.units)?.toLowerCase()} as sold
+                    </span>
+                  )}
                   {mismatch != null && (
                     <span className="mt-1 flex items-center gap-1 text-xs text-ember">
                       <Warning weight="bold" className="size-3.5" aria-hidden />

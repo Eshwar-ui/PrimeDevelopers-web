@@ -57,14 +57,16 @@ export const SCENERY_HEX = '#8b949a'
 
 // A tagged road on a whole-site model: interactive (a visitor can see which
 // road a building fronts) but never status-coloured or leasable, so it needs
-// its own fixed colour rather than borrowing a unit status. Distinct from
-// SCENERY_HEX so a tagged road doesn't read as untagged scenery.
-export const ROAD_HEX = '#5b7a8c'
+// its own fixed colour rather than borrowing a unit status. Asphalt, the same as
+// the unnamed drives around it (LAYER_HEX.road in siteLayers.js), so a road and
+// the drive that meets it read as one surface.
+export const ROAD_HEX = '#565c63'
 
 // A tagged building on a whole-site model, before a visitor has drilled into
-// one of its units. Warmer than the road colour so the two read as different
-// kinds of thing at a glance, not just different shades of grey.
-export const BUILDING_HEX = '#9c8558'
+// one of its units, or the shared part of one (a lobby, a plant room). Pale
+// stone: lighter than the road, and not close to any unit status. It was brown,
+// which read as a fifth status nobody had explained.
+export const BUILDING_HEX = '#d3cec4'
 
 export const unitStatusMeta = (value) => UNIT_STATUSES.find((s) => s.value === value) ?? UNIT_STATUSES[0]
 

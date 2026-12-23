@@ -7,7 +7,7 @@ import { rise, stagger } from '../lib/motion'
 import PrimePill from './PrimePill'
 import MaskedHeading, { WORD_STAGGER, wordCount } from './MaskedHeading'
 import TexasFlag from './TexasFlag'
-import { lenis } from '../hooks/useSmoothScroll'
+import { useSectionNav } from '../hooks/useSectionNav'
 import { useSection } from '../context/ContentContext'
 import { srcSetFor } from '../lib/images'
 
@@ -189,6 +189,7 @@ const VEIL = `radial-gradient(128% 82% at 50% 24%,
    `bg-base`, which is white in the light theme. */
 
 export default function Hero() {
+  const go = useSectionNav()
   const hero = useSection('hero')
   const slides = hero.slides.length ? hero.slides : [{ image: '', place: '', kind: '' }]
   const [index, setIndex] = useState(0)
@@ -415,9 +416,9 @@ export default function Hero() {
   }, [reduced])
 
   const onCta = (e) => {
-    if (!hero.ctaHref?.startsWith('#')) return
+    if (e.metaKey || e.ctrlKey || !hero.ctaHref) return
     e.preventDefault()
-    lenis.current?.scrollTo(hero.ctaHref, { offset: -20 })
+    go(hero.ctaHref)
   }
 
   return (

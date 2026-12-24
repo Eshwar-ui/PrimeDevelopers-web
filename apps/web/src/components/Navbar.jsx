@@ -153,10 +153,12 @@ export default function Navbar() {
     else lenis.current?.scrollTo(0, { force: true }) // force: the menu's scroll lock is still releasing
   }
 
+  // On a property page the enquiry carries which property it was sent from.
+  const contactHref = /^\/properties\/[^/]/.test(pathname) ? `/contact?from=${pathname}` : '/contact'
   const goContact = (e) => {
     e.preventDefault()
     setMenuOpen(false)
-    navigate('/contact')
+    navigate(contactHref)
   }
 
   // A parent lights for its own route, anything beneath it, and any of its
@@ -545,7 +547,7 @@ export default function Navbar() {
             )}
 
             <a
-              href="/contact"
+              href={contactHref}
               onClick={goContact}
               className={`group relative isolate hidden min-h-12 shrink-0 items-center gap-5 overflow-hidden rounded-full border bg-white px-6 font-body text-[15px] font-semibold tracking-[-0.01em] text-charcoal transition-[color,transform,translate,scale,rotate,box-shadow] duration-300 ease-brand hover:-translate-y-px hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:translate-y-px active:scale-[0.985] motion-reduce:transform-none lg:inline-flex ${enquire}`}
             >
@@ -764,7 +766,7 @@ export default function Navbar() {
                 )}
 
                 <a
-                  href="/contact"
+                  href={contactHref}
                   onClick={goContact}
                   className="group relative isolate flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-6 font-body text-[15px] font-semibold tracking-[-0.01em] text-charcoal shadow-[0_10px_28px_-16px_rgba(0,0,0,0.6)] transition-[color,box-shadow] duration-300 ease-brand hover:text-white hover:shadow-[0_15px_32px_-15px_rgba(0,0,0,0.5)] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.985] motion-reduce:transform-none"
                 >

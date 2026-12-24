@@ -30,8 +30,13 @@ const DIR = option('--files') ?? '.aws-stage/site-models-2026-12-23'
 const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 if (ONLY && !WEEKLY_SLUGS.includes(ONLY)) throw new Error(`--only ${ONLY}: not one of ${WEEKLY_SLUGS.join(', ')}`)
 
-async function call(path, { token, ...init } = {}) {
-  const res = await fetch(`${API}${path}`, { ...init, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers } })
+async function call(path, { token: auth, ...init } = {}, again = false) {
+  const res = await fetch(`${API}${path}`, { ...init, headers: { ...(auth ? { Authorization: `Bearer ${auth}` } : {}), ...init.headers } })
+  // A login lasts 15 minutes and moving every picture can take longer.
+  if (res.status === 401 && auth && !again) {
+    token = await login()
+    return call(path, { ...init, token }, true)
+  }
   const body = await res.text()
   if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path} → ${res.status} ${body.slice(0, 300)}`)
   return body ? JSON.parse(body) : null
@@ -39,12 +44,13 @@ async function call(path, { token, ...init } = {}) {
 
 const json = { 'Content-Type': 'application/json' }
 let token = null
-if (COMMIT) {
+async function login() {
   const email = process.env.PRIME_ADMIN_EMAIL
   const password = process.env.PRIME_ADMIN_PASSWORD
   if (!email || !password) throw new Error('--commit needs PRIME_ADMIN_EMAIL and PRIME_ADMIN_PASSWORD (an admin login for the site)')
-  ;({ accessToken: token } = await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password }) }))
+  return (await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password }) })).accessToken
 }
+if (COMMIT) token = await login()
 
 async function upload(kind, folder, file, type) {
   if (!COMMIT) return `(${file})`

@@ -116,7 +116,11 @@ export default function ContactPage() {
             unitContext={unitLabel ? { unitLabel, unitBuilding, unitStatus, propertyId, sourcePath } : null}
             prefillEmail={prefillEmail}
             prefillMessage={unitLabel ? `I'd like more information about Unit ${unitLabel}.` : ''}
-            context={optionSlugs.length > 0 ? { optionSlugs } : {}}
+            // Flat text only: the API refuses a list inside `context`.
+            context={{
+              ...(optionSlugs.length > 0 && { interiorOptions: optionSlugs.join(', ') }),
+              ...(sourcePath && { sourcePath }),
+            }}
           />
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">

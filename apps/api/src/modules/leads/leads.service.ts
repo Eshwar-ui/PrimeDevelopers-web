@@ -4,11 +4,12 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BrochureRequestDto, CreateLeadDto, ListLeadsQueryDto, SpamSignalsDto } from './dto/lead.dto';
 import { MailService } from '../mail/mail.service';
+import { LeadForwarder } from './lead-forwarder';
 import { fetchPublicPdf } from './safe-fetch';
 
 // How a brochure request reads in the leads list — also how one is recognised when
-// counting recent requests to the same address.
-const BROCHURE_MESSAGE_PREFIX = 'Brochure requested for';
+// counting recent requests to the same address, and when sending it to the tracker.
+export const BROCHURE_MESSAGE_PREFIX = 'Brochure requested for';
 export const BROCHURE_EMAILS_PER_ADDRESS_PER_DAY = 3;
 /**
  * Brochure emails the whole site sends in 24 hours, from every address and IP.
@@ -41,10 +42,11 @@ export function spamSignal(dto: SpamSignalsDto): string | null {
 
 /**
  * A lead as the public endpoint returns it: without the spam flag, so the
- * answer to a filtered submission is indistinguishable from a real one.
+ * answer to a filtered submission is indistinguishable from a real one, and
+ * without our own bookkeeping.
  */
-const publicLead = <T extends { spam?: boolean; spamReason?: string | null }>(lead: T) => {
-  const { spam: _spam, spamReason: _spamReason, ...rest } = lead;
+const publicLead = <T extends { spam?: boolean; spamReason?: string | null; trackerSentAt?: Date | null }>(lead: T) => {
+  const { spam: _spam, spamReason: _spamReason, trackerSentAt: _trackerSentAt, ...rest } = lead;
   return rest;
 };
 
@@ -123,6 +125,7 @@ export class LeadsService {
     private prisma: PrismaService,
     private mail: MailService,
     config: ConfigService,
+    private forwarder?: LeadForwarder,
   ) {
     // Comma-separated, so a second inbox is a config change rather than a deploy.
     this.notifyTo = String(config.get('LEADS_NOTIFY_TO') || DEFAULT_LEADS_NOTIFY_TO)
@@ -233,6 +236,7 @@ export class LeadsService {
         { property: property.name, brochure: outcome, hasBrochure: Boolean(flyerUrl) },
       ),
     );
+    this.inBackground(async () => this.forwarder?.sendWaiting());
 
     return { id: lead.id, emailed: outcome.sent, hasBrochure: Boolean(flyerUrl) };
   }
@@ -447,6 +451,7 @@ export class LeadsService {
         : null;
       await this.notifyStaff({ ...saved, unitLabel, buildingLabel }, { property: property?.name ?? null });
     });
+    this.inBackground(async () => this.forwarder?.sendWaiting());
     return publicLead(created);
   }
 

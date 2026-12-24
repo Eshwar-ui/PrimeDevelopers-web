@@ -71,7 +71,7 @@ export class LeadForwarder implements OnApplicationBootstrap, OnApplicationShutd
       let sent = 0;
       do {
         this.again = false;
-        sent += await this.sendBatch();
+        sent += await this.sendAll();
       } while (this.again);
       return sent;
     })().finally(() => {
@@ -80,28 +80,33 @@ export class LeadForwarder implements OnApplicationBootstrap, OnApplicationShutd
     return this.running;
   }
 
-  private async sendBatch(): Promise<number> {
-    const leads = await this.prisma.websiteLead.findMany({
-      where: { spam: false, trackerSentAt: null },
-      orderBy: { createdAt: 'asc' },
-      take: BATCH,
-      include: withUnits,
-    });
+  private async sendAll(): Promise<number> {
     let sent = 0;
-    for (const lead of leads) {
-      const status = await this.post(await this.payload(lead));
-      if (status === 200) {
-        // updateMany: an admin may have deleted the lead while it was on its way.
-        await this.prisma.websiteLead.updateMany({ where: { id: lead.id }, data: { trackerSentAt: new Date() } });
-        sent += 1;
-        continue;
+    // Refused ones wait for the next run, so they never stand in front of the rest.
+    const refused: string[] = [];
+    for (;;) {
+      const leads = await this.prisma.websiteLead.findMany({
+        where: { spam: false, trackerSentAt: null, id: { notIn: refused } },
+        orderBy: { createdAt: 'asc' },
+        take: BATCH,
+        include: withUnits,
+      });
+      for (const lead of leads) {
+        const status = await this.post(await this.payload(lead));
+        if (status === 200) {
+          // updateMany: an admin may have deleted the lead while it was on its way.
+          await this.prisma.websiteLead.updateMany({ where: { id: lead.id }, data: { trackerSentAt: new Date() } });
+          sent += 1;
+          continue;
+        }
+        // The lead id only: logs outlive leads (security audit L6).
+        this.logger.error(`Lead ${lead.id} did not reach Prime Tracker (${status}). It stays queued.`);
+        // 400 and 409 are about this one lead. Anything else would fail the next one too.
+        if (status !== 400 && status !== 409) return sent;
+        refused.push(lead.id);
       }
-      // The lead id only: logs outlive leads (security audit L6).
-      this.logger.error(`Lead ${lead.id} did not reach Prime Tracker (${status}). It stays queued.`);
-      // 400 and 409 are about this one lead. Anything else would fail the next one too.
-      if (status !== 400 && status !== 409) break;
+      if (leads.length < BATCH) return sent;
     }
-    return sent;
   }
 
   /** The HTTP status, or why there was none. */

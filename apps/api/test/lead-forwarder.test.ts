@@ -38,8 +38,9 @@ async function rig(leads: ReturnType<typeof lead>[], answer: (id: string) => num
   const prisma: any = {
     websiteLead: {
       findMany: async ({ where, take }: any) => {
-        assert.deepEqual(where, { spam: false, trackerSentAt: null });
-        return leads.filter((l) => !l.spam && !l.trackerSentAt).slice(0, take);
+        const { id, ...rest } = where;
+        assert.deepEqual(rest, { spam: false, trackerSentAt: null });
+        return leads.filter((l) => !l.spam && !l.trackerSentAt && !id.notIn.includes(l.id)).slice(0, take);
       },
       updateMany: async ({ where, data }: any) => leads.filter((l) => l.id === where.id).forEach((l) => Object.assign(l, data)),
     },
@@ -108,6 +109,18 @@ test('a tracker that is down keeps every lead waiting, and one bad lead does not
     status = 200;
     assert.equal(await forwarder.sendWaiting(), 1);
     assert.deepEqual(leads.map((l) => Boolean(l.trackerSentAt)), [false, true, false]);
+  } finally {
+    await close();
+  }
+});
+
+test('a full batch of refused leads does not stand in front of newer ones', async () => {
+  const leads = [...Array.from({ length: 60 }, (_, i) => lead(`bad${i}`)), ...Array.from({ length: 60 }, (_, i) => lead(`ok${i}`))];
+  const { got, forwarder, close } = await rig(leads, (id) => (id.startsWith('bad') ? 400 : 200));
+  try {
+    assert.equal(await forwarder.sendWaiting(), 60);
+    assert.equal(got.length, 120, 'each lead is tried once a run');
+    assert.ok(leads.every((l) => Boolean(l.trackerSentAt) === l.id.startsWith('ok')));
   } finally {
     await close();
   }

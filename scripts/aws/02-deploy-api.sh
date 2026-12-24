@@ -258,18 +258,19 @@ if sudo -u ubuntu HOME=/home/ubuntu pm2 describe prime-website-api >/dev/null 2>
 fi
 # The process definition lives in an ecosystem file so its limits change with a
 # deploy; a plain pm2 restart keeps whatever the app was first started with.
-#   - 400M: image resizes peaked at 316-374 MB, and every restart in pm2.log was a
-#     memory kill at the old 300M (Nov 2026). The host has ~650 MB for both APIs.
+#   - 1G: image resizes peaked at 316-374 MB (Nov 2026), close to the 400M limit this
+#     had on the old 1 GB host. The host has 8 GB since 24 Dec 2026 and both APIs
+#     together use about 0.5 GB, so the limit is only there to catch a leak.
 #   - MALLOC_ARENA_MAX=2: glibc otherwise keeps the memory libvips frees in
 #     per-thread arenas, so RSS only ratchets up (sharp's documented advice).
-#   - a 192 MB V8 heap: the JS heap collects well before RSS nears the limit.
+#   - a 512 MB V8 heap: the JS heap collects well before RSS nears the limit.
 cat > \$APP/shared/ecosystem.config.js <<ECO
 module.exports = { apps: [{
   name: 'prime-website-api',
   script: '\$APP/current/apps/api/dist/main.js',
   cwd: '\$APP/current/apps/api',
-  max_memory_restart: '400M',
-  node_args: '--max-old-space-size=192',
+  max_memory_restart: '1G',
+  node_args: '--max-old-space-size=512',
   env: { NODE_ENV: 'production', MALLOC_ARENA_MAX: '2' },
 }] };
 ECO

@@ -1,0 +1,33 @@
+# Opens the live site, www and the tracker once an hour, by their real addresses.
+#
+# Free: standard runners cost nothing on a public repository. It uses no secrets and
+# changes nothing. When it fails, GitHub emails the person who last edited the
+# schedule below. The one-minute alarms are in AWS (Route 53, see the tracker repo's
+# docs/MONITORING.md); this covers what they cannot see: DNS, certificates and www.
+#
+# GitHub pauses schedules in a public repository after 60 days without a commit. It
+# emails first; one click in the Actions tab turns the schedule back on.
+
+name: Live check
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+
+jobs:
+  live:
+    name: live addresses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/live-check.sh

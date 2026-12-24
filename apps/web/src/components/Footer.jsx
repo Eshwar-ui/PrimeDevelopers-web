@@ -135,7 +135,8 @@ export default function Footer() {
         heading: current.detail?.closing?.heading || detailCopy.closingHeading.replace('{name}', current.name),
         paragraph: current.detail?.closing?.body || detailCopy.closingParagraph.replace('{soldPct}', soldPct),
         ctaLabel: detailCopy.closingCtaLabel,
-        ctaHref: '/contact',
+        // Names the listing, so the enquiry says which property it is about.
+        ctaHref: `/contact?from=/properties/${current.slug}`,
       }
     : homeCta
   const { cities } = useSection('texas_map')

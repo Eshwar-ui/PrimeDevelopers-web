@@ -108,7 +108,7 @@ export default function InvestmentPage() {
             <p className="mt-12 max-w-2xl rounded-2xl border border-bone/15 bg-bone/5 px-6 py-5 font-body text-sm leading-relaxed text-bone/70">
               Investment figures for {building.building} are being prepared. The unit schedule
               below is current;{' '}
-              <Link to={`/contact?property=${property.id}`} className="text-accent-soft underline underline-offset-4">
+              <Link to={`/contact?property=${property.id}&from=/properties/${property.slug}`} className="text-accent-soft underline underline-offset-4">
                 ask us
               </Link>{' '}
               for the rate sheet in the meantime.

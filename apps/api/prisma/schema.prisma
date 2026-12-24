@@ -159,6 +159,9 @@ model WebsiteLead {
   /// tripped a check by mistake can still be found under "Show filtered".
   spam       Boolean @default(false)
   spamReason String? @map("spam_reason")
+  /// When Prime Tracker accepted this lead. Null = still to be sent; see
+  /// lead-forwarder.ts.
+  trackerSentAt DateTime? @map("tracker_sent_at") @db.Timestamptz(6)
 
   unitAttributions WebsiteLeadUnitAttribution[]
 

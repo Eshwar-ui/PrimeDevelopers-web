@@ -90,6 +90,7 @@ MEDIA_PUBLIC_BASE=$SITE
 AWS_REGION=$AWS_REGION
 MAIL_FROM=brochures@theprimedeveloper.com
 TRACKER_SYNC_SECRET=\$(param TRACKER_SYNC_SECRET)
+TRACKER_API_URL=http://127.0.0.1:3001
 ENV
 umask 022
 chown prime-website:prime-website \$APP/shared/.env

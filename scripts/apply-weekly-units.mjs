@@ -16,11 +16,19 @@
 // `expectedUpdatedAt`, so an edit made meanwhile is refused, not overwritten.
 // To put one back: PATCH its `detail`, `address`, `buildings`, `sold` and
 // `available` from that file. The old model files stay in storage.
+//
+// Stopped part way? Run it again: pictures and models already sent are remembered in
+// <dir>/uploaded.json, so nothing is sent twice.
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { basename, join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { contentUpdate, propertyUpdate } from './lib/tracker-units.mjs'
 import { WEEKLY_SLUGS } from './lib/weekly-units.mjs'
 import { isTrackerUnit, withTrackerOverrides } from '../apps/web/src/admin/unitChecks.js'
+
+const sharp = createRequire(new URL('../apps/api/package.json', import.meta.url))('sharp')
 
 const argv = process.argv.slice(2)
 const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null)
@@ -30,12 +38,17 @@ const DIR = option('--files') ?? '.aws-stage/site-models-2026-12-23'
 const API = `${(process.env.PRIME_API ?? 'https://theprimedeveloper.com').replace(/\/$/, '')}/api`
 if (ONLY && !WEEKLY_SLUGS.includes(ONLY)) throw new Error(`--only ${ONLY}: not one of ${WEEKLY_SLUGS.join(', ')}`)
 
-async function call(path, { token: auth, ...init } = {}, again = false) {
+async function call(path, { token: auth, ...init } = {}, again = false, tries = 4) {
   const res = await fetch(`${API}${path}`, { ...init, headers: { ...(auth ? { Authorization: `Bearer ${auth}` } : {}), ...init.headers } })
   // A login lasts 15 minutes and moving every picture can take longer.
   if (res.status === 401 && auth && !again) {
     token = await login()
-    return call(path, { ...init, token }, true)
+    return call(path, { ...init, token }, true, tries)
+  }
+  // Over the 100-a-minute limit, or the server is restarting.
+  if ([429, 502, 503, 504].includes(res.status) && tries > 1) {
+    await sleep(20_000)
+    return call(path, { ...init, token: auth }, again, tries - 1)
   }
   const body = await res.text()
   if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path} → ${res.status} ${body.slice(0, 300)}`)
@@ -52,12 +65,39 @@ async function login() {
 }
 if (COMMIT) token = await login()
 
+const SENT = join(DIR, 'uploaded.json')
+const sent = existsSync(SENT) ? JSON.parse(readFileSync(SENT, 'utf8')) : {}
+
 async function upload(kind, folder, file, type) {
   if (!COMMIT) return `(${file})`
-  const form = new FormData()
-  form.append('folder', folder)
-  form.append('file', new Blob([readFileSync(file)], { type }), file.split('/').pop())
-  return (await call(`/uploads/${kind}`, { token, method: 'POST', body: form })).url
+  const bytes = readFileSync(file)
+  const key = `${API} ${folder} ${createHash('sha256').update(bytes).digest('hex')}`
+  if (!sent[key]) {
+    const form = new FormData()
+    form.append('folder', folder)
+    form.append('file', new Blob([bytes], { type }), basename(file))
+    const { url } = await call(`/uploads/${kind}`, { token, method: 'POST', body: form })
+    sent[key] = url
+    writeFileSync(SENT, JSON.stringify(sent, null, 2))
+    if (kind === 'image') await keepPace(url)
+  }
+  return sent[key]
+}
+
+/**
+ * The server makes 17 sizes of every picture, one at a time, on the small machine it
+ * shares with Prime Tracker. Never more than a few pictures ahead of it.
+ */
+const making = []
+async function keepPace(url) {
+  if (!url.includes('/media/images/')) return // a local server
+  making.push(url.replace('/media/images/', '/media/v/images/') + '/w1920-q75.webp')
+  if (making.length <= 4) return
+  const last = making.shift()
+  for (let i = 0; i < 15; i += 1) {
+    if ((await fetch(last, { method: 'HEAD' }).catch(() => null))?.ok) return
+    await sleep(3000)
+  }
 }
 
 /**
@@ -89,9 +129,29 @@ function keepFromTracker(before, detail) {
 const BITLY_IMAGES = 'https://storage.googleapis.com/bitly-image-upload/'
 
 /**
- * The info page's content, its Bitly pictures moved to the site's own storage.
- * There they are resized and served as WebP; from Bitly they arrive full size,
- * up to 4.5 MB each, and go when the client edits that page.
+ * A Bitly picture, ready to send. Read from its bytes, because Bitly calls a third of
+ * its PNGs JPEG. The site shows nothing wider than 1920, so 2560 loses nothing, and a
+ * 9 MB original becomes a few hundred KB.
+ */
+async function picture(url) {
+  const file = join(DIR, 'bitly', `${url.slice(BITLY_IMAGES.length)}.webp`)
+  if (!existsSync(file)) {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`${url} → ${res.status}`)
+    const out = await sharp(Buffer.from(await res.arrayBuffer()), { failOn: 'error' })
+      .rotate()
+      .resize({ width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 90 })
+      .toBuffer()
+    mkdirSync(join(DIR, 'bitly'), { recursive: true })
+    writeFileSync(file, out)
+  }
+  return file
+}
+
+/**
+ * The info page's content, its Bitly pictures moved to the site's own storage: from
+ * Bitly they arrive full size, up to 9 MB each, and go when the client edits that page.
  */
 async function infoPage(slug) {
   const file = new URL(`./lib/info-pages/${slug}.mjs`, import.meta.url)
@@ -100,17 +160,13 @@ async function infoPage(slug) {
   const urls = [...new Set(JSON.stringify(info).match(/https:\/\/storage\.googleapis\.com\/bitly-image-upload\/[\w-]+/g) ?? [])]
   const pictures = [info.site, info.gallery, info.investment].reduce((n, band) => n + (band?.images?.length ?? 0), 0)
   console.log(`  info page: ${pictures} pictures, ${info.buildings?.items?.length ?? 0} buildings, ${info.links?.length ?? 0} links; ${urls.length} pictures to move from Bitly`)
+  // Before anything is sent, and on a dry run too, so a bad picture shows up early.
+  const files = []
+  for (let i = 0; i < urls.length; i += 5) files.push(...(await Promise.all(urls.slice(i, i + 5).map(picture))))
   if (!COMMIT) return info
   let text = JSON.stringify(info)
-  for (const url of urls) {
-    const res = await fetch(url)
-    const type = res.headers.get('content-type') ?? ''
-    if (!res.ok || !type.startsWith('image/')) throw new Error(`${url} → ${res.status} ${type}`)
-    const form = new FormData()
-    form.append('folder', `properties/${slug}/info`)
-    form.append('file', new Blob([await res.arrayBuffer()], { type }), `${url.slice(BITLY_IMAGES.length)}.${type.slice(6).replace('jpeg', 'jpg')}`)
-    const { url: moved } = await call('/uploads/image', { token, method: 'POST', body: form })
-    text = text.replaceAll(`"${url}"`, JSON.stringify(moved))
+  for (const [i, url] of urls.entries()) {
+    text = text.replaceAll(`"${url}"`, JSON.stringify(await upload('image', `properties/${slug}/info`, files[i], 'image/webp')))
   }
   return JSON.parse(text)
 }

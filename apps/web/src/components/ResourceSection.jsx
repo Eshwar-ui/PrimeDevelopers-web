@@ -23,7 +23,7 @@ export default function ResourceSection({ property, label, heading }) {
   if (!others.length) return null
 
   return (
-    <section id="resources" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-20 md:py-28">
+    <section id="resources" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-28 max-md:[#spaces+&]:pt-0">
       {/* Capped to the site measure like the overview and location
           bands. Uncapped, this was the one section still running to
           the window edge at 1800px while the sections either side of
@@ -31,7 +31,7 @@ export default function ResourceSection({ property, label, heading }) {
       <div className="mx-auto max-w-[1560px]">
         <SectionTag>{label}</SectionTag>
         {heading && (
-          <h2 className="mt-6 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
+          <h2 className="mt-3 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content md:mt-6 text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]">
             {heading}
           </h2>
         )}
@@ -56,7 +56,7 @@ export default function ResourceSection({ property, label, heading }) {
             '--sc-lg': Math.min(others.length, 3),
             '--sc-xl': Math.min(others.length, 5),
           }}
-          className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-[repeat(var(--sc-sm),minmax(0,21rem))] lg:grid-cols-[repeat(var(--sc-lg),minmax(0,21rem))] xl:grid-cols-[repeat(var(--sc-xl),minmax(0,21rem))]"
+          className="mt-4 grid grid-cols-2 gap-2 md:mt-10 md:gap-3 sm:grid-cols-[repeat(var(--sc-sm),minmax(0,21rem))] lg:grid-cols-[repeat(var(--sc-lg),minmax(0,21rem))] xl:grid-cols-[repeat(var(--sc-xl),minmax(0,21rem))]"
         >
           {others.map((link, i) => {
             const kind = resourceKind(link.label, link.url)
@@ -74,7 +74,7 @@ export default function ResourceSection({ property, label, heading }) {
                 // the chip and the label to opposite ends of a tall
                 // box. Stretched apart they read as two unrelated
                 // marks; the tile is now as tall as what is in it.
-                className="group flex min-w-0 flex-row items-center gap-4 rounded-panel bg-surface p-4 ring-1 ring-inset ring-line sm:flex-col sm:items-stretch sm:gap-5 sm:p-5 transition-[box-shadow,translate,--tw-ring-color] duration-300 ease-brand hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-26px_color-mix(in_srgb,var(--color-accent)_80%,transparent)] hover:ring-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group flex min-w-0 flex-row items-center gap-2.5 rounded-panel bg-surface p-2.5 ring-1 ring-inset ring-line sm:flex-col sm:items-stretch sm:gap-5 sm:p-5 transition-[box-shadow,translate,--tw-ring-color] duration-300 ease-brand hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-26px_color-mix(in_srgb,var(--color-accent)_80%,transparent)] hover:ring-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {link.thumbnail ? (
                   <span className="size-11 shrink-0 overflow-hidden rounded-xl">
@@ -111,7 +111,7 @@ export default function ResourceSection({ property, label, heading }) {
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="h-11 w-auto max-w-[6.5rem] shrink-0 self-center rounded-xl bg-bone object-contain p-2 ring-1 ring-inset ring-line sm:max-w-[9.5rem] sm:self-start"
+                    className="h-11 w-auto max-w-[3.75rem] shrink-0 self-center rounded-xl bg-bone object-contain p-2 ring-1 ring-inset ring-line sm:max-w-[9.5rem] sm:self-start"
                   />
                 ) : (
                   // `prime-soft` is the codebase's icon-tile wash
@@ -131,19 +131,20 @@ export default function ResourceSection({ property, label, heading }) {
                     stranded in it.
 
                     Below `sm` the tile turns on its side: a phone
-                    gives a full-width row and no height to spare,
-                    so the chip, the label and the glyph read across
-                    it instead of stacking down it. */}
+                    gives half a row and no height to spare, so the
+                    chip and the label read across it instead of
+                    stacking down it. The glyph waits for `sm`: there
+                    it cost the label its last letters. */}
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:items-end">
                   <span className="block min-w-0">
-                    <span className="block truncate font-display text-base font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
+                    <span className="line-clamp-2 font-display text-base font-bold leading-tight sm:block sm:truncate sm:leading-normal tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
                       {link.label}
                     </span>
                     {/* What the link *is*, which the client's
                         labels do not say: "Crexi" and "Flyer" are a
                         marketplace and a PDF, and nothing on the
                         tile said so. */}
-                    <span className="mt-1 block font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
+                    <span className="mt-1 block font-body text-[11px] font-bold uppercase tracking-[0.08em] text-content/70 sm:tracking-[0.16em]">
                       {kind.caption}
                     </span>
                   </span>
@@ -151,7 +152,7 @@ export default function ResourceSection({ property, label, heading }) {
                   <ActionIcon
                     aria-hidden
                     weight="bold"
-                    className="mb-0.5 size-4 shrink-0 text-content/55 transition-[color,translate] duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+                    className="mb-0.5 hidden size-4 shrink-0 text-content/55 sm:block transition-[color,translate] duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
                   />
                 </span>
               </motion.a>

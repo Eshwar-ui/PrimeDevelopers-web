@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { parallax } from '../lib/parallax'
+import { PHONE } from '../lib/readingMode'
 
 /**
  * One landing-page section, drifting a little against the one above it.
@@ -34,6 +35,9 @@ export default function LandingParallaxChapter({ children, depth = 32, className
 
   useGSAP(
     () => {
+      // Not on a phone. The chapters there sit closer together than the drift
+      // is long, so it would slide a heading under the seam it is clipped at.
+      if (window.matchMedia(PHONE).matches) return undefined
       // Scrubbed across the chapter's own pass through the viewport rather than
       // the layer's: the layer is the thing being moved, and triggering a
       // movement off the element it moves is how a parallax ends up slowly

@@ -79,29 +79,29 @@ export default function CapCalculator({
       id={id}
       data-band="light"
       aria-labelledby={headingId}
-      className={`scroll-mt-24 bg-base px-gutter py-16 text-content md:py-24 ${className}`}
+      className={`scroll-mt-24 bg-base px-gutter py-section text-content md:py-24 ${className}`}
     >
-      <div className="mx-auto grid max-w-[1360px] gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="mx-auto grid max-w-[1360px] gap-5 md:gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
           <p className="eyebrow font-body text-[13px] text-content/60">Investment calculator</p>
           <h2
             id={headingId}
-            className="mt-4 font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.7rem,2.6vw,2.4rem)]"
+            className="mt-2 font-display text-[1.5rem] font-bold leading-[1.08] tracking-[-0.02em] md:mt-4 md:[font-size:clamp(1.7rem,2.6vw,2.4rem)]"
           >
             {heading}
           </h2>
-          <p className="mt-4 max-w-[30rem] font-body text-[15px] leading-relaxed text-content/70">{intro}</p>
+          <p className="mt-2 max-w-[30rem] font-body text-[15px] leading-normal md:mt-4 md:leading-relaxed text-content/70">{intro}</p>
 
-          {picker && <div className="mt-8">{picker}</div>}
+          {picker && <div className="mt-4 md:mt-8">{picker}</div>}
 
-          <div className={`${picker ? 'mt-6' : 'mt-8'} flex flex-col gap-6`}>
+          <div className={`mt-4 ${picker ? 'md:mt-6' : 'md:mt-8'} flex flex-col gap-2.5 md:gap-6`}>
             <PriceField key={listing.slug} listed={listing.price} value={n.price} onChange={set('price')} />
             <Slider label="Interest rate" value={n.rate} {...SLIDERS.rate} onChange={set('rate')} format={pct} />
             <Slider label="Loan term" value={n.term} {...SLIDERS.term} onChange={set('term')} format={years} />
             <Slider label="Down payment" value={n.down} {...SLIDERS.down} onChange={set('down')} format={pct} />
           </div>
 
-          <details className="group mt-8 border-t border-line pt-5">
+          <details className="group mt-3 border-t border-line pt-1 md:mt-8 md:pt-5">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-body text-[13px] font-bold text-content [&::-webkit-details-marker]:hidden">
               Assumptions
               <span
@@ -144,7 +144,7 @@ export default function CapCalculator({
               />
             </dl>
 
-            <div className="border-t border-line px-5 py-6 sm:px-7">
+            <div className="border-t border-line px-4 py-3 sm:px-7 md:py-6">
               <p className="font-body text-[14px] text-content/70">
                 {n.cashFlowOngoing >= 0 ? (
                   <>
@@ -191,7 +191,7 @@ export default function CapCalculator({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row md:mt-6 md:gap-5 sm:items-center sm:justify-between">
             <p className="max-w-[34rem] font-body text-[12px] leading-relaxed text-content/55">
               Estimates from the assumptions shown, for illustration only. Actual rates, terms and returns depend on your
               lender and the final deal. Not financial or tax advice.
@@ -231,7 +231,7 @@ function Slider({ label, value, min, max, step, onChange, format, note }) {
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         style={{ '--fill': `${fill}%` }}
-        className="mt-3 h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-accent [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-content/15 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-accent)_var(--fill),color-mix(in_srgb,var(--color-content)_15%,transparent)_var(--fill))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-surface)]"
+        className="h-11 w-full cursor-pointer max-md:-my-1 md:mt-3 appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-accent [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-content/15 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-accent)_var(--fill),color-mix(in_srgb,var(--color-content)_15%,transparent)_var(--fill))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-surface)]"
       />
       <div className="flex justify-between font-body text-[11px] tabular-nums text-content/45">
         <span>{format(min)}</span>
@@ -301,23 +301,23 @@ function PriceField({ listed, value, onChange }) {
 
 function Headline({ label, value, note }) {
   return (
-    <div className="px-5 py-6 sm:px-7">
+    <div className="px-4 py-3 sm:px-7 md:py-6">
       <dt className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/55">{label}</dt>
-      <dd className="mt-2 font-display font-bold tabular-nums leading-none tracking-[-0.02em] text-content [font-size:clamp(1.6rem,2.3vw,2.15rem)]">
+      <dd className="mt-1 font-display text-[1.4rem] font-bold tabular-nums leading-none tracking-[-0.02em] text-content md:mt-2 md:[font-size:clamp(1.6rem,2.3vw,2.15rem)]">
         {value}
       </dd>
-      <dd className="mt-2 font-body text-[12px] tabular-nums text-content/55">{note}</dd>
+      <dd className="mt-1 font-body text-[12px] md:mt-2 tabular-nums text-content/55">{note}</dd>
     </div>
   )
 }
 
 function Ledger({ title, rows, note }) {
   return (
-    <div className="border-t border-line px-5 py-6 first:border-t-0 sm:px-7 md:border-t-0">
+    <div className="border-t border-line px-4 py-3.5 first:border-t-0 sm:px-7 md:py-6 md:border-t-0">
       <h3 className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/55">{title}</h3>
-      <dl className="mt-3 flex flex-col">
+      <dl className="mt-1 flex flex-col md:mt-3">
         {rows.map(([term, value, strong]) => (
-          <div key={term} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0">
+          <div key={term} className="flex items-baseline justify-between gap-4 border-b border-line py-1.5 last:border-b-0 md:py-2.5">
             <dt className={`font-body text-[14px] ${strong ? 'font-semibold text-content' : 'text-content/70'}`}>{term}</dt>
             <dd className={`shrink-0 tabular-nums ${strong ? 'font-display text-[16px] font-bold text-content' : 'font-body text-[14px] font-semibold text-content'}`}>
               {value}

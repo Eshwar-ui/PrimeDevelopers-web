@@ -26,8 +26,9 @@ const FADE_MS = 1600
    photograph away, the photograph moves inside a frame that is standing still.
    That needs two boxes — a track taller than the viewport, and a frame stuck to
    the top of it — and the difference between the two heights is how much scroll
-   the sequence gets. 90svh on a phone, 140svh on a desktop — raised from
-   70/100, which made the hero the shortest-lived section on a page whose
+   the sequence gets. 40svh on a phone, 140svh on a desktop. The phone had
+   90, which was a full extra swipe on a page people already scroll too far
+   on, and the sequence still reads in 40. The desktop was raised from 100, which made the hero the shortest-lived section on a page whose
    chapters each get a full screen of their own. The frame itself cannot grow:
    it is one viewport, and a sticky box taller than the window is a box the
    reader can never see all of. The track is the only height a hero like this
@@ -37,7 +38,7 @@ const FADE_MS = 1600
    scroll-driven section means the track would resize *while it is being
    scrubbed* — ScrollTrigger re-measures mid-sequence and the photograph jumps.
    `svh` is the height with the chrome showing and does not move. */
-const TRACK = 'h-[190svh] md:h-[240svh]'
+const TRACK = 'h-[140svh] md:h-[240svh]'
 
 /* ── The shape of the backdrop, and why it is not the shape of the frame ─
    The slides are 3:2. That one fact is what the whole backdrop is built

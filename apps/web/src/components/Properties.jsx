@@ -129,10 +129,10 @@ export default function Properties() {
       data-band="light"
       ref={scope}
       aria-labelledby="properties-heading"
-      className="bg-base px-gutter py-6 text-content"
+      className="bg-base px-gutter py-3 text-content md:py-6"
     >
-      <div className="mx-auto mb-8 max-w-[1560px] pt-6 text-center md:mb-12 md:pt-10">
-        <h2 id="properties-heading" className="text-balance font-display text-[clamp(1.75rem,3.1vw,2.85rem)] font-bold leading-[1.1] tracking-[-0.02em] text-content">
+      <div className="mx-auto mb-2 max-w-[1560px] pt-3 text-center md:mb-12 md:pt-10">
+        <h2 id="properties-heading" className="text-balance font-display text-[1.6rem] md:text-[clamp(1.75rem,3.1vw,2.85rem)] font-bold leading-[1.1] tracking-[-0.02em] text-content">
           {/* Same `*word*` convention the other homepage headings read, so this
               one can carry an emphasis without a field of its own — and text
               with no asterisks renders exactly as it did before. `text-ember`
@@ -142,7 +142,7 @@ export default function Properties() {
           {renderEmphasis(heading || 'Our *properties*.', 'text-ember')}
         </h2>
       </div>
-      <div className="-mx-gutter flex max-w-[1560px] snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-gutter py-3 scroll-px-gutter md:mx-auto md:flex-col md:overflow-visible md:px-0 md:py-0">
+      <div className="-mx-gutter flex max-w-[1560px] snap-x snap-mandatory gap-3 overflow-x-auto md:gap-6 overscroll-x-contain px-gutter py-3 scroll-px-gutter md:mx-auto md:flex-col md:overflow-visible md:px-0 md:py-0">
         {properties.map((p, i) => {
           // Alternating sides. Set on the *image* rather than by reversing the
           // row, so the DOM order stays photo-then-detail on every card — which
@@ -182,7 +182,7 @@ export default function Properties() {
                   // the screen gets *more* room for it. From `lg` the frame is
                   // bled in behind the copy and takes its height from the card,
                   // so the ratio steps aside there.
-                  className={`relative aspect-[5/4] shrink-0 overflow-hidden bg-surface-alt sm:aspect-[16/10] lg:absolute lg:inset-y-0 lg:aspect-auto lg:h-full lg:w-[68%] ${
+                  className={`relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-alt lg:absolute lg:inset-y-0 lg:aspect-auto lg:h-full lg:w-[68%] ${
                     flip ? 'lg:right-0 card-photo-fade-flip' : 'lg:left-0 card-photo-fade'
                   }`}
                 >
@@ -231,13 +231,13 @@ export default function Properties() {
                   not a card. 23rem puts a 1240px card at ~368 tall — the comp
                   measures 354 on a 1196 card, so the same 0.30 ratio. */}
               <div
-                className={`relative flex min-w-0 flex-1 flex-col justify-end gap-4 md:justify-center p-5 sm:gap-5 sm:p-8 lg:min-h-[23rem] lg:w-[32%] lg:p-8 ${
+                className={`relative flex min-w-0 flex-1 flex-col justify-end gap-2.5 md:justify-center p-4 sm:gap-5 sm:p-8 lg:min-h-[23rem] lg:w-[32%] lg:p-8 ${
                   flip ? 'lg:mr-auto' : 'lg:ml-auto'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="font-display text-[clamp(1.4rem,2.1vw,1.95rem)] font-bold leading-[1.1] tracking-[-0.02em] text-content">
+                    <h3 className="font-display text-[1.25rem] md:text-[clamp(1.4rem,2.1vw,1.95rem)] font-bold leading-[1.1] tracking-[-0.02em] text-content">
                       {/* The stretched link. One clickable region covering the
                           whole card, anchored on the name so the accessible
                           name is the property rather than "view property". The
@@ -251,7 +251,7 @@ export default function Properties() {
                       </a>
                     </h3>
                     {p.address && (
-                      <p className="mt-2 font-body text-[13px] italic leading-relaxed text-content/60 sm:text-content/50">
+                      <p className="mt-1 font-body text-[13px] italic leading-normal md:mt-2 md:leading-relaxed text-content/60 sm:text-content/50">
                         {p.address}
                       </p>
                     )}

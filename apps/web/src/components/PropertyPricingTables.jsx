@@ -1,4 +1,5 @@
 import Prose from './Prose'
+import ReadMore from './ReadMore'
 
 // Pricing as the client's rate sheet states it, from `detail.pricing`.
 //
@@ -43,18 +44,18 @@ const CAP_COLUMNS = [
 function PriceTable({ table, columns, cell = (row, key) => row[key] }) {
   if (!table?.rows?.length) return null
   return (
-    <div className="mt-12 first:mt-0">
-      <h3 className="font-display text-[1.5rem] font-bold tracking-[-0.01em] text-content md:text-[1.75rem]">
+    <div className="mt-6 first:mt-0 md:mt-12 md:first:mt-0">
+      <h3 className="font-display text-[1.3rem] font-bold tracking-[-0.01em] text-content md:text-[1.75rem]">
         {table.heading}
       </h3>
       {table.intro && (
-        <div className="mt-3 max-w-[70ch] font-body text-[16px] leading-[1.7] text-content/70">
+        <ReadMore lines={3} className="mt-2 max-w-[70ch] font-body text-[15px] leading-[1.6] text-content/70 md:mt-3 md:text-[16px] md:leading-[1.7]">
           <Prose text={table.intro} />
-        </div>
+        </ReadMore>
       )}
       {/* Scrolls sideways inside its own frame on a phone rather than
           squeezing eight columns of figures into 340px. */}
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-[var(--color-line)] bg-surface">
+      <div className="mt-3 overflow-x-auto rounded-2xl md:mt-6 border border-[var(--color-line)] bg-surface">
         <table className="w-full min-w-[46rem] border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--color-line)]">
@@ -62,7 +63,7 @@ function PriceTable({ table, columns, cell = (row, key) => row[key] }) {
                 <th
                   key={key}
                   scope="col"
-                  className="px-4 py-3.5 font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/70 first:pl-6 last:pr-6"
+                  className="px-4 py-2.5 font-body text-[11px] md:py-3.5 font-bold uppercase tracking-[0.14em] text-content/70 first:pl-6 last:pr-6"
                 >
                   {label}
                 </th>
@@ -77,14 +78,14 @@ function PriceTable({ table, columns, cell = (row, key) => row[key] }) {
                     <th
                       key={key}
                       scope="row"
-                      className="px-4 py-3.5 pl-6 font-display text-[15px] font-bold tabular-nums text-content"
+                      className="px-4 py-2 pl-6 md:py-3.5 font-display text-[15px] font-bold tabular-nums text-content"
                     >
                       {cell(row, key) || '—'}
                     </th>
                   ) : (
                     <td
                       key={key}
-                      className="px-4 py-3.5 font-body text-[15px] tabular-nums text-content/80 last:pr-6"
+                      className="px-4 py-2 md:py-3.5 font-body text-[15px] tabular-nums text-content/80 last:pr-6"
                     >
                       {cell(row, key) || '—'}
                     </td>
@@ -103,7 +104,7 @@ export default function PropertyPricingTables({ pricing }) {
   if (!pricing?.units?.rows?.length && !pricing?.capRate?.rows?.length) return null
   const showNames = Boolean(pricing.capRate?.showTenantNames)
   return (
-    <div className="mt-16 md:mt-20">
+    <div className="mt-8 md:mt-20">
       <PriceTable table={pricing.units} columns={usedColumns(UNIT_COLUMNS, pricing.units?.rows)} />
       <PriceTable
         table={pricing.capRate}

@@ -136,7 +136,7 @@ export default function FeaturedProperty() {
 
   if (count === 1) {
     return (
-      <section data-band="light" className="bg-base px-gutter pb-6 pt-6 text-content">
+      <section data-band="light" className="bg-base px-gutter pb-3 pt-4 md:pb-6 md:pt-6 text-content">
         <div className="mx-auto max-w-[1560px]">
           <FeaturedCard card={cards[0]} media={mediaFor(cards[0])} active {...imageProps(0)} />
         </div>
@@ -149,7 +149,7 @@ export default function FeaturedProperty() {
       data-band="light"
       aria-roledescription="carousel"
       aria-label="Featured properties"
-      className="bg-base pb-6 pt-6 text-content"
+      className="bg-base pb-3 pt-4 text-content md:pb-6 md:pt-6"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -221,7 +221,7 @@ export default function FeaturedProperty() {
         })}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-4 px-gutter">
+      <div className="mt-3 flex items-center justify-center md:mt-5 gap-4 px-gutter">
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Featured properties">
           {cards.map((c, index) => (
             <button
@@ -287,7 +287,7 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
        a 16:10 frame is over 500px tall, so the picture set the height and
        the card grew a band of dead space down the copy side. */
     <div
-      className={`grid h-full gap-8 rounded-frame border border-accent/25 bg-surface p-5 md:gap-10 md:p-7 lg:p-9 ${
+      className={`grid h-full gap-4 rounded-frame border border-accent/25 bg-surface p-4 md:gap-10 md:p-7 lg:p-9 ${
         heroImages.length > 0 ? 'lg:grid-cols-[1fr_2fr]' : ''
       }`}
     >
@@ -316,14 +316,14 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
             backstop for the same failure on a heading nobody has written
             yet — it splits the line evenly instead of shedding one word. */}
         <h2
-          className="mt-5 text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content"
+          className="mt-2.5 text-balance font-display font-bold md:mt-5 leading-[1.08] tracking-[-0.02em] text-content"
           style={{ fontSize: 'clamp(1.5rem, 2.1vw, 2.2rem)' }}
         >
           {renderEmphasis(f.heading, 'text-ember')}
         </h2>
 
         {f.subheading && (
-          <p className="mt-4 text-balance font-display text-[clamp(0.95rem,1.15vw,1.15rem)] font-medium leading-snug text-content/85">
+          <p className="mt-2 text-balance font-display md:mt-4 text-[clamp(0.95rem,1.15vw,1.15rem)] font-medium leading-snug text-content/85">
             {renderEmphasis(f.subheading, 'text-accent')}
           </p>
         )}
@@ -334,16 +334,16 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
                 two lines above are the pitch and the block below is the
                 detail, and without a division they read as one four-line
                 paragraph that changes voice halfway through. */}
-            <span aria-hidden className="mt-6 block h-px w-full max-w-[26rem] bg-gradient-to-r from-ember/40 via-content/12 to-transparent" />
+            <span aria-hidden className="mt-6 block h-px w-full max-w-[26rem] max-md:hidden bg-gradient-to-r from-ember/40 via-content/12 to-transparent" />
             {/* Italic, as drawn — it sets the supporting copy apart from
                 the subheading above it without another size step. */}
-            <p className="mt-6 max-w-[52ch] font-body text-[14px] italic leading-[1.75] text-content/55">
+            <p className="mt-2.5 max-w-[52ch] font-body text-[14px] italic leading-[1.55] text-content/55 max-md:line-clamp-4 md:mt-6 md:leading-[1.75]">
               {f.paragraph}
             </p>
           </>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3">
           {f.ctaLabel && (
             <ActionButton href={primaryHref(f)} onClick={go(primaryHref(f))}>
               {f.ctaLabel}
@@ -369,7 +369,7 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
         // single-column grid, so the row has no sibling to take its height
         // from and `h-full` would resolve to nothing; from `lg` up the copy
         // beside it is always taller and the floor never applies.
-        <div className="relative min-h-56 overflow-hidden rounded-panel bg-surface-alt sm:min-h-72 lg:h-full lg:min-h-0">
+        <div className="relative min-h-44 overflow-hidden max-md:order-first rounded-panel bg-surface-alt sm:min-h-72 lg:h-full lg:min-h-0">
           {/* The admin's label — "Just listed", "Price reduced" — sits on the
               photo, the first thing the eye lands on in this card. Above the
               crossfading images, so it holds still while they change. */}

@@ -132,7 +132,7 @@ export default function PropertyGallery({ images, label, altFor = () => '' }) {
       className="min-w-0"
     >
       <div
-        className="group relative h-[300px] overflow-hidden rounded-2xl bg-surface-alt md:h-[420px]"
+        className="group relative h-[220px] overflow-hidden rounded-2xl bg-surface-alt md:h-[420px]"
         onTouchStart={(e) => {
           dragX.current = e.touches[0].clientX
         }}
@@ -201,7 +201,7 @@ export default function PropertyGallery({ images, label, altFor = () => '' }) {
           // in sRGB that ramp passes through grey and paints a dirty smear
           // over the end chips (DESIGN.md §9). The mask lets the section's
           // own ground show through instead, whatever the theme.
-          className="mt-4"
+          className="mt-2 md:mt-4"
           style={{
             maskImage: `linear-gradient(to right, ${edges.start ? 'transparent 0, #000 3rem' : '#000 0'}, ${
               edges.end ? '#000 calc(100% - 3rem), transparent 100%' : '#000 100%'
@@ -211,7 +211,7 @@ export default function PropertyGallery({ images, label, altFor = () => '' }) {
           <div
             ref={railRef}
             onScroll={readEdges}
-            className="flex gap-3 overflow-x-auto overscroll-x-contain pb-1"
+            className="flex gap-2 md:gap-3 overflow-x-auto overscroll-x-contain pb-1"
           >
             {images.map((src, i) => (
               <button
@@ -222,7 +222,7 @@ export default function PropertyGallery({ images, label, altFor = () => '' }) {
                 // name, and carries the authored description when there is one.
                 aria-label={`Photograph ${i + 1} of ${count}${altFor(src) ? `: ${altFor(src)}` : ''}`}
                 aria-current={i === active}
-                className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity] duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`h-11 w-14 shrink-0 overflow-hidden rounded-lg border md:h-16 md:w-20 transition-[border-color,opacity] duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   i === active
                     ? 'border-accent opacity-100'
                     : 'border-transparent opacity-55 hover:opacity-100'

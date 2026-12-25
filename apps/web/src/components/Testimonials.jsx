@@ -147,13 +147,13 @@ export default function Testimonials({ sectionKey = 'testimonials', id = 'testim
                gives the even two-line break the no-wrap was reaching for,
                without betting the layout on the length of a string an editor
                controls. */
-            <h2 className="mt-5 text-balance font-display text-[clamp(2rem,3.15vw,3rem)] font-bold leading-[1.08] tracking-[-0.025em] text-content">
+            <h2 className="mt-2.5 text-balance font-display text-[1.6rem] font-bold md:mt-5 md:text-[clamp(2rem,3.15vw,3rem)] leading-[1.08] tracking-[-0.025em] text-content">
               {heading}
             </h2>
           )}
 
           {paragraph && (
-            <p className="mt-5 max-w-[56ch] font-body text-[14px] leading-[1.55] text-content/60">
+            <p className="mt-2.5 max-w-[56ch] font-body text-[14px] md:mt-5 leading-[1.55] text-content/60">
               {paragraph}
             </p>
           )}
@@ -162,7 +162,7 @@ export default function Testimonials({ sectionKey = 'testimonials', id = 'testim
         <ul
           aria-label="Client testimonials"
           tabIndex={0}
-          className="mt-14 flex snap-x snap-proximity gap-6 overflow-x-auto overscroll-x-contain pb-5 scroll-smooth outline-none [scrollbar-color:color-mix(in_srgb,var(--color-content)_22%,transparent)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-base md:mt-16 xl:gap-7"
+          className="mt-5 flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain pb-1 md:mt-14 md:gap-6 md:pb-5 scroll-smooth outline-none [scrollbar-color:color-mix(in_srgb,var(--color-content)_22%,transparent)_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-base md:mt-16 xl:gap-7"
         >
           {items.map((testimonial, index) => (
             <li
@@ -170,20 +170,20 @@ export default function Testimonials({ sectionKey = 'testimonials', id = 'testim
               data-quote-card
               className="w-[88%] shrink-0 snap-start sm:w-[70%] md:w-[calc((100%-1.5rem)/2)] xl:w-[calc((100%-3.5rem)/3)]"
             >
-              <figure className="group relative flex h-full min-h-[390px] flex-col overflow-hidden rounded-[20px] bg-[#141e22] px-8 py-9 shadow-[0_14px_40px_-28px_rgba(0,0,0,0.8)] transition-[transform,translate,scale,rotate,box-shadow] duration-500 ease-brand hover:-translate-y-1 hover:shadow-[0_24px_54px_-28px_rgba(0,0,0,0.95)] motion-reduce:transform-none md:px-9 md:py-10">
+              <figure className="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-[#141e22] px-5 py-5 md:min-h-[390px] md:px-8 md:py-9 shadow-[0_14px_40px_-28px_rgba(0,0,0,0.8)] transition-[transform,translate,scale,rotate,box-shadow] duration-500 ease-brand hover:-translate-y-1 hover:shadow-[0_24px_54px_-28px_rgba(0,0,0,0.95)] motion-reduce:transform-none md:px-9 md:py-10">
                 <ParallaxWatermark index={index} />
 
-                <Quotes aria-hidden className="relative size-8 text-[#006a9d]" />
+                <Quotes aria-hidden className="relative size-6 text-[#006a9d] md:size-8" />
 
-                <blockquote className="relative mt-7 flex-1 font-body text-[16px] leading-[1.78] text-white/92">
+                <blockquote className="relative mt-3 flex-1 font-body text-[15px] leading-[1.55] text-white/92 md:mt-7 md:text-[16px] md:leading-[1.78]">
                   &ldquo;{testimonial.quote}&rdquo;
                 </blockquote>
 
-                <div className="relative mt-5">
+                <div className="relative mt-3 md:mt-5">
                   <Stars count={testimonial.rating ?? 5} />
                 </div>
 
-                <figcaption className="relative mt-6 flex items-center gap-3.5">
+                <figcaption className="relative mt-3 flex md:mt-6 items-center gap-3.5">
                   <Avatar src={testimonial.avatar} name={testimonial.name} />
                   <div className="min-w-0">
                     <p className="truncate font-display text-[16px] font-semibold leading-tight text-white">

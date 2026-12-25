@@ -1,4 +1,5 @@
 import { lenis } from '../hooks/useSmoothScroll'
+import { openFoldFor } from './readingMode'
 
 // Long enough for App.jsx's `ScrollTop` to do its `scrollTo(0, immediate)` and
 // its ScrollTrigger.refresh a frame later. A scroll issued inside that window
@@ -49,6 +50,7 @@ const TOLERANCE = 4
  */
 export function scrollToElement(target, { offset = -96 } = {}) {
   if (!target) return () => {}
+  openFoldFor(target)
 
   // Where we want the element to sit in the viewport. `offset` is Lenis's
   // sign convention — negative lifts the target down the screen, clear of the

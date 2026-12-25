@@ -7,6 +7,7 @@ import { usePropertiesLoaded, useSection } from '../context/ContentContext'
 import QuoteForm from '../components/QuoteForm'
 import Testimonials from '../components/Testimonials'
 import { useCapListings, useCapListingsSection, CapListingGrid } from '../components/CapListings'
+import ReadMore from '../components/ReadMore'
 import CapCalculator from '../components/CapCalculator'
 import DataPending from '../components/DataPending'
 import { lenis } from '../hooks/useSmoothScroll'
@@ -91,11 +92,11 @@ const ACCREDITATION_OPTIONS = [
 function TrackFacts({ rows }) {
   if (rows.length === 0) return null
   return (
-    <dl className="grid gap-x-10 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
+    <dl className="grid gap-x-10 gap-y-2.5 border-t border-line pt-4 sm:grid-cols-2 md:gap-y-6 md:pt-8">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex flex-col gap-1.5">
+        <div key={label} className="flex flex-col gap-0.5 md:gap-1.5">
           <dt className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/50">{label}</dt>
-          <dd className="font-body text-[15px] leading-relaxed text-content">{value}</dd>
+          <dd className="font-body text-[15px] leading-normal text-content md:leading-relaxed">{value}</dd>
         </div>
       ))}
     </dl>
@@ -231,7 +232,7 @@ export default function InvestPage() {
 
   return (
     <div ref={scope} className="overflow-x-hidden bg-base text-content">
-      <section className="relative min-h-[34rem] overflow-hidden bg-void px-gutter text-white md:min-h-[36rem]">
+      <section className="relative overflow-hidden bg-void px-gutter text-white md:min-h-[36rem]">
         {page.heroImage && (
           <div data-hero-visual className="bleed-fill">
             <img src={sized(page.heroImage, 'full')} alt="" className="h-full w-full object-cover" />
@@ -239,13 +240,13 @@ export default function InvestPage() {
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,21,27,.6)_0%,transparent_55%)]" />
           </div>
         )}
-        <div className="relative mx-auto flex min-h-[34rem] w-full max-w-[1360px] flex-col justify-end pb-12 pt-32 sm:pb-14 md:min-h-[36rem] md:pb-20 md:pt-40">
+        <div className="relative mx-auto flex min-h-[19rem] w-full max-w-[1360px] flex-col justify-end pb-6 pt-24 md:min-h-[36rem] md:pb-20 md:pt-40">
           <div data-hero-copy className="max-w-[42rem]">
             <p className="font-body text-[12px] font-bold uppercase tracking-[0.22em] text-accent-soft">{page.heroEyebrow}</p>
-            <h1 className="mt-5 max-w-[16ch] text-balance font-display font-bold uppercase leading-[0.98] tracking-[-0.04em] [font-size:clamp(2.1rem,5.5vw,4.6rem)]">
+            <h1 className="mt-2.5 md:mt-5 max-w-[16ch] text-balance font-display font-bold uppercase leading-[0.98] tracking-[-0.04em] [font-size:clamp(2.1rem,5.5vw,4.6rem)]">
               {page.heading}
             </h1>
-            <p className="mt-6 max-w-[56ch] font-body text-[16px] leading-[1.75] text-white/70">{page.paragraph}</p>
+            <p className="mt-3 max-w-[56ch] font-body max-md:text-[15px] max-md:leading-[1.55] md:mt-6 text-[16px] leading-[1.75] text-white/70">{page.paragraph}</p>
           </div>
         </div>
       </section>
@@ -255,9 +256,9 @@ export default function InvestPage() {
           Each keeps its own `id` — `#property-cap` is what the properties
           page's "Show more" links to, and what the enquiry form's track
           selector writes. */}
-      <section data-band="light" className="bg-surface-alt px-gutter py-20 md:py-28">
+      <section data-band="light" className="bg-surface-alt px-gutter py-section md:py-28">
         <div className="mx-auto max-w-[1360px]">
-          <div className="grid gap-16 lg:grid-cols-2 lg:gap-0">
+          <div className="grid gap-6 md:gap-16 lg:grid-cols-2 lg:gap-0">
             {[
               { track: TRACKS[0], description: page.planningPhase?.description, rows: planningRows },
               { track: TRACKS[1], description: page.propertyCap?.description, rows: capRows },
@@ -266,17 +267,19 @@ export default function InvestPage() {
                 key={t.id}
                 id={t.id}
                 data-reveal
-                className={`flex scroll-mt-24 flex-col ${index === 0 ? 'lg:pr-12 xl:pr-16' : 'border-t border-line pt-16 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0 xl:pl-16'}`}
+                className={`flex scroll-mt-24 flex-col ${index === 0 ? 'lg:pr-12 xl:pr-16' : 'border-t border-line pt-6 md:pt-16 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0 xl:pl-16'}`}
               >
                 <span aria-hidden className={`block h-1 w-14 rounded-full ${TONE[t.tone].bar}`} />
-                <p className={`mt-6 font-body text-xs font-bold uppercase tracking-[0.14em] ${TONE[t.tone].text}`}>{t.label}</p>
-                <h2 className="mt-3 max-w-[24ch] text-balance font-display text-[clamp(1.9rem,3.5vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em]">
+                <p className={`mt-3 font-body text-xs md:mt-6 font-bold uppercase tracking-[0.14em] ${TONE[t.tone].text}`}>{t.label}</p>
+                <h2 className="mt-1.5 max-w-[24ch] text-balance font-display md:mt-3 text-[1.6rem] md:text-[clamp(1.9rem,3.5vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em]">
                   {t.name}
                 </h2>
                 {description && (
-                  <p className="mt-5 max-w-[62ch] font-body text-[16px] leading-[1.75] text-content/70">{description}</p>
+                  <ReadMore lines={4} className="mt-2.5 max-w-[62ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-5 md:leading-[1.75]">
+                    <p>{description}</p>
+                  </ReadMore>
                 )}
-                <div className="mt-10">
+                <div className="mt-4 md:mt-10">
                   <TrackFacts rows={rows} />
                 </div>
               </article>
@@ -285,13 +288,15 @@ export default function InvestPage() {
         </div>
       </section>
 
-      <section data-band="light" data-reveal className="px-gutter py-20 md:py-28">
+      <section data-band="light" data-reveal className="px-gutter py-section md:py-28">
         <div className="mx-auto max-w-[1360px]">
           <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Structured for CAP / NNN investment</p>
           <CapListingGrid
             items={loaded ? capListings : []}
             limit={6}
-            className="mt-6"
+            phoneLimit={3}
+            phoneMore={capListings.length <= 6}
+            className="mt-4 md:mt-6"
             emptyState={!loaded ? <DataPending of="properties" className="mt-6 min-h-[28rem]" /> : (
               <div className="mt-6 rounded-panel border border-dashed border-content/20 px-5 py-8 text-center sm:px-8 sm:py-10">
                 <p className="font-display text-lg font-bold text-content">CAP / NNN listings are still being structured</p>
@@ -304,7 +309,7 @@ export default function InvestPage() {
           {capListings.length > 6 && (
             <Link
               to="/cap-properties"
-              className="mt-10 inline-flex min-h-12 items-center gap-2.5 rounded-full border border-[var(--color-line)] px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-content/75 transition-colors duration-300 hover:border-ember/60 hover:text-ember focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+              className="mt-3 inline-flex min-h-11 items-center gap-2.5 max-md:w-full max-md:justify-center md:mt-10 md:min-h-12 rounded-full border border-[var(--color-line)] px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-content/75 transition-colors duration-300 hover:border-ember/60 hover:text-ember focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
             >
               See all {capListings.length} listings →
             </Link>
@@ -341,16 +346,16 @@ export default function InvestPage() {
 
       <Testimonials sectionKey="invest_testimonials" id="invest-testimonials" />
 
-      <section id="inquire" data-band="light" data-reveal className="px-gutter py-20 md:py-28">
+      <section id="inquire" data-band="light" data-reveal className="px-gutter py-section md:py-28">
         <div className="mx-auto max-w-[1360px]">
-          <div className="mb-8 rounded-panel border border-line bg-surface-alt p-5 sm:p-7 md:p-9">
+          <div className="mb-3 rounded-panel border border-line bg-surface-alt p-4 md:mb-8 md:p-9">
             <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">Which track interests you?</p>
-            <div role="group" aria-label="Track" className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
+            <div role="group" aria-label="Track" className="mt-3 flex flex-wrap gap-2 md:mt-5 md:gap-3">
               <button
                 type="button"
                 onClick={() => setTrack('')}
                 aria-pressed={track === ''}
-                className={`min-h-12 w-full rounded-full border px-4 py-3 text-center font-body text-[13px] font-bold transition-colors sm:h-12 sm:w-auto sm:px-5 sm:py-0 ${track === '' ? 'border-accent bg-accent/10 text-accent' : 'border-content/15 text-content/60 hover:border-content/35'}`}
+                className={`min-h-11 rounded-full border px-4 text-center font-body text-[13px] font-bold transition-colors md:h-12 md:px-5 ${track === '' ? 'border-accent bg-accent/10 text-accent' : 'border-content/15 text-content/60 hover:border-content/35'}`}
               >
                 Both / not sure yet
               </button>
@@ -360,7 +365,7 @@ export default function InvestPage() {
                   type="button"
                   onClick={() => setTrack(t.id)}
                   aria-pressed={track === t.id}
-                  className={`min-h-12 w-full rounded-full border px-4 py-3 text-center font-body text-[13px] font-bold transition-colors sm:h-12 sm:w-auto sm:px-5 sm:py-0 ${
+                  className={`min-h-11 rounded-full border px-4 text-center font-body text-[13px] font-bold transition-colors md:h-12 md:px-5 ${
                     track === t.id ? TONE[t.tone].selected : 'border-content/15 text-content/60 hover:border-content/35'
                   }`}
                 >

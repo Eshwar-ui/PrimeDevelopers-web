@@ -692,12 +692,12 @@ function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint 
   return (
     <div
       data-lenis-prevent
-      className={`flex min-h-[18rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--color-line)] bg-surface px-5 py-6 ${height}`}
+      className={`flex flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--color-line)] bg-surface px-4 py-4 md:min-h-[18rem] md:gap-4 md:px-5 md:py-6 ${height}`}
     >
       <span className="eyebrow text-content/55">Unit details</span>
 
       {total > 0 && (
-        <p className="font-display text-2xl leading-snug font-medium text-content/85">
+        <p className="font-display text-lg leading-snug font-medium text-content/85 md:text-2xl">
           {available > 0 ? (
             <>
               <span className="text-accent">{available}</span> of {total}{' '}
@@ -714,9 +714,9 @@ function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint 
       )}
 
       {rows.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 border-[var(--color-line)] md:flex-col md:flex-nowrap md:gap-0 md:divide-y md:divide-[var(--color-line)] md:border-y">
           {rows.map((row) => (
-            <li key={row.value} className="flex items-center justify-between gap-3 py-2.5">
+            <li key={row.value} className="flex items-center justify-between gap-2 md:gap-3 md:py-2.5">
               <span className="inline-flex items-center gap-2.5 font-body text-[14px] font-semibold text-content/80">
                 <span aria-hidden className={`size-2 rounded-full ${row.swatch}`} />
                 {row.label}

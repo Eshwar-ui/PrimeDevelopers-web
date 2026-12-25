@@ -83,7 +83,10 @@ export default function Services() {
             carrying anything. It also removes the need for a single-column
             base: under ~11rem it stacks on its own, which is what the narrowest
             phones wanted anyway. */}
-        <ul className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 md:mt-16 md:gap-6">
+        {/* Two by two on a phone, stated outright: 390px less the gutters is a
+            few pixels short of two 11rem tracks, so `auto-fit` stacked all four
+            photographs one under the other. */}
+        <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 md:mt-16 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] md:gap-6">
           {items.map((item) => {
             // A card with nowhere to go is still worth showing — the four
             // together are the message. It just must not be a link, or the
@@ -132,8 +135,7 @@ export default function Services() {
                   </div>
 
                   <p
-                    className="mt-4 font-display font-medium leading-tight tracking-[-0.01em] text-content/65 transition-colors duration-300 group-hover:text-content"
-                    style={{ fontSize: 'clamp(1.05rem, 1.6vw, 1.5rem)' }}
+                    className="mt-2 font-display text-[1rem] font-medium leading-tight tracking-[-0.01em] text-content/65 transition-colors duration-300 group-hover:text-content md:mt-4 md:[font-size:clamp(1.05rem,1.6vw,1.5rem)]"
                   >
                     {item.title}
                   </p>

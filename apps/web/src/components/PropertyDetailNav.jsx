@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { lenis } from '../hooks/useSmoothScroll'
+import { anchorFor } from '../lib/readingMode'
 
 /**
  * Every section this nav can point at, and what to call it.
@@ -80,7 +81,7 @@ export default function PropertyDetailNav({ property, sections = SECTIONS, label
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
       let current = bands[0]
       for (const section of bands) {
-        if (section.getBoundingClientRect().top <= line) current = section
+        if (anchorFor(section).getBoundingClientRect().top <= line) current = section
       }
       setActiveId(atBottom ? bands[bands.length - 1].id : current.id)
     }
@@ -120,8 +121,8 @@ export default function PropertyDetailNav({ property, sections = SECTIONS, label
        retired for one fluid `--spacing-gutter` because the jump at `md` was
        taking width away at the exact pixel it was meant to add it. A section
        reaching for a second value is a section disagreeing with the page. */
-    <nav aria-label={label} className="sticky top-[76px] z-30 border-b border-line bg-base/95 px-gutter backdrop-blur-md lg:backdrop-blur-xl md:top-[72px] lg:top-[76px]">
-      <div className="mx-auto flex max-w-[1560px] items-center gap-4 py-2.5">
+    <nav aria-label={label} data-section-tabs className="sticky top-[76px] z-30 border-b border-line bg-base/95 px-gutter backdrop-blur-md lg:backdrop-blur-xl md:top-[72px] lg:top-[76px]">
+      <div className="mx-auto flex max-w-[1560px] items-center gap-4 py-1 md:py-2.5">
         {/* The bar is the section links alone — no Enquire button of its own;
             the site header's Enquire is already pinned above it. The negative
             margin cancels the padding the focus ring needs: an overflow-x box

@@ -242,7 +242,7 @@ export default function Footer() {
       // the edge of the document — the card read as a band that had been cut
       // off rather than as an object the page ends on. It needs the same air
       // beneath it that it already has at either side.
-      className="bg-base px-4 pb-4 pt-20 md:px-6 md:pb-6 md:pt-28"
+      className="bg-base px-4 pb-4 pt-10 md:px-6 md:pb-6 md:pt-28"
     >
       {/* ── The overlap ──────────────────────────────────────────────────── */}
       <div className="relative">
@@ -271,20 +271,20 @@ export default function Footer() {
               }}
             />
 
-            <div className="relative grid items-center gap-10 p-8 sm:p-11 md:grid-cols-[1.05fr_0.95fr] md:gap-6 md:p-14">
+            <div className="relative grid items-center gap-10 p-6 md:grid-cols-[1.05fr_0.95fr] md:gap-6 md:p-14">
               <div className="min-w-0">
-                <h2 className="max-w-[15ch] text-balance font-display text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.06] tracking-[-0.03em] text-bone">
+                <h2 className="max-w-[15ch] text-balance font-display text-[1.5rem] font-bold leading-[1.1] tracking-[-0.03em] text-bone md:text-[clamp(1.75rem,3.4vw,2.75rem)] md:leading-[1.06]">
                   {renderEmphasis(cta.heading)}
                 </h2>
                 {cta.paragraph && (
-                  <p className="mt-5 max-w-[42ch] font-body text-[15px] leading-[1.7] text-bone/65">
+                  <p className="mt-2.5 max-w-[42ch] font-body text-[15px] leading-[1.6] text-bone/65 md:mt-5 md:leading-[1.7]">
                     {cta.paragraph}
                   </p>
                 )}
                 {cta.ctaLabel && (
                   <Link
                     to={cta.ctaHref || '/contact'}
-                    className="group mt-8 inline-flex h-13 w-full items-center justify-center gap-2.5 md:w-auto rounded-xl bg-bone px-7 font-body text-[15px] font-medium text-charcoal transition-opacity duration-300 hover:opacity-88 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+                    className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2.5 md:mt-8 md:h-13 md:w-auto rounded-xl bg-bone px-7 font-body text-[15px] font-medium text-charcoal transition-opacity duration-300 hover:opacity-88 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
                   >
                     {cta.ctaLabel}
                     <ArrowIcon className="size-4 transition-transform duration-300 ease-brand group-hover:translate-x-1" />
@@ -303,16 +303,10 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Below md the panel stacks, and a bleeding map has no side to bleed
-                into — so it becomes a contained band instead of being dropped. */}
-            <div className="relative -mt-2 flex justify-center px-8 pb-11 md:hidden">
-              <TexasMap
-                properties={properties}
-                cities={cities}
-                density="coarse"
-                className="h-auto w-full max-w-[19rem]"
-              />
-            </div>
+            {/* No map below md. Stacked, it was a band of its own, most of a
+                screen tall, at the foot of every page on the site — and the
+                footer already ran to three phone screens. The map is on the
+                properties page for anyone who wants it. */}
           </div>
         </div>
 
@@ -327,7 +321,7 @@ export default function Footer() {
             viewport — at 1920 the directory started 80px in against the nav's
             100px, and the whole plate was reading as a narrower column than the
             page it closes. */}
-        <div className="relative -mt-28 overflow-hidden rounded-[26px] bg-void px-[calc(var(--spacing-gutter)_-_1rem)] pb-9 pt-44 text-bone sm:-mt-32 sm:pt-48 md:px-[calc(var(--spacing-gutter)_-_1.5rem)] md:pb-10 md:pt-56">
+        <div className="relative -mt-14 overflow-hidden rounded-[26px] bg-void px-[calc(var(--spacing-gutter)_-_1rem)] pb-5 pt-20 text-bone md:-mt-32 md:px-[calc(var(--spacing-gutter)_-_1.5rem)] md:pb-10 md:pt-56">
           {/* Brand watermark — the same `watermark-p` mark and the same 4–5%
               register the about page already uses, rather than a second copy of
               the lockup that is sitting legibly at the top of this very block.
@@ -390,9 +384,9 @@ export default function Footer() {
                 Tablet keeps the brand as a full-width row and puts the three
                 directories under it; a phone stacks everything, Quick links
                 still in two columns so it is four rows, not eight. */}
-            <div className="grid gap-x-10 gap-y-12 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)_minmax(0,1fr)_auto] lg:gap-x-14 xl:gap-x-20">
+            <div className="grid gap-x-10 gap-y-7 md:gap-y-12 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)_minmax(0,1fr)_auto] lg:gap-x-14 xl:gap-x-20">
               {/* ── Brand ────────────────────────────────────────────────── */}
-              <div data-col className="flex flex-col gap-6 md:col-span-3 md:flex-row md:items-end md:justify-between lg:col-span-1 lg:flex-col lg:items-start lg:justify-start">
+              <div data-col className="flex flex-wrap items-center justify-between gap-4 md:col-span-3 md:flex-nowrap md:gap-6 md:items-end md:justify-between lg:col-span-1 lg:flex-col lg:items-start lg:justify-start">
                 <div>
                   {/* Unfiltered: this file is already the on-dark lockup — CG
                       Blue mark, near-white wordmark — and the navbar renders the
@@ -406,7 +400,7 @@ export default function Footer() {
                   />
 
                   {addressLines.length > 0 && (
-                    <address className="mt-5 max-w-[26ch] font-body text-[15px] not-italic leading-[1.7] text-bone/60">
+                    <address className="mt-3 font-body text-[14px] not-italic leading-[1.6] text-bone/60 md:mt-5 md:max-w-[26ch] md:text-[15px] md:leading-[1.7]">
                       {addressLines.map((line, i) => (
                         <span key={line} className={i ? 'block' : undefined}>
                           {line}
@@ -442,7 +436,7 @@ export default function Footer() {
 
               {/* ── Quick links, in two short columns ────────────────────── */}
               {directoryLinks.length > 0 && (
-                <nav data-col aria-label="Quick links" className="grid grid-cols-2 content-start gap-x-8 gap-y-4">
+                <nav data-col aria-label="Quick links" className="grid grid-cols-2 content-start gap-x-6 gap-y-1.5 md:gap-x-8 md:gap-y-4">
                   {/* A title over each half, so the second column does not
                       read as a stray list. The repeat is visual only: a screen
                       reader hears the heading once. */}
@@ -455,7 +449,7 @@ export default function Footer() {
                       tracks and gap as the titles above, so each half sits
                       under its own title. */}
                   <ul
-                    className="col-span-2 grid grid-flow-col grid-cols-2 gap-x-8 gap-y-1"
+                    className="col-span-2 grid grid-flow-col grid-cols-2 gap-x-6 md:gap-x-8 md:gap-y-1"
                     style={{ gridTemplateRows: `repeat(${Math.ceil(directoryLinks.length / 2)}, auto)` }}
                   >
                     {directoryLinks.map((l) => (
@@ -469,9 +463,9 @@ export default function Footer() {
 
               {/* ── Portfolio ────────────────────────────────────────────── */}
               {portfolio.length > 0 && (
-                <nav data-col aria-label="Portfolio" className="flex flex-col gap-4">
+                <nav data-col aria-label="Portfolio" className="flex flex-col gap-1.5 md:gap-4">
                   <ColumnTitle>{portfolioHeading}</ColumnTitle>
-                  <ul className="flex flex-col gap-1">
+                  <ul className="grid grid-cols-2 gap-x-6 md:flex md:flex-col md:gap-1">
                     {portfolio.map((p) => (
                       <li key={p.slug}>
                         <Link
@@ -499,12 +493,12 @@ export default function Footer() {
               {/* An `auto` track: sized to the email address, the longest thing
                   in it, so the address never wraps mid-word. */}
               {(phone || email) && (
-                <div data-col className="flex flex-col gap-4">
+                <div data-col className="flex flex-col gap-1.5 md:gap-4">
                   <ColumnTitle>Contact</ColumnTitle>
-                  <dl className="flex flex-col gap-4">
+                  <dl className="flex flex-col md:gap-4">
                     {phone && (
-                      <div>
-                        <dt className="font-body text-[12px] uppercase tracking-[0.14em] text-bone-3">Phone</dt>
+                      <div className="flex items-center gap-4 md:block">
+                        <dt className="w-12 font-body text-[12px] uppercase tracking-[0.14em] text-bone-3">Phone</dt>
                         <dd>
                           <a
                             href={`tel:${phone.replace(/[^\d+]/g, '')}`}
@@ -516,8 +510,8 @@ export default function Footer() {
                       </div>
                     )}
                     {email && (
-                      <div>
-                        <dt className="font-body text-[12px] uppercase tracking-[0.14em] text-bone-3">Email</dt>
+                      <div className="flex items-center gap-4 md:block">
+                        <dt className="w-12 font-body text-[12px] uppercase tracking-[0.14em] text-bone-3">Email</dt>
                         <dd>
                           <a
                             href={`mailto:${email}`}
@@ -550,8 +544,8 @@ export default function Footer() {
                 copyright and the legal footnotes rather than under them. The
                 DOM order is left-group-then-right-group because that is the
                 reading order the row restores at md. */}
-            <div className="mt-12 flex flex-col-reverse gap-5 border-t border-[var(--color-line-inv)] pt-7 text-center md:flex-row md:items-center md:justify-between md:gap-8 md:text-left">
-              <div className="flex flex-col items-center gap-x-6 gap-y-2 md:flex-row">
+            <div className="mt-6 flex flex-col-reverse gap-1 border-t border-[var(--color-line-inv)] pt-4 text-center md:mt-12 md:flex-row md:items-center md:justify-between md:gap-8 md:pt-7 md:text-left">
+              <div className="flex flex-col items-center gap-x-6 md:flex-row md:gap-y-2">
                 {copyrightLeft && (
                   <p className="font-body text-[14px] text-bone-3">{copyrightLeft}</p>
                 )}
@@ -574,7 +568,7 @@ export default function Footer() {
                 )}
               </div>
 
-              <div className="flex flex-col items-center gap-x-6 gap-y-2 md:flex-row">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 md:flex-nowrap md:justify-start">
                 {copyrightRight && (
                   <p className="font-body text-[14px] text-bone-3">{copyrightRight}</p>
                 )}

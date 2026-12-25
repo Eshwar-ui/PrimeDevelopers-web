@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import LotsSiteModel from './LotsSiteModel'
 import Prose from './Prose'
+import ReadMore from './ReadMore'
+import { usePhoneLimit } from '../hooks/usePhoneLimit'
 import { sized } from '../lib/images'
 import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
 import { scrollToElement } from '../lib/scrollToElement'
@@ -38,6 +40,8 @@ export default function PropertyLots({ property, lots, siteModel }) {
   const rows = useMemo(() => (lots?.rows ?? []).filter((row) => row?.lot), [lots])
   const [selected, setSelected] = useState(null)
   const planRef = useRef(null)
+  const list = usePhoneLimit(rows.filter(isOpen).length, 6, 'lots')
+  const gone = usePhoneLimit(rows.length - rows.filter(isOpen).length, 10)
   if (!rows.length) return null
   const available = rows.filter(isOpen)
   const taken = rows.filter((row) => !isOpen(row))
@@ -52,14 +56,14 @@ export default function PropertyLots({ property, lots, siteModel }) {
   return (
     <div>
       {lots.heading && (
-        <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
+        <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]">
           {lots.heading}
         </h2>
       )}
       {lots.intro && (
-        <div className="mt-6 max-w-[68ch] font-body text-[16px] leading-[1.7] text-content/70">
+        <ReadMore lines={3} className="mt-3 max-w-[68ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7]">
           <Prose text={lots.intro} />
-        </div>
+        </ReadMore>
       )}
 
       {/* The 3D site plan stands in for the flat one when there is a model. */}
@@ -75,7 +79,7 @@ export default function PropertyLots({ property, lots, siteModel }) {
           />
         </div>
       ) : lots.sitePlan?.src && (
-        <figure className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface">
+        <figure className="mt-5 md:mt-10 overflow-hidden rounded-2xl border border-line bg-surface">
           <img
             src={sized(lots.sitePlan.src, 'full')}
             alt={lots.sitePlan.alt || ''}
@@ -91,20 +95,22 @@ export default function PropertyLots({ property, lots, siteModel }) {
         initial="hidden"
         whileInView="show"
         viewport={inViewOnce}
-        className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        className="mt-4 grid grid-cols-1 gap-2 md:mt-10 md:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
-        {available.map((row) => {
+        {available.map((row, i) => {
           const status = unitStatusMeta(row.status)
           return (
             <motion.li
               key={row.lot}
               variants={cardRise}
-              className={`relative min-w-0 rounded-2xl border bg-surface px-6 py-5 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] transition-colors duration-200 ${
+              // On a phone a lot is one short row — letter and status, then
+              // its figures — instead of a card a fifth of the screen tall.
+              className={`relative min-w-0 rounded-2xl border bg-surface px-4 py-2.5 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] transition-colors duration-200 md:px-6 md:py-5 ${list.item(i)} ${
                 selected === row.lot ? 'border-accent' : 'border-line'
               } ${has3D ? 'hover:border-accent/60' : ''}`}
             >
               <div className="flex items-center justify-between gap-4">
-                <p className="font-display text-[1.5rem] font-bold leading-none tracking-[-0.02em] text-content">
+                <p className="font-display text-[1.15rem] font-bold leading-none tracking-[-0.02em] text-content md:text-[1.5rem]">
                   {has3D ? (
                     <button
                       type="button"
@@ -129,11 +135,11 @@ export default function PropertyLots({ property, lots, siteModel }) {
                   {status.label}
                 </span>
               </div>
-              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4">
+              <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 md:mt-5 md:gap-y-3 md:border-t md:border-line md:pt-4">
                 {fields.map(([key, label, format]) => (
-                  <div key={key} className="min-w-0">
-                    <dt className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/60">{label}</dt>
-                    <dd className="mt-1 font-body text-[16px] font-medium tabular-nums text-content">
+                  <div key={key} className="flex min-w-0 flex-row-reverse items-baseline justify-end gap-1.5 md:block">
+                    <dt className="font-body text-[12px] text-content/60 md:text-[11px] md:font-bold md:uppercase md:tracking-[0.14em]">{label}</dt>
+                    <dd className="font-body text-[15px] md:mt-1 md:text-[16px] font-medium tabular-nums text-content">
                       {format(row[key]) || '—'}
                     </dd>
                   </div>
@@ -143,17 +149,18 @@ export default function PropertyLots({ property, lots, siteModel }) {
           )
         })}
       </motion.ul>
+      {list.button}
 
       {taken.length > 0 && (
-        <div className="mt-8">
+        <div className="mt-5 md:mt-8">
           <h3 className="font-body text-[13px] font-bold uppercase tracking-[0.14em] text-content/70">No longer available</h3>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {taken.map((row) => {
+          <ul className="mt-2 flex flex-wrap gap-2 md:mt-4">
+            {taken.map((row, i) => {
               const status = unitStatusMeta(row.status)
               return (
                 <li
                   key={row.lot}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 font-body text-[14px] font-medium text-content/80"
+                  className={`inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-body text-[14px] font-medium text-content/80 md:py-1.5 ${gone.item(i)}`}
                 >
                   <span aria-hidden className={`size-2 rounded-full ${status.swatch}`} />
                   {row.lot}
@@ -162,11 +169,12 @@ export default function PropertyLots({ property, lots, siteModel }) {
               )
             })}
           </ul>
+          {gone.button}
         </div>
       )}
 
       {lots.note && (
-        <div className="mt-6 max-w-[68ch] font-body text-[14px] leading-[1.7] text-content/60">
+        <div className="mt-4 max-w-[68ch] md:mt-6 font-body text-[14px] leading-[1.7] text-content/60">
           <Prose text={lots.note} />
         </div>
       )}

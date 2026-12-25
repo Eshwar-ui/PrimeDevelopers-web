@@ -49,27 +49,27 @@ export default function HighlightCards({ cards }) {
       initial="hidden"
       whileInView="show"
       viewport={inViewOnce}
-      className="rounded-2xl border border-[var(--color-line)] bg-surface px-7 md:px-8"
+      className="rounded-2xl border border-[var(--color-line)] bg-surface px-5 md:px-8"
     >
       {cards.map((c, i) => (
         <motion.div
           key={`${c.title ?? ''}-${i}`}
           variants={rise}
-          className={`group -mx-4 flex items-start justify-between gap-6 rounded-xl px-4 py-6 transition-colors duration-300 hover:bg-content/4 ${
+          className={`group flex items-start justify-between gap-4 rounded-xl py-3 transition-colors md:-mx-4 md:gap-6 md:px-4 md:py-6 duration-300 hover:bg-content/4 ${
             i > 0 ? 'border-t border-dashed border-[var(--color-line)]' : ''
           }`}
         >
           <div className="min-w-0">
-            <h3 className="font-display text-[1.15rem] font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
+            <h3 className="font-display text-[16px] font-bold tracking-[-0.01em] text-content md:text-[1.15rem] transition-colors duration-300 group-hover:text-accent">
               {c.title}
             </h3>
-            <p className="mt-1.5 font-body text-[15px] leading-relaxed text-content/70">
+            <p className="mt-0.5 font-body text-[14px] leading-normal text-content/70 md:mt-1.5 md:text-[15px] md:leading-relaxed">
               {c.body}
             </p>
           </div>
           <span
             aria-hidden
-            className={`grid size-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:scale-110 ${
+            className={`grid size-9 shrink-0 place-items-center rounded-xl md:size-11 transition-transform duration-300 ease-brand group-hover:-translate-y-0.5 group-hover:scale-110 ${
               TILE_TONES[i % TILE_TONES.length]
             }`}
           >

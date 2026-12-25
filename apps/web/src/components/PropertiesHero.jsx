@@ -62,7 +62,7 @@ export default function PropertiesHero({ properties = [], children }) {
       // somewhere to live; this section is as tall as its copy and its figures,
       // which on a laptop puts the collection grid within reach of the first
       // scroll instead of a screen and a half below it.
-      className="relative isolate overflow-hidden bg-base px-gutter pb-20 pt-32 text-content md:pb-24 md:pt-36"
+      className="relative isolate overflow-hidden bg-base px-gutter pb-6 pt-24 text-content md:pb-24 md:pt-36"
       style={{ '--color-content': '#e9f0f3', '--color-accent': '#60b6dc', '--color-line': 'rgba(255,255,255,0.2)' }}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -108,7 +108,7 @@ export default function PropertiesHero({ properties = [], children }) {
             // `ring` rather than `border`: a border would sit inside
             // `overflow-hidden` and get clipped at the corner radius, and the
             // thin bright edge is most of what sells the material.
-            className="mx-auto mt-16 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-panel bg-white/10 shadow-[0_32px_70px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/15 backdrop-blur-xl backdrop-saturate-150 md:mt-20 md:grid-cols-4"
+            className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-panel bg-white/10 shadow-[0_32px_70px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/15 backdrop-blur-xl backdrop-saturate-150 md:mt-20 md:grid-cols-4"
           >
             {stats.map((stat) => (
               // Tint only, no blur of its own — see the panel above. Kept dark
@@ -116,11 +116,11 @@ export default function PropertiesHero({ properties = [], children }) {
               // photograph of a building: a light tint would drop the numerals
               // towards the contrast floor exactly where the picture is
               // brightest.
-              <div key={stat.label} className="flex flex-col items-center gap-1.5 bg-[#0b1216]/55 px-4 py-7">
+              <div key={stat.label} className="flex flex-col items-center gap-1 bg-[#0b1216]/55 px-4 py-3.5 md:gap-1.5 md:py-7">
                 <dt className="order-2 font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
                   {stat.label}
                 </dt>
-                <dd className="numeral order-1 m-0 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold leading-none tracking-[-0.02em] text-content">
+                <dd className="numeral order-1 m-0 font-display text-[1.6rem] md:text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold leading-none tracking-[-0.02em] text-content">
                   <CountUp value={stat.value} />
                 </dd>
               </div>

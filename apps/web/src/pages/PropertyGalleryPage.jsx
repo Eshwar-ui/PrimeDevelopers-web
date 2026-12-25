@@ -31,13 +31,13 @@ function Shot({ image, onOpen, label }) {
       type="button"
       onClick={onOpen}
       aria-label={label}
-      className={`group mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${loaded ? '' : 'image-shimmer aspect-[4/3]'}`}
+      className={`group mb-2 block w-full md:mb-4 break-inside-avoid overflow-hidden rounded-xl bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${loaded ? '' : 'image-shimmer aspect-[4/3]'}`}
     >
       <img
         ref={ref}
         src={sized(image.src, 'card')}
         srcSet={srcSetFor(image.src, 'card')}
-        sizes="(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        sizes="(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, 50vw"
         alt=""
         loading="lazy"
         decoding="async"
@@ -51,7 +51,7 @@ function Shot({ image, onOpen, label }) {
 /** The grid's loading state: the same columns, all shimmer. */
 function GallerySkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading photographs" className="columns-1 gap-4 sm:columns-2 lg:columns-3 2xl:columns-4">
+    <div aria-busy="true" aria-label="Loading photographs" className="columns-2 gap-2 md:gap-4 lg:columns-3 2xl:columns-4">
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i} className={`image-shimmer mb-4 break-inside-avoid rounded-xl ${i % 3 === 1 ? 'aspect-[3/4]' : 'aspect-[4/3]'}`} />
       ))}
@@ -143,7 +143,7 @@ export default function PropertyGalleryPage() {
 
   return (
     <div className="overflow-x-hidden bg-base text-content">
-      <header data-band="light" className="px-gutter pb-8 pt-32 md:pb-12 md:pt-40">
+      <header data-band="light" className="px-gutter pb-4 pt-20 md:pb-12 md:pt-40">
         <div className="mx-auto max-w-[1560px]">
           <Link
             to={`/properties/${property.slug}`}
@@ -154,7 +154,7 @@ export default function PropertyGalleryPage() {
             </span>
             {property.name}
           </Link>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 md:mt-6 md:gap-4">
             <h1 className="max-w-[20ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
               {property.name} gallery
             </h1>
@@ -167,7 +167,7 @@ export default function PropertyGalleryPage() {
             <div
               role="group"
               aria-label="Filter photographs"
-              className="-mx-gutter mt-8 flex snap-x gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+              className="-mx-gutter mt-4 flex snap-x scroll-px-gutter md:mt-8 gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
             >
               {[{ key: 'all', label: 'All', count: total }, ...groups.map((g) => ({ ...g, count: g.images.length }))].map((g) => (
                 <button
@@ -187,14 +187,14 @@ export default function PropertyGalleryPage() {
         </div>
       </header>
 
-      <div ref={gridTop} data-band="light" className="bg-surface-alt px-gutter py-10 md:py-14">
+      <div ref={gridTop} data-band="light" className="bg-surface-alt px-gutter py-5 md:py-14">
         <div className="mx-auto max-w-[1560px]">
           {total === 0 ? (
             <p className="py-16 text-center font-body text-content/60">Photographs of {property.name} are on the way.</p>
           ) : (
             runs.map((run, r) => (
-              <section key={`${run.key}-${r}`} className="mb-14 last:mb-0" aria-labelledby={`gallery-${run.key}-${r}`}>
-                <div className="mb-6 flex items-center gap-4">
+              <section key={`${run.key}-${r}`} className="mb-5 last:mb-0 md:mb-14" aria-labelledby={`gallery-${run.key}-${r}`}>
+                <div className="mb-3 flex items-center gap-4 md:mb-6">
                   <span aria-hidden className="h-px w-10 shrink-0 bg-accent" />
                   <h2 id={`gallery-${run.key}-${r}`} className="eyebrow font-body text-[13px] text-content/70">
                     {run.label}
@@ -202,7 +202,7 @@ export default function PropertyGalleryPage() {
                 </div>
                 {/* CSS columns rather than a grid: site shots, portrait unit
                     frames and wide aerials sit together without cropping. */}
-                <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 2xl:columns-4">
+                <div className="columns-2 gap-2 md:gap-4 lg:columns-3 2xl:columns-4">
                   {run.items.map(({ image, index }) => (
                     <Shot
                       key={image.src}
@@ -217,14 +217,14 @@ export default function PropertyGalleryPage() {
           )}
 
           {pages > 1 && (
-            <nav aria-label="Gallery pages" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+            <nav aria-label="Gallery pages" className="mt-4 flex flex-wrap items-center justify-center gap-2 md:mt-12">
               <button
                 type="button"
                 disabled={page === 1}
                 onClick={() => goTo(page - 1)}
-                className="min-h-11 rounded-full border border-content/20 px-5 font-body text-[13px] font-bold transition-colors hover:border-content/50 disabled:opacity-30"
+                className="min-h-11 rounded-full border border-content/20 px-4 font-body text-[13px] md:px-5 font-bold transition-colors hover:border-content/50 disabled:opacity-30"
               >
-                ← Prev
+                ←<span className="max-md:sr-only"> Prev</span>
               </button>
               {pageNumbers(page, pages).map((n, i) =>
                 n === 'gap' ? (
@@ -250,9 +250,9 @@ export default function PropertyGalleryPage() {
                 type="button"
                 disabled={page === pages}
                 onClick={() => goTo(page + 1)}
-                className="min-h-11 rounded-full border border-content/20 px-5 font-body text-[13px] font-bold transition-colors hover:border-content/50 disabled:opacity-30"
+                className="min-h-11 rounded-full border border-content/20 px-4 font-body text-[13px] md:px-5 font-bold transition-colors hover:border-content/50 disabled:opacity-30"
               >
-                Next →
+                <span className="max-md:sr-only">Next </span>→
               </button>
               <p className="basis-full text-center font-body text-[12px] tabular-nums text-content/50">
                 Photographs {start + 1}–{start + slice.length} of {flat.length}

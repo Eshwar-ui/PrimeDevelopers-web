@@ -170,26 +170,26 @@ export default function FaqPage() {
   return (
     <div className="bg-base text-content">
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section data-band="light" className="px-gutter pb-16 pt-36 md:pb-24 md:pt-44">
-        <div className="mx-auto grid max-w-[1360px] gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+      <section data-band="light" className="px-gutter pb-5 pt-24 md:pb-24 md:pt-44">
+        <div className="mx-auto grid max-w-[1360px] gap-3 md:gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
           <div>
             {p.heroEyebrow && (
               <span className="block font-body text-[13px] font-bold uppercase tracking-[0.18em] text-accent">
                 {p.heroEyebrow}
               </span>
             )}
-            <h1 className="mt-6 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
+            <h1 className="mt-2 md:mt-6 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
               {renderEmphasis(heading)}
             </h1>
           </div>
-          <p className="max-w-[48ch] font-body text-[17px] leading-[1.7] text-content/65">{p.heroParagraph}</p>
+          <p className="max-w-[48ch] font-body text-[15px] leading-[1.6] text-content/65 md:text-[17px] md:leading-[1.7]">{p.heroParagraph}</p>
         </div>
       </section>
 
       {/* ── The questions ────────────────────────────────────── */}
-      <section data-band="light" className="bg-surface-alt px-gutter py-16 md:py-20">
+      <section data-band="light" className="bg-surface-alt px-gutter pb-section pt-4 md:py-20">
         <div className="mx-auto max-w-[1360px]">
-          <div className="grid gap-5 border-b border-line pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="grid gap-3 border-b border-line pb-4 md:gap-5 md:pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <label className="block">
               <span className="sr-only">Search the questions</span>
               <input
@@ -197,11 +197,11 @@ export default function FaqPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={p.searchPlaceholder}
-                className="h-14 w-full border-b border-content/25 bg-transparent font-body text-[18px] text-content outline-none transition-colors placeholder:text-content/40 focus:border-accent lg:max-w-xl"
+                className="h-12 w-full border-b md:h-14 border-content/25 bg-transparent font-body text-[18px] text-content outline-none transition-colors placeholder:text-content/40 focus:border-accent lg:max-w-xl"
               />
             </label>
             {categories.length > 1 && (
-              <div className="flex flex-wrap gap-2" aria-label="Filter questions by topic">
+              <div className="-mx-gutter flex gap-2 overflow-x-auto px-gutter *:shrink-0 md:mx-0 md:flex-wrap md:overflow-visible md:px-0" aria-label="Filter questions by topic">
                 <button type="button" onClick={() => setCategory(null)} aria-pressed={!category} className={chip(!category)}>
                   {p.allLabel || 'All'}
                 </button>
@@ -224,10 +224,11 @@ export default function FaqPage() {
             groups.map((group) => (
               <div
                 key={group.name ?? 'other'}
-                className="grid gap-6 border-b border-line py-10 last:border-b-0 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16 lg:py-14"
+                data-fold-part
+                className="grid gap-2 border-b border-line py-5 last:border-b-0 md:gap-6 md:py-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16 lg:py-14"
               >
                 {group.name && (
-                  <h2 className="font-display text-[clamp(1.35rem,2vw,1.9rem)] font-bold leading-tight tracking-[-0.01em] lg:sticky lg:top-28 lg:self-start">
+                  <h2 className="font-display text-[1.15rem] font-bold leading-tight tracking-[-0.01em] md:text-[clamp(1.35rem,2vw,1.9rem)] lg:sticky lg:top-28 lg:self-start">
                     {group.name}
                   </h2>
                 )}
@@ -238,9 +239,9 @@ export default function FaqPage() {
                     is built from this same list for the same reason. */}
                 <div className={`divide-y divide-line border-y border-line ${group.name ? '' : 'lg:col-span-2'}`}>
                   {group.items.map((item) => (
-                    <details key={item.id} id={item.id} className="group scroll-mt-28 py-5">
+                    <details key={item.id} id={item.id} className="group scroll-mt-28 py-3 md:py-5">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-                        <h3 className="font-display text-lg font-bold text-content">{item.question}</h3>
+                        <h3 className="font-display text-[16px] font-bold leading-snug text-content md:text-lg md:leading-7">{item.question}</h3>
                         <span aria-hidden className="text-accent transition-transform duration-300 group-open:rotate-45">
                           +
                         </span>
@@ -272,22 +273,22 @@ export default function FaqPage() {
 
       {/* ── Still stuck ──────────────────────────────────────── */}
       {p.closingHeading && (
-        <section data-band="light" className="px-gutter py-20 md:py-28">
+        <section data-band="light" className="px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1360px]">
             {p.closingEyebrow && (
               <span className="block font-body text-[13px] font-bold uppercase tracking-[0.18em] text-accent">
                 {p.closingEyebrow}
               </span>
             )}
-            <h2 className="mt-6 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.9rem,3.4vw,3rem)]">
+            <h2 className="mt-2 md:mt-6 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]">
               {renderEmphasis(p.closingHeading)}
             </h2>
             {p.closingParagraph && (
-              <p className="mt-6 max-w-[52ch] font-body text-[16px] leading-[1.7] text-content/70">
+              <p className="mt-2.5 max-w-[52ch] font-body text-[16px] leading-[1.6] md:mt-6 md:leading-[1.7] text-content/70">
                 {p.closingParagraph}
               </p>
             )}
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-4 flex flex-wrap items-center gap-3 md:mt-10 md:gap-4">
               <PrimePill href={p.ctaHref || '/contact'} onClick={onRoute(p.ctaHref || '/contact')}>
                 {p.ctaLabel || 'Talk to us'}
               </PrimePill>

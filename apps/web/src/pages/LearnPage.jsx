@@ -45,23 +45,23 @@ export default function LearnPage() {
 
   return (
     <div className="bg-base text-content">
-      <section data-band="light" className="px-gutter pb-16 pt-36 md:pb-24 md:pt-44">
-        <div className="mx-auto grid max-w-[1360px] gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+      <section data-band="light" className="px-gutter pb-5 pt-24 md:pb-24 md:pt-44">
+        <div className="mx-auto grid max-w-[1360px] gap-3 md:gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
           <h1 className="max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">{heading}</h1>
-          <p className="max-w-[48ch] font-body text-[17px] leading-[1.7] text-content/65">{paragraph}</p>
+          <p className="max-w-[48ch] font-body text-[15px] leading-[1.6] text-content/65 md:text-[17px] md:leading-[1.7]">{paragraph}</p>
         </div>
       </section>
 
-      <section data-band="light" className="bg-surface-alt px-gutter py-16 md:py-20">
+      <section data-band="light" className="bg-surface-alt px-gutter pb-section pt-4 md:py-20">
         <div className="mx-auto max-w-[1360px]">
-          <div className="grid gap-5 border-b border-line pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="grid gap-3 border-b border-line pb-4 md:gap-5 md:pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <label className="block">
               <span className="sr-only">Search real-estate terms</span>
-              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a term or question" className="h-14 w-full border-b border-content/25 bg-transparent font-body text-[18px] text-content outline-none transition-colors placeholder:text-content/40 focus:border-accent lg:max-w-xl" />
+              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a term or question" className="h-12 w-full border-b md:h-14 border-content/25 bg-transparent font-body text-[18px] text-content outline-none transition-colors placeholder:text-content/40 focus:border-accent lg:max-w-xl" />
             </label>
-            <div className="flex flex-wrap gap-2" aria-label="Filter terms by category">
+            <div className="-mx-gutter flex gap-2 overflow-x-auto px-gutter md:mx-0 md:flex-wrap md:overflow-visible md:px-0" aria-label="Filter terms by category">
               {categories.map((item) => (
-                <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`min-h-11 rounded-full border px-5 font-body text-[13px] font-semibold transition-colors ${category === item ? 'border-accent bg-accent text-white dark:text-void' : 'border-content/20 hover:border-content/50'}`}>
+                <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`min-h-11 shrink-0 rounded-full border px-5 font-body text-[13px] font-semibold transition-colors ${category === item ? 'border-accent bg-accent text-white dark:text-void' : 'border-content/20 hover:border-content/50'}`}>
                   {item}
                 </button>
               ))}
@@ -72,12 +72,12 @@ export default function LearnPage() {
             <ol data-deal="rows">
               {visible.map((term, index) => (
                 <li key={term.slug}>
-                  <Link to={`/learn/${term.slug}`} onPointerEnter={(event) => showPreview(event, term)} onPointerMove={positionPreview} onPointerLeave={() => setPreviewTerm(null)} className="group grid gap-4 border-b border-line py-8 transition-colors duration-300 hover:text-accent md:grid-cols-[5rem_minmax(13rem,0.7fr)_1.3fr_8rem_auto] md:items-center md:gap-8">
+                  <Link to={`/learn/${term.slug}`} onPointerEnter={(event) => showPreview(event, term)} onPointerMove={positionPreview} onPointerLeave={() => setPreviewTerm(null)} className="group grid grid-cols-[1.75rem_1fr] items-baseline gap-x-2 gap-y-0.5 border-b border-line py-3 md:gap-4 md:py-8 transition-colors duration-300 hover:text-accent md:grid-cols-[5rem_minmax(13rem,0.7fr)_1.3fr_8rem_auto] md:items-center md:gap-8">
                     <span className="numeral text-sm text-content/35">{String(index + 1).padStart(2, '0')}</span>
-                    <strong className="font-display text-[clamp(1.35rem,2vw,2rem)] font-semibold leading-tight">{term.term}</strong>
-                    <span className="font-body text-[15px] leading-relaxed text-content/60">{term.shortDefinition}</span>
-                    <span className="font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/45">{term.category}</span>
-                    <ArrowRight className="size-5 transition-transform duration-300 ease-brand group-hover:translate-x-1.5" />
+                    <strong className="font-display text-[1.1rem] font-semibold leading-tight md:text-[clamp(1.35rem,2vw,2rem)]">{term.term}</strong>
+                    <span className="font-body text-[14px] leading-normal text-content/60 max-md:col-start-2 max-md:line-clamp-2 md:text-[15px] md:leading-relaxed">{term.shortDefinition}</span>
+                    <span className="font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/45 max-md:hidden">{term.category}</span>
+                    <ArrowRight className="size-5 max-md:hidden transition-transform duration-300 ease-brand group-hover:translate-x-1.5" />
                   </Link>
                 </li>
               ))}

@@ -13,11 +13,11 @@ export function CapContactBand({ section }) {
   const contacts = (section.contacts ?? []).filter((c) => c?.name && c?.phone)
   if (!contacts.length && !section.email && !section.disclaimer) return null
   return (
-    <section data-band="light" className="bg-surface-alt px-gutter py-16 text-content md:py-20">
-      <div className="mx-auto grid max-w-[1360px] gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+    <section data-band="light" className="bg-surface-alt px-gutter py-section text-content md:py-20">
+      <div className="mx-auto grid max-w-[1360px] gap-3 md:gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-start">
         <div>
           <p className="eyebrow font-body text-[13px] text-ember">For more details</p>
-          <h2 className="mt-4 font-display font-bold leading-[1.1] tracking-[-0.02em] [font-size:clamp(1.6rem,2.4vw,2.25rem)]">
+          <h2 className="mt-1.5 md:mt-4 font-display font-bold leading-[1.1] tracking-[-0.02em] [font-size:clamp(1.6rem,2.4vw,2.25rem)]">
             Talk to the team
           </h2>
         </div>
@@ -27,7 +27,7 @@ export function CapContactBand({ section }) {
               <li key={`${c.name}-${c.phone}`}>
                 <a
                   href={telHref(c.phone)}
-                  className="flex min-h-14 items-center justify-between gap-6 border-b border-line py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                  className="flex min-h-11 items-center justify-between gap-6 border-b border-line py-2 md:min-h-14 md:py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
                 >
                   {c.name}
                   <span className="shrink-0 tabular-nums text-content/60">{c.phone}</span>
@@ -38,7 +38,7 @@ export function CapContactBand({ section }) {
               <li>
                 <a
                   href={`mailto:${section.email}`}
-                  className="flex min-h-14 items-center justify-between gap-6 border-b border-line py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                  className="flex min-h-11 items-center justify-between gap-6 border-b border-line py-2 md:min-h-14 md:py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
                 >
                   Email
                   <span className="min-w-0 truncate text-content/60">{section.email}</span>
@@ -47,7 +47,7 @@ export function CapContactBand({ section }) {
             )}
           </ul>
           {section.disclaimer && (
-            <p className="mt-8 max-w-[46rem] font-body text-xs leading-relaxed text-content/55">{section.disclaimer}</p>
+            <p className="mt-4 max-w-[46rem] md:mt-8 font-body text-xs leading-relaxed text-content/55">{section.disclaimer}</p>
           )}
         </div>
       </div>
@@ -95,18 +95,18 @@ export default function CapListingsPage() {
 
   return (
     <div>
-      <section className="bg-void px-gutter pb-14 pt-32 text-bone md:pb-16 md:pt-40">
+      <section className="bg-void px-gutter pb-6 pt-24 text-bone md:pb-16 md:pt-40">
         <div className="mx-auto max-w-[1360px]">
           {section.eyebrow && <p className="eyebrow font-body text-[13px] text-ember">{section.eyebrow}</p>}
-          <h1 className="mt-4 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
+          <h1 className="mt-2 md:mt-4 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
             {section.heading}
           </h1>
           {section.intro && (
-            <p className="mt-6 max-w-[40rem] font-body text-[15px] leading-relaxed text-bone/80 md:text-[16px]">{section.intro}</p>
+            <p className="mt-3 max-w-[40rem] md:mt-6 font-body text-[15px] leading-relaxed text-bone/80 md:text-[16px]">{section.intro}</p>
           )}
 
           {loaded && listings.length > 0 && (
-            <div role="group" aria-label="Filter by status" className="mt-10 flex flex-wrap gap-2">
+            <div role="group" aria-label="Filter by status" className="-mx-gutter mt-4 flex gap-2 overflow-x-auto px-gutter md:mx-0 md:mt-10 md:flex-wrap md:overflow-visible md:px-0">
               {FILTERS.map((f) => {
                 const active = filter === f.value
                 const count = counts[f.value] ?? 0
@@ -117,7 +117,7 @@ export default function CapListingsPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(f.value)}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-body text-sm font-bold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft ${
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 font-body text-sm font-bold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft ${
                       active ? 'border-bone bg-bone text-void' : 'border-[var(--color-line-inv)] text-bone/80 hover:border-bone/50 hover:text-bone'
                     }`}
                   >
@@ -131,11 +131,12 @@ export default function CapListingsPage() {
         </div>
       </section>
 
-      <section data-band="light" className="border-t border-[var(--color-line)] bg-base px-gutter py-14 text-content md:py-20">
+      <section data-band="light" className="border-t border-[var(--color-line)] bg-base px-gutter py-5 text-content md:py-20">
         <div className="mx-auto max-w-[1360px]">
           {loaded ? (
             <CapListingGrid
               items={shown}
+              phoneLimit={8}
               emptyState={
                 <div className="rounded-panel border border-dashed border-content/20 px-6 py-12 text-center">
                   <p className="font-display text-lg font-bold text-content">No listings here right now</p>

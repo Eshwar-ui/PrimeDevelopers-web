@@ -63,7 +63,7 @@ export default function CallToAction() {
   if (!heading) return null
 
   return (
-    <section id="cta" data-band="light" className="bg-base px-6 pt-10 md:px-[75px] md:pt-16">
+    <section id="cta" data-band="light" className="bg-base px-6 pt-5 md:px-[75px] md:pt-16">
       {/* In light mode the contrast against the white gutters does the work.
           Under dark mode that inverts: ink sits within a few points of the
           ground and the panel edge dissolves, so it steps *up* to carbon
@@ -105,17 +105,17 @@ export default function CallToAction() {
             unconditionally leaves half the panel empty until someone uploads
             one, which reads as a broken layout rather than an empty slot. */}
         <div
-          className={`relative grid items-center gap-10 p-8 md:gap-16 md:p-16 ${
+          className={`relative grid items-center gap-4 p-5 md:gap-16 md:p-16 ${
             image ? 'md:grid-cols-[1.6fr_1fr]' : ''
           }`}
         >
           <div>
-            <h2 className="max-w-[16ch] font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.02em] md:text-[3rem]">
+            <h2 className="max-w-[16ch] font-display text-[1.5rem] font-bold leading-[1.15] tracking-[-0.02em] md:text-[3rem]">
               {renderEmphasis(heading)}
             </h2>
 
             {paragraph && (
-              <p className="mt-6 max-w-[58ch] font-body text-[16px] leading-[1.6] text-bone/65">
+              <p className="mt-2.5 max-w-[58ch] font-body text-[15px] leading-[1.55] text-bone/65 md:mt-6 md:text-[16px] md:leading-[1.6]">
                 {paragraph}
               </p>
             )}
@@ -123,7 +123,7 @@ export default function CallToAction() {
             {ctaLabel && (
               <Link
                 to={ctaHref || '/contact'}
-                className="primary-button-flood mt-9 inline-flex items-center gap-3 rounded-xl bg-accent px-8 py-4.5 font-body text-[17px] font-medium text-white dark:text-void transition-colors duration-300 hover:bg-prime-deep"
+                className="primary-button-flood mt-4 inline-flex min-h-11 items-center gap-3 rounded-xl bg-accent px-6 py-2.5 font-body text-[15px] md:mt-9 md:px-8 md:py-4.5 md:text-[17px] font-medium text-white dark:text-void transition-colors duration-300 hover:bg-prime-deep"
               >
                 {ctaLabel}
                 <svg
@@ -149,7 +149,7 @@ export default function CallToAction() {
             <img
               src={image}
               alt=""
-              className="aspect-square w-full rounded-2xl object-cover md:hidden"
+              className="aspect-[5/2] w-full rounded-2xl object-cover md:hidden"
             />
           )}
         </div>

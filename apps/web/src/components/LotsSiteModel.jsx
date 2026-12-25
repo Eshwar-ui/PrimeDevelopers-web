@@ -14,7 +14,7 @@ import { UNIT_STATUSES, unitStatusMeta } from '../lib/unitStatus'
 // the panel beside the plan. Selection is the lot's letter, held by PropertyLots,
 // so the cards below and the model drive the same thing.
 
-const HEIGHT = 'h-[440px] sm:h-[460px] md:h-[540px] lg:h-[620px]'
+const HEIGHT = 'h-[360px] sm:h-[460px] md:h-[540px] lg:h-[620px]'
 
 // For a model whose lots nobody has tagged yet. ModelViewer would draw one of
 // those grey throughout, so it keeps the plain orbit view with the file's own
@@ -96,10 +96,10 @@ export default function LotsSiteModel({ property, siteModel, rows, fields, selec
     )
   }
 
-  if (!lots.length) return <div className="mt-10">{plan}</div>
+  if (!lots.length) return <div className="mt-5 md:mt-10">{plan}</div>
 
   return (
-    <div className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,2.4fr)_minmax(18rem,1fr)] lg:items-stretch">
+    <div className="mt-5 grid gap-3 md:mt-10 md:gap-4 lg:grid-cols-[minmax(0,2.4fr)_minmax(18rem,1fr)] lg:items-stretch">
       <div className="min-w-0">{plan}</div>
       <LotPanel property={property} rows={rows} fields={fields} lot={current?.lot ?? null} onClear={() => onSelect(null)} />
     </div>
@@ -119,18 +119,18 @@ function LotPanel({ property, rows, fields, lot, onClear }) {
   const available = counts.find((s) => s.value === 'available')?.count ?? 0
 
   return (
-    <aside aria-live="polite" className="flex flex-col gap-5 rounded-2xl border border-line bg-surface px-6 py-6">
+    <aside aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-4 md:gap-5 md:px-6 md:py-6">
       {lot ? (
         <>
           <div className="flex items-start justify-between gap-4">
-            <h3 className="font-display text-[2rem] font-bold leading-none tracking-[-0.02em] text-content">
+            <h3 className="font-display text-[1.5rem] font-bold leading-none md:text-[2rem] tracking-[-0.02em] text-content">
               Lot {String(lot.lot).replace(/^lot\s+/i, '')}
             </h3>
             <span className={`rounded-full px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] ${status.pill}`}>
               {status.label}
             </span>
           </div>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 md:gap-y-4 md:pt-5">
             {fields
               .filter(([key]) => Number.isFinite(lot[key]))
               .map(([key, label, format]) => (
@@ -166,12 +166,12 @@ function LotPanel({ property, rows, fields, lot, onClear }) {
         </>
       ) : (
         <>
-          <p className="font-display text-2xl font-medium leading-snug text-content/85">
+          <p className="font-display text-lg font-medium leading-snug md:text-2xl text-content/85">
             <span className="text-accent">{available}</span> of {rows.length} lots available
           </p>
-          <ul className="flex flex-col divide-y divide-line border-y border-line">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 border-line md:flex-col md:flex-nowrap md:gap-0 md:divide-y md:divide-line md:border-y">
             {counts.map((s) => (
-              <li key={s.value} className="flex items-center justify-between gap-3 py-2.5">
+              <li key={s.value} className="flex items-center justify-between gap-2 md:gap-3 md:py-2.5">
                 <span className="inline-flex items-center gap-2.5 font-body text-[14px] font-semibold text-content/80">
                   <span aria-hidden className={`size-2 rounded-full ${s.swatch}`} />
                   {s.label}

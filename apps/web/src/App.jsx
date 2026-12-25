@@ -30,6 +30,7 @@ import { BRAND_NAME, SITE_ORIGIN } from './lib/site'
 import SplashIntro from './components/SplashIntro'
 import SectionRevealController from './components/SectionRevealController'
 import ImageFadeController from './components/ImageFadeController'
+import PageMenu from './components/PageMenu'
 import LandingParallaxChapter from './components/LandingParallaxChapter'
 import { initSiteMotion } from './lib/siteMotion'
 
@@ -372,6 +373,7 @@ function PublicSite() {
       <SplashIntro />
       <SectionRevealController />
       <ImageFadeController />
+      <PageMenu />
       {/* Holds the page open through the frame where neither route is mounted.
           Without it the footer flies up to meet the header and drops back. */}
       <main className="min-h-svh">

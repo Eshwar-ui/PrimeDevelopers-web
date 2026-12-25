@@ -231,7 +231,7 @@ export default function CollectionFilters({
         <div
           role="group"
           aria-label="Browse the collection by"
-          className="mb-8 flex gap-8 border-b border-[var(--color-line)] md:gap-12"
+          className="mb-3 flex gap-8 border-b border-[var(--color-line)] md:mb-8 md:gap-12"
         >
           {views.map((v) => {
             const active = v.id === view
@@ -241,7 +241,7 @@ export default function CollectionFilters({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onView(v.id)}
-                className={`relative -mb-px inline-flex min-h-14 items-center gap-3 pb-4 pt-2 font-display text-[1.5rem] font-bold tracking-[-0.02em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-[2rem] ${
+                className={`relative -mb-px inline-flex min-h-11 items-center gap-2 pb-2 pt-1 font-display text-[1.2rem] md:min-h-14 md:gap-3 md:pb-4 md:pt-2 md:text-[1.5rem] font-bold tracking-[-0.02em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-[2rem] ${
                   active ? 'text-content' : 'text-content/60 hover:text-content'
                 }`}
               >
@@ -267,12 +267,12 @@ export default function CollectionFilters({
 
       {/* ── The bar ──────────────────────────────────────────────────────
           Search and availability over the facets at a 12px interval: one object, two lines. */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 md:gap-3">
         {/* Scope. Anchored to both edges of the measure rather than huddled at
             the left of it — the field grows to its cap and the toggle is
             pushed to the far rail, which is where a view switch is looked for
             and which stops 800px of the row from reading as unfinished. */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:gap-y-3">
           <SearchField
             value={filters.q}
             onChange={(q) => set({ q })}
@@ -318,7 +318,7 @@ export default function CollectionFilters({
             fitting there, not as a breakpoint habit. Always rendered: the
             availability switch lives here and applies to a portfolio of any
             shape. */}
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+        <div className="flex flex-col gap-2 md:gap-3 xl:flex-row xl:items-center xl:gap-4">
           {hasCategories && (
             // Scrolls sideways on a phone rather than stacking into four
             // rows — `-mx-gutter` so the row bleeds to the edges it scrolls

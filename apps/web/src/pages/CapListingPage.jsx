@@ -5,6 +5,7 @@ import { sized } from '../lib/images'
 import { capFigures, capStatus, formatSf, unitLine } from '../lib/capListings'
 import { calculatorSettings, canRunNumbers } from '../lib/capCalculator'
 import CapCalculator from '../components/CapCalculator'
+import ReadMore from '../components/ReadMore'
 import DataPending from '../components/DataPending'
 import { getBuildings, getUnitImages, getUnits } from '../lib/units'
 import PrimePill from '../components/PrimePill'
@@ -85,7 +86,7 @@ export default function CapListingPage() {
 
   return (
     <div>
-      <section className="bg-void px-gutter pb-16 pt-28 text-bone md:pb-20 md:pt-36">
+      <section className="bg-void px-gutter pb-section pt-20 text-bone md:pb-20 md:pt-36">
         <div className="mx-auto max-w-[1360px]">
           <Link
             to="/cap-properties"
@@ -100,9 +101,9 @@ export default function CapListingPage() {
           {/* 5 / 7: the sheets put the photograph beside the figures, and the
               figures are what this page is read for, so they take the wider
               column. The photo is portrait — the sheets crop it that way. */}
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="mt-2 grid gap-4 md:mt-8 md:gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-frame border border-[var(--color-line-inv)] bg-white/5">
+              <div className="relative aspect-[16/10] overflow-hidden md:aspect-[4/5] rounded-frame border border-[var(--color-line-inv)] bg-white/5">
                 {listing.photo && (
                   <img
                     src={sized(listing.photo, 'card')}
@@ -112,22 +113,22 @@ export default function CapListingPage() {
                     className="absolute inset-0 size-full object-cover"
                   />
                 )}
-                <CapStatusBadge status={listing.status} className="absolute left-5 top-5" />
+                <CapStatusBadge status={listing.status} className="absolute left-3 top-3 md:left-5 md:top-5" />
               </div>
             </div>
 
             <div className="flex flex-col lg:col-span-7">
-              <TenantLogo src={listing.logo} alt={`${listing.tenant} logo`} className="h-20 w-44" />
-              <p className={`eyebrow font-body text-[13px] text-ember ${listing.logo ? 'mt-8' : ''}`}>CAP / NNN investment · {status.label}</p>
-              <h1 className="mt-3 text-balance font-display font-bold leading-[1.05] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
+              <TenantLogo src={listing.logo} alt={`${listing.tenant} logo`} className="h-12 w-28 md:h-20 md:w-44" />
+              <p className={`eyebrow font-body text-[13px] text-ember ${listing.logo ? 'mt-3 md:mt-8' : ''}`}>CAP / NNN investment · {status.label}</p>
+              <h1 className="mt-1.5 md:mt-3 text-balance font-display font-bold leading-[1.05] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
                 {listing.tenant}
               </h1>
               {listing.tagline && <p className="mt-2 font-body text-[16px] text-bone/75">{listing.tagline}</p>}
-              {listing.address && <p className="mt-4 font-body text-[15px] text-bone/80">{listing.address}</p>}
+              {listing.address && <p className="mt-1.5 font-body text-[15px] text-bone/80 md:mt-4">{listing.address}</p>}
 
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2 md:mt-6">
                 {[unitLine(listing.units), formatSf(listing.sf) && `Total ${formatSf(listing.sf)}`].filter(Boolean).map((chip) => (
-                  <span key={chip} className="rounded-full border border-[var(--color-line-inv)] px-4 py-2 font-body text-sm font-bold tabular-nums text-bone">
+                  <span key={chip} className="rounded-full border border-[var(--color-line-inv)] px-3 py-1 font-body text-[13px] md:px-4 md:py-2 md:text-sm font-bold tabular-nums text-bone">
                     {chip}
                   </span>
                 ))}
@@ -139,10 +140,10 @@ export default function CapListingPage() {
                    instead of leaving an empty cell. */
                 <dl
                   ref={figuresScope}
-                  className="mt-8 flex flex-wrap gap-px overflow-hidden rounded-2xl border border-bone/15 bg-bone/15"
+                  className="mt-4 flex flex-wrap gap-px md:mt-8 overflow-hidden rounded-2xl border border-bone/15 bg-bone/15"
                 >
                   {figures.map(({ key, label, value }) => (
-                    <div key={key} className="min-w-[9.5rem] flex-1 basis-[45%] bg-void px-5 py-6 md:basis-[30%]">
+                    <div key={key} className="min-w-[8.5rem] flex-1 basis-[45%] bg-void px-3.5 py-2.5 md:min-w-[9.5rem] md:px-5 md:py-6 md:basis-[30%]">
                       <dt className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-bone/60">{label}</dt>
                       {/* Scrambled rather than counted. These are terms of a
                           deal — a cap rate, a lease length, a price — and a
@@ -159,7 +160,7 @@ export default function CapListingPage() {
                         // previous deal's figures on screen.
                         key={value}
                         data-scramble
-                        className="numeral mt-2 font-display font-bold text-bone [font-size:clamp(1.4rem,2vw,1.9rem)]"
+                        className="numeral mt-1 font-display text-[1.15rem] font-bold text-bone md:mt-2 md:[font-size:clamp(1.4rem,2vw,1.9rem)]"
                       >
                         {value}
                       </dd>
@@ -168,7 +169,7 @@ export default function CapListingPage() {
                 </dl>
               )}
 
-              <div className="mt-10 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3 md:mt-10">
                 <PrimePill href={`/contact?${enquire.toString()}`}>
                   {listing.status === 'sold' ? 'Ask about similar deals' : 'Enquire about this investment'}
                 </PrimePill>
@@ -205,17 +206,19 @@ export default function CapListingPage() {
       {(listing.summary || highlights.length > 0 || photos.length > 0) && (
         <section
           data-band="light"
-          className={`bg-base px-gutter py-16 text-content md:py-20 ${showCalculator ? 'border-t border-line' : ''}`}
+          className={`bg-base px-gutter py-section text-content md:py-20 ${showCalculator ? 'border-t border-line' : ''}`}
         >
-          <div className="mx-auto grid max-w-[1360px] gap-12 lg:grid-cols-12">
+          <div className="mx-auto grid max-w-[1360px] gap-5 md:gap-12 lg:grid-cols-12">
             {(listing.summary || highlights.length > 0) && (
               <div className="lg:col-span-5">
                 <p className="eyebrow font-body text-[13px] text-content/60">The investment</p>
                 {listing.summary && (
-                  <p className="mt-5 whitespace-pre-line font-body text-[16px] leading-relaxed text-content/80">{listing.summary}</p>
+                  <ReadMore lines={7} className="mt-2.5 whitespace-pre-line font-body text-[16px] leading-relaxed text-content/80 md:mt-5">
+                    <p>{listing.summary}</p>
+                  </ReadMore>
                 )}
                 {highlights.length > 0 && (
-                  <ul className="mt-6 flex flex-col gap-3">
+                  <ul className="mt-3 flex flex-col gap-1.5 md:mt-6 md:gap-3">
                     {highlights.map((h) => (
                       <li key={h} className="flex gap-3 font-body text-[15px] leading-relaxed text-content/80">
                         <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-ember" />
@@ -229,7 +232,7 @@ export default function CapListingPage() {
             {photos.length > 0 && (
               <div className={listing.summary || highlights.length ? 'lg:col-span-7' : 'lg:col-span-12'}>
                 <p className="eyebrow font-body text-[13px] text-content/60">The unit</p>
-                <div className="mt-5 grid grid-cols-2 gap-3 md:gap-4">
+                <div className="mt-3 grid grid-cols-2 gap-2 md:mt-5 md:gap-4">
                   {photos.slice(0, 6).map((src, i) => (
                     <img
                       key={src}
@@ -248,15 +251,15 @@ export default function CapListingPage() {
       )}
 
       {more.length > 0 && (
-        <section data-band="light" className="border-t border-line bg-base px-gutter py-16 text-content md:py-20">
+        <section data-band="light" className="border-t border-line bg-base px-gutter py-section text-content md:py-20">
           <div className="mx-auto max-w-[1360px]">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.6rem,2.6vw,2.4rem)]">More CAP &amp; NNN listings</h2>
+              <h2 className="font-display font-bold leading-[1.08] tracking-[-0.02em] text-[1.4rem] md:[font-size:clamp(1.6rem,2.6vw,2.4rem)]">More CAP &amp; NNN listings</h2>
               <Link to="/cap-properties" className="font-body text-[14px] font-semibold text-accent underline-offset-4 hover:underline">
                 See all →
               </Link>
             </div>
-            <CapListingGrid items={more} className="mt-10" />
+            <CapListingGrid items={more} phoneLimit={3} className="mt-4 md:mt-10" />
           </div>
         </section>
       )}

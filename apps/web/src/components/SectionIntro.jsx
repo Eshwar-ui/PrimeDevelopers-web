@@ -73,10 +73,9 @@ export default function SectionIntro({
           // both do — stacked directly onto the section's own padding, where it
           // read as the gap above the heading being wrong rather than as a
           // margin belonging to anything.
-          className={`font-display font-bold leading-[1.1] tracking-[-0.02em] text-content ${
-            eyebrow ? 'mt-5' : ''
+          className={`font-display text-[1.55rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:[font-size:clamp(1.75rem,3.1vw,2.85rem)] ${
+            eyebrow ? 'mt-3 md:mt-5' : ''
           } ${centred ? 'max-w-[22ch]' : 'max-w-[18ch]'} ${headingClass}`}
-          style={{ fontSize: 'clamp(1.75rem, 3.1vw, 2.85rem)' }}
         >
           {/* Emphasis is saffron here rather than the accent blue the rest of
               the site uses: on this page the blue is the interaction colour —
@@ -96,7 +95,7 @@ export default function SectionIntro({
           // the two read as one block of movement; a fifth of a second apart,
           // the heading lands and the lede answers it.
           data-text-reveal-delay="0.2"
-          className={`mt-5 font-body text-[15px] leading-[1.75] text-content/60 ${
+          className={`mt-2.5 font-body text-[15px] leading-[1.6] text-content/60 md:mt-5 md:leading-[1.75] ${
             centred ? 'max-w-[62ch]' : 'max-w-[58ch]'
           }`}
         >

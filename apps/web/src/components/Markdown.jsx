@@ -155,95 +155,106 @@ function Inline({ text }) {
 export default function Markdown({ blocks }) {
   const lead = blocks.findIndex((b) => b.type === 'paragraph')
 
+  // One block per h2 and what follows it, so reading mode can fold the article
+  // by chapter. Plain boxes: the margins between them collapse as before.
+  const chapters = blocks.reduce((acc, block, index) => {
+    if (!acc.length || (block.type === 'heading' && block.level === 2)) acc.push([])
+    acc[acc.length - 1].push([block, index])
+    return acc
+  }, [])
+
   return (
-    <div className="font-body text-content [&>:first-child]:mt-0">
-      {blocks.map((block, index) => {
-        switch (block.type) {
-          case 'heading':
-            return block.level === 2 ? (
-              <h2
-                key={index}
-                id={block.id}
-                className="mt-16 scroll-mt-32 text-balance font-display text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.15] tracking-[-0.02em] text-content"
-              >
-                <Inline text={block.text} />
-              </h2>
-            ) : (
-              <h3 key={index} id={block.id} className="mt-10 scroll-mt-32 font-display text-[1.25rem] font-bold leading-snug text-content">
-                <Inline text={block.text} />
-              </h3>
-            )
-          case 'paragraph':
-            return (
-              <p
-                key={index}
-                className={
-                  index === lead
-                    ? 'mt-6 text-[19px] leading-[1.75] text-content/85 md:text-[20px]'
-                    : 'mt-6 text-[17px] leading-[1.85] text-content/72'
-                }
-              >
-                <Inline text={block.text} />
-              </p>
-            )
-          case 'list': {
-            const Tag = block.ordered ? 'ol' : 'ul'
-            return (
-              <Tag
-                key={index}
-                className={`mt-6 flex flex-col gap-3 text-[17px] leading-[1.75] text-content/72 ${
-                  block.ordered ? 'list-decimal pl-6 marker:font-bold marker:text-accent' : ''
-                }`}
-              >
-                {block.items.map((item, i) => (
-                  <li
-                    key={i}
-                    className={
-                      block.ordered
-                        ? 'pl-2'
-                        : 'relative pl-6 before:absolute before:left-0 before:top-[0.72em] before:size-1.5 before:rounded-full before:bg-ember'
-                    }
-                  >
-                    <Inline text={item} />
-                  </li>
-                ))}
-              </Tag>
-            )
-          }
-          case 'quote':
-            return (
-              <blockquote key={index} className="my-12 border-l-[3px] border-ember pl-6 md:pl-8">
-                {block.paragraphs.map((p, i) => (
-                  <p
-                    key={i}
-                    className="mt-4 text-balance font-display text-[clamp(1.2rem,1.9vw,1.45rem)] font-medium leading-[1.45] text-content first:mt-0"
-                  >
-                    <Inline text={p} />
-                  </p>
-                ))}
-              </blockquote>
-            )
-          case 'image':
-            return (
-              <figure key={index} className="my-12">
-                <img
-                  src={sized(block.src, 'card')}
-                  srcSet={srcSetFor(block.src, 'card')}
-                  sizes="(min-width: 1024px) 720px, 100vw"
-                  alt={block.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full rounded-panel border border-line object-cover"
-                />
-                {block.caption && <figcaption className="mt-3 text-[13px] leading-relaxed text-content/50">{block.caption}</figcaption>}
-              </figure>
-            )
-          case 'rule':
-            return <hr key={index} className="my-14 border-line" />
-          default:
-            return null
-        }
-      })}
+    <div className="font-body text-content [&>:first-child>:first-child]:mt-0">
+      {chapters.map((chapter) => (
+        <div key={chapter[0][1]} data-fold-part={chapter[0][0].type === 'heading' ? '' : undefined}>
+          {chapter.map(([block, index]) => <Block key={index} block={block} index={index} lead={lead} />)}
+        </div>
+      ))}
     </div>
   )
+}
+
+function Block({ block, index, lead }) {
+  switch (block.type) {
+    case 'heading':
+      return block.level === 2 ? (
+        <h2
+          id={block.id}
+          className="mt-7 scroll-mt-32 text-balance font-display text-[1.3rem] md:mt-16 md:text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.15] tracking-[-0.02em] text-content"
+        >
+          <Inline text={block.text} />
+        </h2>
+      ) : (
+        <h3 id={block.id} className="mt-5 scroll-mt-32 font-display text-[1.1rem] md:mt-10 md:text-[1.25rem] font-bold leading-snug text-content">
+          <Inline text={block.text} />
+        </h3>
+      )
+    case 'paragraph':
+      return (
+        <p
+          className={
+            index === lead
+              ? 'mt-3 text-[17px] leading-[1.6] text-content/85 md:mt-6 md:text-[20px] md:leading-[1.75]'
+              : 'mt-3 text-[16px] leading-[1.6] text-content/72 md:mt-6 md:text-[17px] md:leading-[1.85]'
+          }
+        >
+          <Inline text={block.text} />
+        </p>
+      )
+    case 'list': {
+      const Tag = block.ordered ? 'ol' : 'ul'
+      return (
+        <Tag
+          className={`mt-3 flex flex-col gap-1.5 text-[16px] leading-[1.55] text-content/72 md:mt-6 md:gap-3 md:text-[17px] md:leading-[1.75] ${
+            block.ordered ? 'list-decimal pl-6 marker:font-bold marker:text-accent' : ''
+          }`}
+        >
+          {block.items.map((item, i) => (
+            <li
+              key={i}
+              className={
+                block.ordered
+                  ? 'pl-2'
+                  : 'relative pl-6 before:absolute before:left-0 before:top-[0.72em] before:size-1.5 before:rounded-full before:bg-ember'
+              }
+            >
+              <Inline text={item} />
+            </li>
+          ))}
+        </Tag>
+      )
+    }
+    case 'quote':
+      return (
+        <blockquote className="my-5 border-l-[3px] border-ember pl-4 md:my-12 md:pl-8">
+          {block.paragraphs.map((p, i) => (
+            <p
+              key={i}
+              className="mt-4 text-balance font-display text-[clamp(1.2rem,1.9vw,1.45rem)] font-medium leading-[1.45] text-content first:mt-0"
+            >
+              <Inline text={p} />
+            </p>
+          ))}
+        </blockquote>
+      )
+    case 'image':
+      return (
+        <figure className="my-5 md:my-12">
+          <img
+            src={sized(block.src, 'card')}
+            srcSet={srcSetFor(block.src, 'card')}
+            sizes="(min-width: 1024px) 720px, 100vw"
+            alt={block.alt}
+            loading="lazy"
+            decoding="async"
+            className="w-full rounded-panel border border-line object-cover"
+          />
+          {block.caption && <figcaption className="mt-3 text-[13px] leading-relaxed text-content/50">{block.caption}</figcaption>}
+        </figure>
+      )
+    case 'rule':
+      return <hr className="my-6 border-line md:my-14" />
+    default:
+      return null
+  }
 }

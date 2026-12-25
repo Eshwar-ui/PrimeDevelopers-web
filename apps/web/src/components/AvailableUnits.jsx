@@ -127,7 +127,7 @@ export default function AvailableUnits() {
             horizontally scrolling row. */}
         <motion.div
           layoutScroll
-          className="-mx-gutter mt-8 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-gutter pb-2 scroll-px-gutter sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0"
+          className="-mx-gutter mt-4 flex snap-x md:mt-8 snap-mandatory gap-2.5 overflow-x-auto px-gutter pb-1 scroll-px-gutter sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0"
           role="group"
           aria-label="Filter units by size"
         >
@@ -228,7 +228,7 @@ export default function AvailableUnits() {
              1920px is held at the 1560px cap, four 372px cards. */
           <div
             style={{ '--uc': Math.min(shown.length, TEASER_COUNT) }}
-            className="-mx-gutter mt-10 grid auto-cols-[85%] grid-flow-col snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-gutter py-3 scroll-px-gutter sm:auto-cols-[20rem] md:auto-cols-[21rem] lg:auto-cols-[22rem] xl:mx-0 xl:grid-flow-row xl:grid-cols-[repeat(var(--uc),minmax(0,23.25rem))] xl:justify-center xl:overflow-x-visible xl:px-0 xl:py-0"
+            className="-mx-gutter mt-3 grid auto-cols-[85%] grid-flow-col snap-x snap-mandatory gap-3 md:mt-10 md:gap-6 overflow-x-auto overscroll-x-contain px-gutter py-3 scroll-px-gutter sm:auto-cols-[20rem] md:auto-cols-[21rem] lg:auto-cols-[22rem] xl:mx-0 xl:grid-flow-row xl:grid-cols-[repeat(var(--uc),minmax(0,23.25rem))] xl:justify-center xl:overflow-x-visible xl:px-0 xl:py-0"
           >
             {shown.map((row) => (
               // The building has to be in the key. `unit.index` is the unit's
@@ -245,7 +245,7 @@ export default function AvailableUnits() {
         )}
 
         {sizeFiltered.length > TEASER_COUNT && (
-          <div className="mt-8 flex justify-center">
+          <div className="mt-3 flex justify-center md:mt-8">
             {/* The unit-wise half of /properties, not the listings grid: this
                 section is units, and the visitor asking for more of it wants
                 the rest of the units rather than the developments holding

@@ -120,23 +120,23 @@ export default function FooterSimilarProperties({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      className="mb-16 border-b border-[var(--color-line-inv)] pb-16 md:mb-20 md:pb-20"
+      className="mb-6 border-b border-[var(--color-line-inv)] pb-6 md:mb-20 md:pb-20"
     >
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex items-end justify-between gap-4 md:gap-5">
         <div>
           <p className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-accent-soft">
             {eyebrow}
           </p>
           <h2
             id="footer-properties-heading"
-            className="mt-3 max-w-[16ch] text-balance font-display text-[clamp(1.9rem,4vw,3.35rem)] font-bold leading-[1.02] tracking-[-0.04em] text-bone"
+            className="mt-1.5 max-w-[16ch] text-balance font-display text-[1.4rem] font-bold leading-[1.08] tracking-[-0.03em] text-bone md:mt-3 md:text-[clamp(1.9rem,4vw,3.35rem)] md:leading-[1.02] md:tracking-[-0.04em]"
           >
             {heading}
           </h2>
         </div>
         <Link
           to="/properties"
-          className="group inline-flex min-h-11 w-fit items-center gap-2 font-body text-[13px] font-bold text-bone/65 transition-colors duration-300 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="group inline-flex min-h-11 w-fit shrink-0 items-center gap-2 font-body text-[13px] font-bold text-bone/65 max-md:-mb-2.5 transition-colors duration-300 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           {viewAllLabel}
           <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -146,7 +146,7 @@ export default function FooterSimilarProperties({
       {/* The scroll padding matches the bleed: `snap-start` snaps to the
           scrollport's edge, not its padding, so without it the first card sat
           on the bleed 16px left of the heading instead of under it. */}
-      <div className="-mx-4 mt-7 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:mt-8 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
+      <div className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mt-8 md:gap-4 md:pb-3 lg:mx-0 lg:scroll-px-0 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
         // Leaving the row returns it to rest. On the row rather than on each
         // card, so crossing the gap between two cards is not read as a leave.
         onMouseLeave={() => setOpen(0)}
@@ -168,15 +168,21 @@ export default function FooterSimilarProperties({
               // Same easing the gallery strip on the property page uses for the
               // same gesture, `motion-reduce` included — two rows of cards that
               // widen under the pointer should not be doing it at two speeds.
-              className={`group w-[min(78vw,19rem)] shrink-0 snap-start transition-[flex-grow] duration-700 ease-brand motion-reduce:transition-none sm:w-[22rem] lg:w-auto lg:min-w-0 ${
+              className={`group w-[min(62vw,15rem)] shrink-0 snap-start transition-[flex-grow] duration-700 ease-brand motion-reduce:transition-none md:w-[22rem] lg:w-auto lg:min-w-0 ${
                 index === open ? weight.open : weight.rest
               }`}
             >
               <Link
                 to={`/properties/${property.slug}`}
-                className="relative block h-64 overflow-hidden rounded-[18px] bg-carbon outline-none sm:h-80 sm:rounded-[22px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-void"
+                className="relative block h-40 overflow-hidden rounded-[18px] bg-carbon outline-none md:h-80 md:rounded-[22px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-void"
               >
-                {!coverImage(property, 'footerCard') && <PropertyPlaceholder />}
+                {/* On a phone the card is too short for the drawing's own
+                    "Coming soon", which landed on the name. The badge says it. */}
+                {!coverImage(property, 'footerCard') && (
+                  <div className="max-md:[&_span]:hidden">
+                    <PropertyPlaceholder />
+                  </div>
+                )}
                 {coverImage(property, 'footerCard') && (
                   <img
                     src={sized(coverImage(property, 'footerCard'), 'card')}
@@ -186,7 +192,7 @@ export default function FooterSimilarProperties({
                     className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.045] group-focus-within:scale-[1.045]"
                   />
                 )}
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-void via-void/22 to-void/5" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-void via-void/70 to-void/15 md:via-void/22 md:to-void/5" />
                 <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-void/65 px-3 py-1.5 font-body text-[10px] font-bold uppercase tracking-[0.1em] text-white/85 backdrop-blur-sm">
                   {availability}
                 </span>

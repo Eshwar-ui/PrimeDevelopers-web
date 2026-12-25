@@ -69,7 +69,7 @@ export default function InteriorsPage() {
 
   return (
     <div ref={scope} className="overflow-x-hidden bg-base text-content">
-      <section className="relative min-h-[34rem] overflow-hidden bg-void px-gutter text-white md:min-h-[36rem]">
+      <section className="relative overflow-hidden bg-void px-gutter text-white md:min-h-[36rem]">
         <div aria-hidden="true" className="bleed-fill">
           <img
             src={sized(heroImage || '/images/expertise/interiors.webp', 'full')}
@@ -80,14 +80,14 @@ export default function InteriorsPage() {
           <div className="absolute inset-0 bg-[linear-gradient(100deg,#0c151b_0%,rgba(12,21,27,.88)_32%,rgba(12,21,27,.35)_68%,rgba(12,21,27,.2)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,21,27,.6)_0%,transparent_55%)]" />
         </div>
-        <div className="relative mx-auto flex min-h-[34rem] w-full max-w-[1360px] flex-col justify-end pb-12 pt-32 sm:pb-14 md:min-h-[36rem] md:pb-20 md:pt-40">
+        <div className="relative mx-auto flex min-h-[19rem] w-full max-w-[1360px] flex-col justify-end pb-6 pt-24 md:min-h-[36rem] md:pb-20 md:pt-40">
           <div className="min-w-0 max-w-[42rem]">
             <p className="font-body text-[12px] font-bold uppercase tracking-[0.22em] text-accent-soft">Interiors</p>
-            <h1 className="mt-5 max-w-[16ch] break-words text-balance font-display font-bold uppercase leading-[0.98] tracking-[-0.04em] text-[clamp(2.1rem,5.5vw,4.6rem)]">{title}</h1>
-            <p className="mt-6 max-w-[56ch] font-body text-base leading-[1.75] text-white/70">{description}</p>
+            <h1 className="mt-2.5 md:mt-5 max-w-[16ch] break-words text-balance font-display font-bold uppercase leading-[0.98] tracking-[-0.04em] text-[clamp(2.1rem,5.5vw,4.6rem)]">{title}</h1>
+            <p className="mt-3 max-w-[56ch] font-body max-md:text-[15px] max-md:leading-[1.55] md:mt-6 text-base leading-[1.75] text-white/70">{description}</p>
             <Link
               to="/enterprise/interiors/gallery"
-              className="mt-8 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/30 px-5 font-body text-[13px] font-bold transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
+              className="mt-4 inline-flex min-h-11 w-full items-center md:mt-8 justify-center gap-2 rounded-full border border-white/30 px-5 font-body text-[13px] font-bold transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
             >
               View gallery
               <ArrowRight className="size-4 shrink-0" />
@@ -96,10 +96,10 @@ export default function InteriorsPage() {
         </div>
       </section>
 
-      <section data-band="light" className="bg-surface-alt px-gutter py-10 md:py-14">
+      <section data-band="light" className="bg-surface-alt px-gutter py-5 md:py-14">
         <div className="mx-auto max-w-[1360px]">
-          <div className="flex flex-col gap-4 border-b border-line pb-7 sm:pb-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="-mx-gutter flex snap-x gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="group" aria-label="Filter by tier">
+          <div className="flex flex-col gap-3 border-b border-line pb-4 md:gap-4 md:pb-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="-mx-gutter flex snap-x scroll-px-gutter gap-2 overflow-x-auto px-gutter pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="group" aria-label="Filter by tier">
               {['All', ...TIERS].map((t) => (
                 <button
                   key={t}
@@ -114,7 +114,7 @@ export default function InteriorsPage() {
                 </button>
               ))}
             </div>
-            <div className="grid w-full gap-3 sm:grid-cols-2 lg:w-[25.75rem] lg:shrink-0 lg:grid-cols-[12rem_13rem] lg:items-center">
+            <div className="grid w-full grid-cols-2 gap-2 *:min-w-0 md:gap-3 lg:w-[25.75rem] lg:shrink-0 lg:grid-cols-[12rem_13rem] lg:items-center">
               {categories.length > 2 && (
                 <CustomSelect
                   label="Filter by category"
@@ -136,7 +136,7 @@ export default function InteriorsPage() {
           </div>
 
           {visible.length > 0 ? (
-            <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-3 md:mt-10 md:gap-6 lg:grid-cols-3">
               {visible.map((option) => (
                 <Link
                   key={option.slug}
@@ -154,12 +154,12 @@ export default function InteriorsPage() {
                         className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.04]"
                       />
                     )}
-                    <span className={`absolute left-4 top-4 inline-flex items-center rounded-full px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.08em] ${tierMeta(option.tier).chip}`}>
+                    <span className={`absolute left-2 top-2 inline-flex items-center rounded-full px-2 py-0.5 font-body text-[10px] md:left-4 md:top-4 md:px-3 md:py-1 md:text-[11px] font-bold uppercase tracking-[0.08em] ${tierMeta(option.tier).chip}`}>
                       {option.tier}
                     </span>
                   </div>
-                  <div className="flex flex-1 flex-col gap-1.5 p-5">
-                    <h3 className="font-display text-lg font-bold leading-tight text-content">{option.name}</h3>
+                  <div className="flex flex-1 flex-col gap-0.5 px-3 py-2.5 md:gap-1.5 md:p-5">
+                    <h3 className="font-display text-[15px] font-bold leading-tight text-content md:text-lg">{option.name}</h3>
                     {option.pricePerSqft && (
                       <p className="font-body text-[13px] text-content/70">
                         <span className="font-bold text-content">${option.pricePerSqft}</span> / sq ft

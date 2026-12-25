@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence, useInView, useReducedMotion } from 'motion/react'
 import { DEFAULT_INFO } from '../data/centroPlazaInfo'
+import ReadMore from '../components/ReadMore'
+import { layoutChanged } from '../lib/layoutChanged'
 import { useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
 import { cardRise, cardStagger, inViewOnce } from '../lib/motion'
 import { sized } from '../lib/images'
@@ -37,7 +39,7 @@ function BandHeader({ band, dark = false }) {
       {band?.tag && <SectionTag tone={dark ? 'inv' : 'light'}>{band.tag}</SectionTag>}
       {band?.heading && (
         <h2
-          className={`mt-6 max-w-[22ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] [font-size:clamp(1.9rem,3.4vw,3rem)] ${
+          className={`mt-2 max-w-[22ch] text-balance font-display text-[1.6rem] font-bold leading-[1.08] tracking-[-0.02em] max-md:max-w-none md:mt-6 md:[font-size:clamp(1.9rem,3.4vw,3rem)] ${
             dark ? 'text-bone' : 'text-content'
           }`}
         >
@@ -45,7 +47,7 @@ function BandHeader({ band, dark = false }) {
         </h2>
       )}
       {band?.body && (
-        <p className={`mt-5 max-w-[44rem] font-body text-[15px] leading-relaxed ${dark ? 'text-bone-2' : 'text-content/70'}`}>
+        <p className={`mt-2 max-w-[44rem] font-body text-[15px] leading-normal md:mt-5 md:leading-relaxed ${dark ? 'text-bone-2' : 'text-content/70'}`}>
           {band.body}
         </p>
       )}
@@ -138,9 +140,8 @@ function useContainerWidth() {
  * and the cheapest set of breaks wins. A small dynamic program; the lists here
  * are a dozen images at most.
  */
-function justify(ratios, width, { gap, target, max }) {
+function justify(ratios, width, { gap, target, max, perRow = 6 }) {
   const n = ratios.length
-  const MAX_PER_ROW = 6
   const span = (i, j) => {
     let sum = 0
     for (let k = i; k < j; k++) sum += ratios[k]
@@ -155,7 +156,7 @@ function justify(ratios, width, { gap, target, max }) {
   const from = [0]
   for (let j = 1; j <= n; j++) {
     best[j] = Infinity
-    for (let i = Math.max(0, j - MAX_PER_ROW); i < j; i++) {
+    for (let i = Math.max(0, j - perRow); i < j; i++) {
       const total = best[i] + cost(span(i, j).height)
       if (total < best[j]) {
         best[j] = total
@@ -175,6 +176,9 @@ function justify(ratios, width, { gap, target, max }) {
 }
 
 // Until an image has loaded its real shape is unknown; these hold its place.
+/* How many a phone shows before asking: two to a row, four rows. */
+const PHONE_IMAGES = 8
+
 const FALLBACK_RATIO = { photo: 3 / 2, sheet: 4 / 5 }
 
 /**
@@ -191,24 +195,23 @@ function ImageRows({ images, kind, startIndex, onOpen, dark }) {
   )
 
   const phone = width > 0 && width < 560
-  const gap = phone ? 16 : 24
+  const gap = phone ? 10 : 24
   // Sheets are the information here, so they run taller than photographs.
   const target = kind === 'sheet' ? Math.min(Math.max(width * 0.34, 260), 480) : Math.min(Math.max(width * 0.26, 220), 380)
   const list = images.map((image) => ratios[image.src] ?? FALLBACK_RATIO[kind])
-  // A phone gets one image per row, held short of a full screen.
+  // A phone gets two images per row and the first few of a long set; a tap on
+  // any of them opens it full size, which is where a sheet is read anyway.
+  const [all, setAll] = useState(false)
+  const phoneCount = all ? list.length : Math.min(list.length, PHONE_IMAGES)
   const rows = phone
-    ? list.map((ratio, i) => {
-        const height = width / ratio
-        const max = width * 1.25
-        return { items: [i], sum: ratio, height: Math.min(height, max), capped: height > max }
-      })
+    ? justify(list.slice(0, phoneCount), width, { gap, target: width * 0.42, max: width * 0.8, perRow: 2 })
     : width
       ? justify(list, width, { gap, target, max: target * 1.3 })
       : []
 
   return (
     <div ref={ref}>
-      <Reveal className="flex flex-col gap-y-8 md:gap-y-10">
+      <Reveal className="flex flex-col gap-y-3 md:gap-y-10">
         {rows.map((row) => (
           <div
             key={row.items.join('-')}
@@ -230,6 +233,20 @@ function ImageRows({ images, kind, startIndex, onOpen, dark }) {
           </div>
         ))}
       </Reveal>
+      {phone && list.length > phoneCount && (
+        <button
+          type="button"
+          onClick={() => {
+            setAll(true)
+            layoutChanged()
+          }}
+          className={`mt-3 min-h-11 w-full rounded-full border font-body text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            dark ? 'border-[var(--color-line-inv)] text-bone' : 'border-[var(--color-line)] text-accent'
+          }`}
+        >
+          Show all {list.length} {kind === 'photo' ? 'photos' : 'sheets'}
+        </button>
+      )}
     </div>
   )
 }
@@ -265,7 +282,7 @@ function Plate({ image, ratio, onRatio, kind, dark, onOpen, style }) {
         />
       </button>
       {image.caption && (
-        <figcaption className={`mt-3 font-body text-sm leading-snug ${dark ? 'text-bone-2' : 'text-content/60'}`}>
+        <figcaption className={`mt-1.5 font-body text-[13px] leading-snug max-md:line-clamp-2 md:mt-3 md:text-sm ${dark ? 'text-bone-2' : 'text-content/60'}`}>
           {image.caption}
         </figcaption>
       )}
@@ -379,7 +396,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
 
   // Beside the photograph, or over the unit list when there is none.
   const planFigure = (
-    <figure className={`flex flex-col ${current.photo ? 'lg:col-span-5' : 'mb-8 has-[>div:only-of-type:empty]:hidden'}`}>
+    <figure className={`flex flex-col ${current.photo ? 'lg:col-span-5' : 'mb-4 has-[>div:only-of-type:empty]:hidden md:mb-8'}`}>
       {/* The live 2D plan where the property has a site model with
           this building in it: unit colours follow the admin and the
           tracker. The published sheet stays as the fallback, and is
@@ -395,7 +412,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
               <button
                 type="button"
                 onClick={() => onOpen(planIndex)}
-                className={`group relative block ${current.photo ? 'aspect-[4/5] lg:aspect-auto lg:flex-1' : 'aspect-[4/3]'} w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                className={`group relative block ${current.photo ? 'aspect-[4/3] md:aspect-[4/5] lg:aspect-auto lg:flex-1' : 'aspect-[4/3]'} w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--color-line-inv)] bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   loaded.has(current.plan) ? '' : 'motion-safe:animate-pulse'
                 }`}
               >
@@ -412,7 +429,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                 />
               </button>
             ) : current.photo ? (
-              <EmptyFrame className="aspect-[4/5] lg:aspect-auto lg:flex-1">
+              <EmptyFrame className="max-md:p-4 md:aspect-[4/5] lg:aspect-auto lg:flex-1">
                 No floor plan published for this building yet — ask the team below for the latest sheet.
               </EmptyFrame>
             ) : null}
@@ -426,7 +443,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
         <button
           type="button"
           onClick={() => onOpen(planIndex)}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 font-body text-sm font-semibold text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+          className="mt-1 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 md:mt-3 font-body text-sm font-semibold text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
@@ -439,7 +456,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
   )
 
   return (
-    <div className="mt-12">
+    <div className="mt-4 md:mt-12">
       {/* Bleeds to the screen edge on a phone so the rail can scroll under the
           gutter rather than stopping short of it.
           `relative` is load-bearing: each tab carries an sr-only label, which
@@ -451,7 +468,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
         role="tablist"
         aria-label="Buildings"
         onKeyDown={onKeyDown}
-        className="relative -mx-gutter flex snap-x gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative -mx-gutter flex snap-x scroll-px-gutter gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((b, i) => {
           const selected = i === active
@@ -495,18 +512,18 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? undefined : { opacity: 0, y: -8, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8"
+          className="mt-4 md:mt-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
-              <h3 className="font-display font-bold leading-[1.08] tracking-[-0.02em] text-bone [font-size:clamp(1.6rem,2.6vw,2.4rem)]">
+              <h3 className="font-display font-bold text-[1.35rem] leading-[1.08] tracking-[-0.02em] text-bone md:[font-size:clamp(1.6rem,2.6vw,2.4rem)]">
                 {current.label}
               </h3>
               {/* Availability only, never a total: what a prospect acts on is
                   whether anything is free. The rest is in the band above. */}
               {stats?.total > 0 &&
                 (stats.available > 0 ? (
-                  <p className="mt-2 flex items-center gap-2 font-body text-[15px] text-[var(--color-status-available)]">
+                  <p className="mt-1 flex items-center gap-2 font-body text-[15px] md:mt-2 text-[var(--color-status-available)]">
                     <span aria-hidden className="size-2 rounded-full bg-current" />
                     <span>
                       <span className="tabular-nums">{stats.available}</span> {stats.available === 1 ? 'unit' : 'units'} available
@@ -517,9 +534,9 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                     {comingSoon > 0 ? `${comingSoon} ${comingSoon === 1 ? 'unit' : 'units'} coming soon` : 'No units currently available'}
                   </p>
                 ))}
-              {current.note && <p className="mt-3 max-w-[44rem] font-body text-[15px] leading-relaxed text-bone-2">{current.note}</p>}
+              {current.note && <p className="mt-1.5 max-w-[44rem] font-body text-[15px] leading-normal text-bone-2 md:mt-3 md:leading-relaxed">{current.note}</p>}
               {links.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-2">
+                <ul className="mt-2.5 flex flex-wrap gap-2 md:mt-4">
                   {links.map((link) => (
                     <li key={`${link.label}-${link.href}`}>
                       <button
@@ -563,7 +580,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
               would be the biggest thing about it. Its plan, where it has one,
               stands over the unit list instead. */}
           {current.photo && (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
+            <div className="mt-3 grid grid-cols-1 gap-3 md:mt-6 md:gap-6 lg:grid-cols-12">
               <figure className="lg:col-span-7">
                 <button
                   type="button"
@@ -579,7 +596,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                     decoding="async"
                     onLoad={() => markLoaded(current.photo)}
                     onError={() => markLoaded(current.photo)}
-                    className={`aspect-[4/3] w-full object-cover transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
+                    className={`aspect-[16/9] w-full object-cover md:aspect-[4/3] transition-[transform,translate,scale,rotate,opacity] duration-[900ms] ease-brand group-hover:scale-[1.03] ${
                       loaded.has(current.photo) ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -594,14 +611,14 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
           {/* Every unit of the building, so a unit the model does not draw —
               Buildings 3, 4 and 7 are shells — can still be opened, and the
               details of whichever one is open, in place. */}
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:mt-8 md:gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
               {!current.photo && planFigure}
               <h4 className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-bone-2">
                 Units in {current.label}
               </h4>
               {units.length > 0 ? (
-                <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:mt-4 md:gap-2">
                   {units.map((u) => {
                     const meta = unitStatusMeta(u.status)
                     const on = u.index === selectedUnit?.index
@@ -613,7 +630,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                           type="button"
                           aria-pressed={on}
                           onClick={() => openUnit(u.label)}
-                          className={`flex min-h-14 w-full flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft ${
+                          className={`flex min-h-12 w-full flex-col items-start rounded-xl border px-3 py-1.5 text-left md:min-h-14 md:gap-0.5 md:px-3.5 md:py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft ${
                             on ? 'border-bone bg-white/10' : 'border-[var(--color-line-inv)] bg-white/[0.03] hover:bg-white/[0.07]'
                           }`}
                         >
@@ -891,7 +908,7 @@ export default function PropertyInfoPage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-void px-gutter pb-16 pt-32 text-bone md:pb-20 md:pt-40">
+      <section className="relative isolate overflow-hidden bg-void px-gutter pb-6 pt-24 text-bone md:pb-20 md:pt-40">
         {/* The photograph carries the hero. Not lazy and not low priority: it
             is the largest paint on the page and it is above the fold, so
             deferring it would leave the section on bare `void` for the whole
@@ -925,21 +942,25 @@ export default function PropertyInfoPage() {
           {info.kicker && <p className="eyebrow font-body text-[13px] text-accent-soft">{info.kicker}</p>}
           {/* The site's shared hero scale (DESIGN.md §2). This ran to 5.5rem —
               half as large again as the property page a visitor arrives from. */}
-          <h1 className="mt-4 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
+          <h1 className="mt-2 md:mt-4 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
             {name}
           </h1>
           {/* White at 90% rather than `bone-2`: a light grey reads fine on solid
               `void` but drops under 2:1 against a lit sky showing through the
               scrim. */}
-          {address && <p className="mt-5 font-body text-[15px] text-bone/90 md:text-[16px]">{address}</p>}
-          {info.summary && <p className="mt-6 max-w-[40rem] font-body text-[15px] leading-relaxed text-bone/90 md:text-[16px]">{info.summary}</p>}
+          {address && <p className="mt-2 font-body text-[15px] text-bone/90 md:mt-5 md:text-[16px]">{address}</p>}
+          {info.summary && (
+            <ReadMore dark lines={5} className="mt-3 max-w-[40rem] font-body text-[15px] leading-relaxed text-bone/90 md:mt-6 md:text-[16px]">
+              <p>{info.summary}</p>
+            </ReadMore>
+          )}
 
           {facts.length > 0 && (
-            <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-8 border-t border-[var(--color-line-inv)] pt-8 md:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3 border-t border-[var(--color-line-inv)] pt-4 md:mt-12 md:grid-cols-4 md:gap-y-8 md:pt-8">
               {facts.map((fact) => (
                 <div key={`${fact.label}-${fact.value}`} className="flex flex-col-reverse">
-                  <dt className="mt-3 font-body text-xs uppercase tracking-[0.16em] text-accent-soft">{fact.label}</dt>
-                  <dd className="numeral font-display font-bold text-bone [font-size:clamp(1.6rem,2.2vw,2.25rem)]">{fact.value}</dd>
+                  <dt className="mt-0.5 font-body text-[11px] uppercase tracking-[0.1em] md:mt-3 md:text-xs md:tracking-[0.16em] text-accent-soft">{fact.label}</dt>
+                  <dd className="numeral font-display text-[1.25rem] font-bold text-bone md:[font-size:clamp(1.6rem,2.2vw,2.25rem)]">{fact.value}</dd>
                 </div>
               ))}
             </dl>
@@ -960,7 +981,7 @@ export default function PropertyInfoPage() {
         <section
           id="availability"
           data-band="light"
-          className="border-t border-[var(--color-line)] bg-surface-alt px-gutter py-16 text-content md:py-24"
+          className="border-t border-[var(--color-line)] bg-surface-alt px-gutter py-section text-content md:py-24"
         >
           <div className="mx-auto max-w-[1600px]">
             <BandHeader band={info.units} />
@@ -976,7 +997,7 @@ export default function PropertyInfoPage() {
             key={b.id}
             id={b.id}
             data-band={dark ? undefined : 'light'}
-            className={`border-t border-[var(--color-line)] px-gutter py-16 md:py-24 ${dark ? 'bg-void text-bone' : 'bg-base text-content'}`}
+            className={`border-t border-[var(--color-line)] px-gutter py-section md:py-24 ${dark ? 'bg-void text-bone' : 'bg-base text-content'}`}
           >
             <div className="mx-auto max-w-[1600px]">
               <BandHeader band={b.band} dark={dark} />
@@ -984,7 +1005,7 @@ export default function PropertyInfoPage() {
               {b.kind === 'buildings' ? (
                 <BuildingExplorer items={buildings} unitsFor={unitsFor} indexOf={indexOf} onOpen={setOpen} property={property} />
               ) : (
-                <div className="mt-12">
+                <div className="mt-4 md:mt-12">
                   <ImageRows images={withSrc(b.band.images)} kind={b.kind} startIndex={indexOf(b.id)} onOpen={setOpen} dark={dark} />
                 </div>
               )}
@@ -994,16 +1015,16 @@ export default function PropertyInfoPage() {
       })}
 
       {(linkGroups.length > 0 || hasEnquiries) && (
-        <section data-band="light" className="bg-surface-alt px-gutter py-16 text-content md:py-24">
-          <div className={`mx-auto grid max-w-[1600px] gap-14 ${linkGroups.length && hasEnquiries ? 'lg:grid-cols-2' : ''}`}>
+        <section data-band="light" className="bg-surface-alt px-gutter py-section text-content md:py-24">
+          <div className={`mx-auto grid max-w-[1600px] gap-7 md:gap-14 ${linkGroups.length && hasEnquiries ? 'lg:grid-cols-2' : ''}`}>
             {linkGroups.length > 0 && (
               <div>
                 <SectionTag>{t.listingsLabel}</SectionTag>
-                <h2 className="mt-6 font-display font-bold leading-[1.15] tracking-[-0.02em] [font-size:clamp(1.6rem,2.4vw,2.25rem)]">
+                <h2 className="mt-2 font-display text-[1.4rem] font-bold leading-[1.15] tracking-[-0.02em] md:mt-6 md:[font-size:clamp(1.6rem,2.4vw,2.25rem)]">
                   {t.elsewhereHeading}
                 </h2>
                 {linkGroups.map(({ group, links }) => (
-                  <div key={group} className="mt-8">
+                  <div key={group} className="mt-3 md:mt-8">
                     {group && <h3 className="font-body text-[13px] font-bold text-content/70">{group}</h3>}
                     <ul className={`flex flex-col ${group ? 'mt-1' : ''}`}>
                       {links.map((link) => (
@@ -1011,7 +1032,7 @@ export default function PropertyInfoPage() {
                           <button
                             type="button"
                             onClick={() => openOutside(link.href)}
-                            className="flex min-h-14 w-full items-center justify-between gap-6 border-b border-[var(--color-line)] py-4 text-left font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                            className="flex min-h-11 w-full items-center justify-between gap-6 border-b border-[var(--color-line)] py-2 md:min-h-14 md:py-4 text-left font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
                           >
                             {link.label}
                             <OutwardArrow />
@@ -1027,15 +1048,15 @@ export default function PropertyInfoPage() {
             {hasEnquiries && (
               <div>
                 <SectionTag>{t.enquiriesLabel}</SectionTag>
-                <h2 className="mt-6 font-display font-bold leading-[1.15] tracking-[-0.02em] [font-size:clamp(1.6rem,2.4vw,2.25rem)]">
+                <h2 className="mt-2 font-display text-[1.4rem] font-bold leading-[1.15] tracking-[-0.02em] md:mt-6 md:[font-size:clamp(1.6rem,2.4vw,2.25rem)]">
                   {t.talkToTeamHeading}
                 </h2>
-                <ul className="mt-8 flex flex-col">
+                <ul className="mt-3 flex flex-col md:mt-8">
                   {contacts.map((contact) => (
                     <li key={`${contact.name}-${contact.phone}`}>
                       <a
                         href={telHref(contact.phone)}
-                        className="flex min-h-14 items-center justify-between gap-6 border-b border-[var(--color-line)] py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                        className="flex min-h-11 items-center justify-between gap-6 border-b border-[var(--color-line)] py-2 md:min-h-14 md:py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
                       >
                         {contact.name}
                         <span className="shrink-0 tabular-nums text-content/60">{contact.phone}</span>
@@ -1046,7 +1067,7 @@ export default function PropertyInfoPage() {
                     <li>
                       <a
                         href={`mailto:${info.email}`}
-                        className="flex min-h-14 items-center justify-between gap-6 border-b border-[var(--color-line)] py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
+                        className="flex min-h-11 items-center justify-between gap-6 border-b border-[var(--color-line)] py-2 md:min-h-14 md:py-4 font-body text-[15px] text-content transition-colors duration-300 hover:text-accent"
                       >
                         {t.emailLinkLabel}
                         <span className="min-w-0 truncate text-content/60">{info.email}</span>
@@ -1055,7 +1076,7 @@ export default function PropertyInfoPage() {
                   )}
                 </ul>
 
-                <p className="mt-8 max-w-[46rem] font-body text-xs leading-relaxed text-content/50">{t.legalDisclaimer}</p>
+                <p className="mt-4 max-w-[46rem] md:mt-8 font-body text-xs leading-relaxed text-content/50">{t.legalDisclaimer}</p>
               </div>
             )}
           </div>

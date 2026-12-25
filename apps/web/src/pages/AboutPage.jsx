@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
+import ReadMore from '../components/ReadMore'
 import SectionHeader from '../components/SectionHeader'
 import PrimePill from '../components/PrimePill'
 import Parallax from '../components/Parallax'
@@ -10,6 +11,7 @@ import { useSection } from '../context/ContentContext'
 import { sized } from '../lib/images'
 import { invertedCorner } from '../lib/notch'
 import { renderEmphasis } from '../lib/emphasis'
+import { prefersReducedMotion } from '../lib/reveal'
 import watermark from '../assets/watermark-p.svg'
 
 // ScrollTrigger was imported here and never registered — the page worked only
@@ -59,6 +61,13 @@ export default function AboutPage() {
 
   useGSAP(
     () => {
+      // The entrances all start from nothing, so with motion turned off they
+      // are skipped rather than run: the heading was left at nothing for good.
+      if (prefersReducedMotion()) {
+        gsap.utils.toArray('[data-count]').forEach((el) => (el.textContent = `${el.dataset.count}+`))
+        return
+      }
+
       gsap.from('[data-hero] > *', {
         y: 44,
         opacity: 0,
@@ -137,20 +146,19 @@ export default function AboutPage() {
       <section
         id="about-hero"
         data-band="light"
-        className="bg-base px-gutter pb-20 pt-32 text-content [--edge-shade:rgba(18,30,38,0.26)] md:pb-28 md:pt-40"
+        className="bg-base px-gutter pb-section pt-24 text-content [--edge-shade:rgba(18,30,38,0.26)] md:pb-28 md:pt-40"
       >
-        <div className="mx-auto grid max-w-[1560px] items-end gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div className="mx-auto grid max-w-[1560px] items-end gap-5 md:gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
           <div data-hero>
             <span className="block font-body text-[13px] font-bold uppercase tracking-[0.18em] text-accent">
               {p.heroEyebrow}
             </span>
             <h1
-              className="mt-6 max-w-[15ch] font-display font-bold uppercase leading-[1.03] tracking-tight"
-              style={{ fontSize: 'clamp(2.25rem, 4.8vw, 4rem)' }}
+              className="mt-3 max-w-[15ch] font-display text-[2rem] font-bold uppercase leading-[1.03] tracking-tight md:mt-6 md:[font-size:clamp(2.25rem,4.8vw,4rem)]"
             >
               {renderEmphasis(p.heroHeading)}
             </h1>
-            <p className="mt-7 max-w-[46ch] font-body text-[16px] leading-[1.7] text-content/70">
+            <p className="mt-3 max-w-[46ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-7 md:leading-[1.7]">
               {p.heroParagraph}
             </p>
           </div>
@@ -173,7 +181,7 @@ export default function AboutPage() {
             {/* lg:rounded-bl-none — once the bay is cut, the panel's own
                 bottom-left corner falls inside it. Left rounded, its arc and
                 the inner shadow tracing it show through as a phantom corner. */}
-            <div className="relative h-[360px] overflow-hidden rounded-(--notch-r) bg-surface-alt md:h-[520px] lg:rounded-bl-none">
+            <div className="relative h-[210px] overflow-hidden rounded-(--notch-r) bg-surface-alt md:h-[520px] lg:rounded-bl-none">
               {p.heroImage && (
                 <img
                   data-hero-img
@@ -221,7 +229,7 @@ export default function AboutPage() {
                 reader and put two identical links in the tab order. */}
             <div
               ref={pillRef}
-              className="mt-6 w-fit lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:flex lg:h-(--notch-h) lg:items-center"
+              className="mt-4 w-fit md:mt-6 lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:flex lg:h-(--notch-h) lg:items-center"
             >
               <PrimePill href="/#properties" onClick={toProperties}>
                 {p.ctaLabel}
@@ -234,7 +242,7 @@ export default function AboutPage() {
       {/* ── The Firm — narrative + stats ─────────────────────── */}
       <section
         data-band="light"
-        className="relative overflow-hidden bg-base px-gutter py-24 md:py-32"
+        className="relative overflow-hidden bg-base px-gutter py-section md:py-32"
       >
         {/* Flipped per theme rather than fixed. brightness-0 forces the mark to
             black whatever the source SVG's own fill is — right on white, and
@@ -248,12 +256,12 @@ export default function AboutPage() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1560px]">
-          <SectionHeader index="01" title="The Firm" tone="ink" className="mb-14" />
+          <SectionHeader index="01" title="The Firm" tone="ink" className="mb-5 md:mb-14" />
 
-          <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+          <div className="grid gap-3 md:gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
             <h3
               data-reveal
-              className="max-w-[14ch] font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]"
+              className="max-w-[14ch] max-md:max-w-none font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]"
             >
               {renderEmphasis(p.firmHeading)}
             </h3>
@@ -264,10 +272,14 @@ export default function AboutPage() {
                 `ctaLabel` is still read exactly once. */}
             <div
               data-reveal
-              className="flex max-w-[52ch] flex-col gap-6 font-body text-[16px] leading-[1.7] text-content/70"
+              className="max-w-[52ch] font-body text-[16px] leading-[1.6] text-content/70 md:leading-[1.7]"
             >
-              <p>{p.firmParagraph1}</p>
-              <p>{p.firmParagraph2}</p>
+              <ReadMore lines={6}>
+                <div className="flex flex-col gap-3 md:gap-6">
+                  <p>{p.firmParagraph1}</p>
+                  <p>{p.firmParagraph2}</p>
+                </div>
+              </ReadMore>
             </div>
           </div>
 
@@ -276,17 +288,17 @@ export default function AboutPage() {
               same markup then divides cleanly at two columns and at four. */}
           <div
             data-stats
-            className="mt-20 grid grid-cols-2 gap-px border-y border-[var(--color-line)] bg-line md:grid-cols-4"
+            className="mt-5 grid grid-cols-2 gap-px border-y md:mt-20 border-[var(--color-line)] bg-line md:grid-cols-4"
           >
             {p.stats.map((s) => (
-              <div key={s.label} className="flex flex-col gap-3 bg-base px-1 py-9 md:px-8">
+              <div key={s.label} className="flex flex-col gap-1 bg-base px-1 py-3.5 md:gap-3 md:px-8 md:py-9">
                 {/* text-content, not the saffron this used to be: the redesign
                     sets numerals in ink and gives the accent to the label, and
                     saffron on white measures about 1.9:1 besides. */}
-                <span data-count={s.value} className="numeral text-stat text-content">
+                <span data-count={s.value} className="numeral text-stat text-content max-md:text-[1.75rem] max-md:leading-none">
                   0+
                 </span>
-                <span className="font-body text-[13px] uppercase tracking-[0.14em] text-accent">
+                <span className="font-body text-[12px] uppercase tracking-[0.1em] text-accent md:text-[13px] md:tracking-[0.14em]">
                   {s.label}
                 </span>
               </div>
@@ -301,25 +313,25 @@ export default function AboutPage() {
           really doing. */}
       <section
         data-band="light"
-        className="bg-surface-alt px-gutter py-24 md:py-32"
+        className="bg-surface-alt px-gutter py-section md:py-32"
       >
         <div className="mx-auto max-w-[1560px]">
-          <SectionHeader index="02" title="Principles" tone="ink" className="mb-16" />
+          <SectionHeader index="02" title="Principles" tone="ink" className="mb-5 md:mb-16" />
 
           <div className="border-t border-[var(--color-line)]">
             {p.principles.map((pr, i) => (
               <div
                 key={pr.title}
                 data-reveal
-                className="grid gap-6 border-b border-[var(--color-line)] py-12 md:grid-cols-[auto_1fr] md:gap-16 md:py-16"
+                className="grid gap-1.5 border-b border-[var(--color-line)] py-4 md:gap-6 md:grid-cols-[auto_1fr] md:gap-16 md:py-16"
               >
-                <div className="flex items-baseline gap-5 md:w-[18rem]">
+                <div className="flex items-baseline gap-3 md:w-[18rem] md:gap-5">
                   <span className="numeral text-sm text-accent">0{i + 1}</span>
-                  <h3 className="font-display text-3xl font-bold tracking-[-0.01em] text-content md:text-4xl">
+                  <h3 className="font-display text-xl font-bold tracking-[-0.01em] text-content md:text-4xl">
                     {pr.title}
                   </h3>
                 </div>
-                <p className="max-w-[64ch] font-body text-[16px] leading-[1.7] text-content/70 md:text-[17px]">
+                <p className="max-w-[64ch] font-body text-[15px] leading-[1.55] text-content/70 md:text-[17px] md:leading-[1.7]">
                   {pr.body}
                 </p>
               </div>
@@ -329,19 +341,19 @@ export default function AboutPage() {
       </section>
 
       {/* ── Founders ─────────────────────────────────────────── */}
-      <section data-band="light" className="bg-base px-gutter py-24 md:py-32">
+      <section data-band="light" className="bg-base px-gutter py-section md:py-32">
         <div className="mx-auto max-w-[1560px]">
-          <SectionHeader index="03" title="Founders" tone="ink" className="mb-16" />
+          <SectionHeader index="03" title="Founders" tone="ink" className="mb-5 md:mb-16" />
 
           {/* Portraits carry the frame radius and their captions sit on page
               ground beneath them, rather than the pair being welded into one
               hairline-gapped slab. The bay is kept for the hero on purpose —
               the homepage and the property page each cut exactly one, and a
               shape used everywhere stops being a signature. */}
-          <div className="grid gap-10 md:grid-cols-2 md:gap-12">
+          <div className="grid grid-cols-2 gap-3 md:gap-12">
             {p.founders.map((f) => (
               <div key={f.name} data-reveal className="group flex flex-col">
-                <div className="relative h-[380px] overflow-hidden rounded-frame bg-surface-alt md:h-[520px]">
+                <div className="relative h-[200px] overflow-hidden rounded-frame max-md:rounded-2xl bg-surface-alt md:h-[520px]">
                   <span
                     aria-hidden
                     className="absolute inset-0 flex items-center justify-center font-display text-[6rem] font-bold leading-none text-content/10 md:text-[8rem]"
@@ -366,11 +378,11 @@ export default function AboutPage() {
                   />
                 </div>
 
-                <div className="mt-6 flex items-baseline justify-between gap-6 border-t border-[var(--color-line)] pt-5">
-                  <h3 className="font-display text-2xl font-bold tracking-[-0.01em] text-content md:text-[1.75rem]">
+                <div className="mt-2.5 md:mt-6 md:flex md:items-baseline md:justify-between md:gap-6 md:border-t md:border-[var(--color-line)] md:pt-5">
+                  <h3 className="font-display text-[16px] font-bold leading-tight tracking-[-0.01em] text-content md:text-[1.75rem] md:leading-[1.3333]">
                     {f.name}
                   </h3>
-                  <p className="min-w-0 font-body text-[12px] uppercase tracking-[0.14em] text-accent md:text-right">
+                  <p className="min-w-0 font-body text-[11px] uppercase tracking-[0.08em] text-accent max-md:mt-1 md:text-right md:text-[12px] md:tracking-[0.14em]">
                     {f.role}
                   </p>
                 </div>
@@ -380,7 +392,7 @@ export default function AboutPage() {
 
           <p
             data-reveal
-            className="mt-14 max-w-[62ch] font-body text-[16px] leading-[1.7] text-content/70"
+            className="mt-5 max-w-[62ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-14 md:leading-[1.7]"
           >
             {p.foundersClosing}
           </p>
@@ -391,7 +403,7 @@ export default function AboutPage() {
       {/* Stays dark, and deliberately carries no data-band: it is a photograph
           under a heavy scrim, not a surface, and the type over it is white in
           either theme. */}
-      <section className="relative h-[64vh] min-h-[440px] overflow-hidden bg-void">
+      <section className="relative h-[220px] overflow-hidden bg-void md:h-[64vh] md:min-h-[440px]">
         {/* Drifts and settles out of a slow push at once. A closing band is the
             one place on the site where the photograph is the whole content
             rather than a backdrop to something, so it can carry both without
@@ -414,7 +426,7 @@ export default function AboutPage() {
           style={{ background: 'linear-gradient(180deg, rgba(26,26,26,0.5), rgba(26,26,26,0.85))' }}
         />
         <div className="relative mx-auto flex h-full max-w-[1560px] items-center px-gutter">
-          <h2 className="max-w-[20ch] font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-white md:text-[3rem]">
+          <h2 className="max-w-[20ch] font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] text-white md:text-[3rem]">
             {renderEmphasis(p.closingHeading)}
           </h2>
         </div>

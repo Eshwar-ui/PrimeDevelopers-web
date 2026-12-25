@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useId, useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { lenis } from '../hooks/useSmoothScroll'
 import { useSection } from '../context/ContentContext'
 import { slugify } from '../lib/slugify'
+import { layoutChanged } from '../lib/layoutChanged'
 import ArrowRight from './ArrowRight'
 
 /**
@@ -21,14 +22,39 @@ import ArrowRight from './ArrowRight'
  * in the middle does not mean renumbering everything after it by hand.
  */
 
+/*
+ * On a phone a clause is a heading that opens. The whole text is in the
+ * document either way — the page is ten screens with every clause open, and
+ * nobody reads one of these from the top. A link to a clause opens it.
+ */
 export function Clause({ title, children }) {
   const id = slugify(title)
+  const bodyId = useId()
+  const { hash } = useLocation()
+  const [open, setOpen] = useState(hash === `#${id}`)
   return (
-    <section id={id} className="scroll-mt-32">
-      <h2 className="font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-semibold tracking-[-0.02em]">
+    <section id={id} data-fold-part="self" className="scroll-mt-32 max-md:border-b max-md:border-line">
+      <h2
+        id={`${bodyId}h`}
+        className="relative font-display text-[1.05rem] font-semibold tracking-[-0.02em] max-md:flex max-md:min-h-12 max-md:items-center max-md:justify-between max-md:gap-4 max-md:py-2 md:text-[clamp(1.35rem,2.4vw,1.9rem)]"
+      >
         {title}
+        <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 text-accent transition-transform duration-200 md:hidden ${open ? 'rotate-180' : ''}`}>
+          <path d="m3.5 6 4.5 4.5L12.5 6" />
+        </svg>
+        <button
+          type="button"
+          aria-labelledby={`${bodyId}h`}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => {
+            setOpen((v) => !v)
+            layoutChanged()
+          }}
+          className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-accent md:hidden"
+        />
       </h2>
-      <div className="mt-4 space-y-4 font-body text-[16px] leading-[1.8] text-content/70">
+      <div id={bodyId} className={`space-y-3 pb-4 font-body text-[15px] leading-[1.6] text-content/70 md:mt-4 md:space-y-4 md:pb-0 md:text-[16px] md:leading-[1.8] ${open ? '' : 'max-md:hidden'}`}>
         {children}
       </div>
     </section>
@@ -72,7 +98,7 @@ export default function LegalPage({ title, summary, updated, headings = [], chil
 
   return (
     <div className="bg-base text-content">
-      <header data-band="light" className="px-gutter pb-12 pt-32 md:pb-16 md:pt-40">
+      <header data-band="light" className="px-gutter pb-4 pt-20 md:pb-16 md:pt-40">
         <div className="mx-auto max-w-[1200px]">
           <Link
             to="/"
@@ -81,35 +107,35 @@ export default function LegalPage({ title, summary, updated, headings = [], chil
             <ArrowRight className="size-4 rotate-180 transition-transform duration-300 group-hover:-translate-x-1" />
             Home
           </Link>
-          <h1 className="mt-9 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
+          <h1 className="mt-1 md:mt-9 max-w-[18ch] text-balance font-display font-bold uppercase leading-[1.03] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
             {title}
           </h1>
           {summary && (
-            <p className="mt-7 max-w-[58ch] font-body text-[clamp(1.05rem,2vw,1.3rem)] leading-relaxed text-content/65">
+            <p className="mt-3 max-w-[58ch] font-body text-[16px] leading-normal md:mt-7 md:text-[clamp(1.05rem,2vw,1.3rem)] md:leading-relaxed text-content/65">
               {summary}
             </p>
           )}
           {updated && (
-            <p className="mt-7 font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">
+            <p className="mt-3 font-body text-xs md:mt-7 font-bold uppercase tracking-[0.14em] text-content/40">
               Last updated {updated}
             </p>
           )}
         </div>
       </header>
 
-      <section data-band="light" className="px-gutter pb-24 md:pb-32">
-        <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+      <section data-band="light" className="px-gutter pb-section md:pb-32">
+        <div className="mx-auto grid max-w-[1200px] gap-4 md:gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
           {/* Contents first in the source order, so a screen reader and a
               keyboard both meet the map before the territory. `order` moves it
-              to the right-hand rail visually, and below `lg` it simply sits
-              where it already is — above the text, which is where a table of
-              contents belongs on a phone anyway. */}
-          <aside className="lg:order-2">
-            <nav aria-label="On this page" className="rounded-[20px] bg-surface-alt p-7 lg:sticky lg:top-28">
-              <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-accent">
+              to the right-hand rail visually, and on a tablet it sits above the
+              text. On a phone the clauses are closed, so they are the list of
+              contents themselves: only the contact line is left, after them. */}
+          <aside className="max-md:order-last lg:order-2">
+            <nav aria-label="On this page" className="rounded-[20px] bg-surface-alt p-4 md:p-7 lg:sticky lg:top-28">
+              <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-accent max-md:hidden">
                 On this page
               </p>
-              <ul className="mt-5 space-y-1">
+              <ul className="mt-5 space-y-1 max-md:hidden">
                 {items.map((item, i) => (
                   <li key={item.id}>
                     <a
@@ -126,7 +152,7 @@ export default function LegalPage({ title, summary, updated, headings = [], chil
                 ))}
               </ul>
 
-              <div className="mt-7 border-t border-line pt-6">
+              <div className="md:mt-7 md:border-t md:border-line md:pt-6">
                 <p className="font-body text-[13px] leading-[1.6] text-content/55">
                   Questions about this page?
                 </p>
@@ -145,7 +171,7 @@ export default function LegalPage({ title, summary, updated, headings = [], chil
             </nav>
           </aside>
 
-          <article className="max-w-[68ch] space-y-12 lg:order-1">{children}</article>
+          <article className="max-w-[68ch] max-md:border-t max-md:border-line md:space-y-12 lg:order-1">{children}</article>
         </div>
       </section>
     </div>

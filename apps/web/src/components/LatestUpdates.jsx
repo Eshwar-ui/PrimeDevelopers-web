@@ -185,7 +185,7 @@ export default function LatestUpdates() {
 
         {stream.length > 0 && (
           <>
-            <div className="mt-10 flex items-center justify-between gap-5 md:mt-12">
+            <div className="mt-3 flex items-center justify-between gap-5 md:mt-12">
               <p className="flex items-center gap-3 font-body text-[12px] font-bold uppercase tracking-[0.16em] text-content/45">
                 <span aria-hidden className="h-px w-8 bg-content/20" />
                 {scrollLabel}
@@ -222,7 +222,7 @@ export default function LatestUpdates() {
               ref={railRef}
               id="latest-updates-rail"
               aria-label="Latest updates"
-              className="mt-4 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 scroll-smooth [scrollbar-color:color-mix(in_srgb,var(--color-content)_22%,transparent)_transparent] [scrollbar-width:thin] md:mt-5 md:gap-6"
+              className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-1 md:gap-5 md:pb-5 scroll-smooth [scrollbar-color:color-mix(in_srgb,var(--color-content)_22%,transparent)_transparent] [scrollbar-width:thin] md:mt-5 md:gap-6"
             >
             {stream.map((u) => {
               const { label, tint } = platformMeta(u.platform)
@@ -250,7 +250,7 @@ export default function LatestUpdates() {
                 >
                   <Wrapper
                     {...linkProps}
-                    className="group flex h-full flex-col overflow-hidden rounded-frame border border-content/10 bg-surface p-5 outline-none transition-[border-color,box-shadow,translate] duration-500 ease-brand hover:-translate-y-0.5 hover:border-accent/40 motion-reduce:translate-none hover:shadow-[0_30px_70px_-50px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="group flex h-full flex-col overflow-hidden rounded-frame border border-content/10 bg-surface p-3 outline-none md:p-5 transition-[border-color,box-shadow,translate] duration-500 ease-brand hover:-translate-y-0.5 hover:border-accent/40 motion-reduce:translate-none hover:shadow-[0_30px_70px_-50px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <div className="relative overflow-hidden rounded-panel bg-surface-alt">
                       {u.image ? (
@@ -275,7 +275,7 @@ export default function LatestUpdates() {
                       )}
                     </div>
 
-                    <div className="flex flex-1 flex-col p-2 pt-5">
+                    <div className="flex flex-1 flex-col p-1 pt-3 md:p-2 md:pt-5">
                       <p className="flex items-center gap-2 font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/45">
                         <SocialIcon
                           platform={u.platform}
@@ -301,12 +301,12 @@ export default function LatestUpdates() {
                       </h3>
 
                       {u.body && (
-                        <p className="mt-3 flex-1 font-body text-[14px] leading-[1.7] text-content/55 line-clamp-3">
+                        <p className="mt-2 flex-1 font-body text-[14px] leading-[1.55] text-content/55 line-clamp-2 md:mt-3 md:line-clamp-3 md:leading-[1.7]">
                           {u.body}
                         </p>
                       )}
 
-                      <span className="mt-6 inline-flex items-center gap-2 font-body text-[13px] font-bold text-accent">
+                      <span className="mt-3 inline-flex items-center gap-2 font-body text-[13px] md:mt-6 font-bold text-accent">
                         {external ? 'View post' : 'Read more'}
                         {external ? (
                           <ExternalIcon />
@@ -344,7 +344,7 @@ export default function LatestUpdates() {
             Reads the socials the footer already holds, so there is one list of
             accounts in the CMS rather than two that drift apart. */}
         {follow.length > 0 && (
-          <div className="mt-12 flex flex-col items-start gap-5 border-t border-content/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col items-start gap-3 border-t border-content/10 pt-4 md:mt-12 md:gap-5 md:pt-8 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-body text-[14px] text-content/55">
               {followText}
             </p>

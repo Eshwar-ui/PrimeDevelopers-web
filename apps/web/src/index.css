@@ -54,6 +54,38 @@
     transition: none;
   }
 }
+/* Reading mode (lib/readingMode.js). Hidden by attribute, and only at phone
+   width, so turning the phone sideways never leaves a wide page half empty. */
+@media (max-width: 767.98px) {
+  [data-folded] {
+    display: none !important;
+  }
+}
+
+/* The phone's "On this page" sheet (components/PageMenu.jsx). */
+.page-menu-scrim {
+  animation: page-menu-fade 0.2s ease-out;
+}
+.page-menu-sheet {
+  animation: page-menu-rise 0.32s var(--ease-brand);
+}
+@keyframes page-menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-menu-rise {
+  from {
+    transform: translateY(24%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-menu-scrim,
+  .page-menu-sheet {
+    animation: none;
+  }
+}
+
 /* Photo unveil, every public page (lib/siteMotion.js). The scrubbed push-in rides
    `transform`; the hover zoom rides Tailwind v4's individual `scale`, so the
    two multiply. The transition is narrowed to `scale` so the scrubbed value is
@@ -440,8 +472,12 @@ html[data-splash] [data-nav-logo] { opacity: 0; }
      page having run out rather than as one chapter ending — most visibly
      between Services and the academy teaser, where 224px of padding met 20px
      of orphaned heading margin. At 4.5rem a boundary is 144px, which still
-     separates two chapters without stranding them. */
-  --spacing-section: 3.5rem;
+     separates two chapters without stranding them.
+
+     The narrow step is 2.5rem, not the 3.5rem it was. On a phone everything is
+     stacked, so there are far more boundaries to scroll past, and the pages had
+     grown to fifteen screens. Every section on the site uses it below `md`. */
+  --spacing-section: 2.5rem;
   --spacing-section-lg: 4.5rem;
 }
 

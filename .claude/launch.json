@@ -36,6 +36,22 @@
       ],
       "port": 5180,
       "autoPort": false
+    },
+    {
+      "name": "prime-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@prime-developers/web",
+        "exec",
+        "vite",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173,
+      "autoPort": false
     }
   ]
 }

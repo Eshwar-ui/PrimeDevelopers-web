@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { MapPin } from '@phosphor-icons/react'
 import PropertyPlaceholder from './PropertyPlaceholder'
 import SocialIcon from './SocialIcon'
 import ArrowRight from './ArrowRight'
@@ -69,7 +70,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
   const comingSoon = isComingSoon(property)
 
   return (
-    <section ref={scope} data-property-hero={property.slug} className="relative min-h-[100svh] overflow-hidden bg-void text-white">
+    <section ref={scope} data-property-hero={property.slug} className="relative overflow-hidden bg-void text-white md:min-h-[100svh]">
       {!coverImage(property, 'detailHero') && <PropertyPlaceholder variant="hero" />}
       {coverImage(property, 'detailHero') && (
         <div className="bleed-fill overflow-hidden">
@@ -99,7 +100,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
         </div>
       )}
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[1560px] flex-col px-gutter pb-8 pt-28 md:pb-10 md:pt-36">
+      <div className="relative mx-auto flex min-h-[80svh] max-w-[1560px] flex-col px-gutter pb-5 pt-20 md:min-h-[100svh] md:pb-10 md:pt-36">
         {/* Breadcrumb trail, mirrored by the BreadcrumbList in
             usePropertyHead. It replaces the old "← All properties" link,
             which the middle crumb still is. */}
@@ -109,21 +110,23 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
               ['Home', '/'],
               ['Properties', '/properties'],
               ...(trail ? [[trail.parent.name, `/properties/${trail.parent.slug}`]] : []),
-            ].map(([label, href]) => (
-              <li key={href} className="flex items-center gap-2.5">
+            ].map(([label, href], index) => (
+              // One line on a phone: the development a phase belongs to is in
+              // the title and the phase switch below.
+              <li key={href} className={`flex items-center gap-2.5 ${index > 1 ? 'max-md:hidden' : ''}`}>
                 <Link to={href} className="inline-flex min-h-11 items-center transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                   {label}
                 </Link>
-                <span aria-hidden className="text-white/40">›</span>
+                <span aria-hidden className={`text-white/40 ${index > 0 ? 'max-md:hidden' : ''}`}>›</span>
               </li>
             ))}
-            <li aria-current="page" className="text-white">{trail ? trail.label : property.name}</li>
+            <li aria-current="page" className="text-white max-md:hidden">{trail ? trail.label : property.name}</li>
           </ol>
         </nav>
 
-        <div className="mt-auto grid items-end gap-12 pb-7 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-20">
+        <div className="mt-auto grid items-end gap-5 pt-24 md:gap-12 md:pb-7 md:pt-0 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-20">
           <div>
-            <p data-property-kicker className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-white/65 sm:text-[12px] sm:tracking-[0.2em]">
+            <p data-property-kicker className="font-body text-[12px] font-bold uppercase tracking-[0.2em] text-white/65 max-md:hidden">
               {/* `detail.kicker` when the line needs to say more than the
                   category, which also drives the listing filters and so
                   can't simply be renamed. */}
@@ -132,7 +135,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
             <h1
               data-property-title
               style={{ viewTransitionName: `property-title-${property.slug}` }}
-              className="mt-5 max-w-[14ch] text-balance font-display font-bold leading-[0.9] tracking-[-0.055em] [font-size:clamp(2.35rem,11vw,7rem)]"
+              className="max-w-[14ch] text-balance font-display font-bold leading-[0.9] md:mt-5 tracking-[-0.055em] [font-size:clamp(2.35rem,11vw,7rem)]"
             >
               {/* The space between words is a real one, not only the margin:
                   without it the heading's text — what crawlers and screen
@@ -140,6 +143,14 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
                   inline-block, where it collapses and costs no width. */}
               {words.map((word, index) => <span key={`${word}-${index}`} className="mr-[0.2em] -mb-[0.16em] inline-block overflow-hidden pb-[0.16em] align-top"><span className="inline-block">{word}</span>{index < words.length - 1 ? ' ' : ''}</span>)}
             </h1>
+            {/* The address on its own line on a phone. From `md` it is part of
+                the line above the title. */}
+            {property.address && (
+              <p data-property-kicker className="mt-3 flex items-start gap-2 text-balance font-body text-[16px] font-bold leading-snug text-white md:hidden">
+                <MapPin aria-hidden weight="fill" className="mt-px size-5 shrink-0 text-saffron" />
+                {property.address}
+              </p>
+            )}
             {/* Phase switch. Sits directly under the title because it belongs
                 to it — these are two records describing one development, and
                 the control reads as part of the name rather than as another
@@ -151,7 +162,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
               <nav
                 data-property-phases
                 aria-label="Development phase"
-                className="mt-6 inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/8 p-1 backdrop-blur-md"
+                className="mt-4 inline-flex items-center gap-1 rounded-full md:mt-6 border border-white/20 bg-white/8 p-1 backdrop-blur-md"
               >
                 {phases.map((phase) =>
                   phase.isCurrent ? (
@@ -175,14 +186,16 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
               </nav>
             )}
 
-            {property.detail?.tagline && <p data-property-copy className="mt-7 max-w-[44rem] text-pretty font-body text-[16px] leading-[1.75] text-white/72 md:text-[18px]">{property.detail.tagline}</p>}
-            <div data-property-actions className="mt-9 flex flex-wrap items-center gap-4">
+            {/* On a phone the overview's heading, one swipe down, says the same
+                thing. A page with no overview keeps the line here. */}
+            {property.detail?.tagline && <p data-property-copy className={`mt-3 max-w-[44rem] text-pretty font-body text-[15px] leading-[1.55] text-white/72 md:mt-7 md:text-[18px] md:leading-[1.75] ${property.detail.overview?.heading ? 'max-md:hidden' : ''}`}>{property.detail.tagline}</p>}
+            <div data-property-actions className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 md:mt-9 md:gap-4">
               <button type="button" onClick={onEnquire} className="primary-button-flood group inline-flex h-14 items-center gap-5 rounded-full bg-accent py-1.5 pl-7 pr-1.5 font-body text-[14px] font-bold uppercase tracking-[0.05em] text-white dark:text-void transition duration-300 hover:bg-prime-deep active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 Enquire
                 <span className="grid size-11 place-items-center rounded-full bg-white text-charcoal"><ArrowRight className="size-4 -rotate-45 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
               </button>
-              {property.detail?.floorPlans?.buildings?.length > 0 && <a href="#floor-plans" className="inline-flex min-h-11 items-center font-body text-[13px] font-bold uppercase tracking-[0.12em] text-white/75 underline decoration-white/30 underline-offset-8 transition hover:text-white hover:decoration-white active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore floor plans</a>}
-              {!(property.detail?.floorPlans?.buildings?.length > 0) && property.detail?.lots?.rows?.length > 0 && <a href="#floor-plans" className="inline-flex min-h-11 items-center font-body text-[13px] font-bold uppercase tracking-[0.12em] text-white/75 underline decoration-white/30 underline-offset-8 transition hover:text-white hover:decoration-white active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">View available lots</a>}
+              {property.detail?.floorPlans?.buildings?.length > 0 && <a href="#floor-plans" className="inline-flex min-h-11 items-center font-body text-[13px] font-bold uppercase tracking-[0.12em] text-white/75 underline decoration-white/30 underline-offset-8 transition hover:text-white hover:decoration-white active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><span className="md:hidden">Floor plans</span><span className="max-md:hidden">Explore floor plans</span></a>}
+              {!(property.detail?.floorPlans?.buildings?.length > 0) && property.detail?.lots?.rows?.length > 0 && <a href="#floor-plans" className="inline-flex min-h-11 items-center font-body text-[13px] font-bold uppercase tracking-[0.12em] text-white/75 underline decoration-white/30 underline-offset-8 transition hover:text-white hover:decoration-white active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><span className="md:hidden">View lots</span><span className="max-md:hidden">View available lots</span></a>}
             </div>
           </div>
 
@@ -215,23 +228,28 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
               The single column returns at `lg`, where the parent hands it a
               21rem sidebar beside the headline and a tall card is the right
               shape for the space rather than an accident of the breakpoint. */}
-          <aside className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/25 bg-white/20 shadow-[0_24px_80px_-38px_rgba(0,0,0,0.9)] backdrop-blur-[3px] lg:grid-cols-1">
+          <aside className={`grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/25 bg-white/20 shadow-[0_24px_80px_-38px_rgba(0,0,0,0.9)] backdrop-blur-[3px] lg:grid-cols-1 ${
+              // Room for "Coming soon" and "Fully reserved" on one line.
+              comingSoon || !(property.available > 0) ? 'max-md:grid-cols-[1.4fr_1fr_1fr]' : ''
+            }`}>
             {[
-              ['Availability', availability],
+              // The count alone on a phone, where the cell is too narrow to
+              // say "available" twice.
+              ['Availability', availability, !comingSoon && property.available > 0 && ['Available', property.available]],
               ['Reserved', comingSoon ? '—' : `${soldPct}%`],
               ['Total', property.buildings || '—'],
-            ].map(([label, value]) => (
+            ].map(([label, value, short]) => (
               <div
                 key={label}
-                className="bg-charcoal/26 px-3 py-3.5 md:px-6 md:py-5 [text-shadow:0_1px_3px_rgba(12,21,27,0.95),0_2px_16px_rgba(12,21,27,0.75)]"
+                className="bg-charcoal/26 px-3 py-2.5 md:px-6 md:py-5 [text-shadow:0_1px_3px_rgba(12,21,27,0.95),0_2px_16px_rgba(12,21,27,0.75)]"
               >
                 {/* Raised from white/48: the ground under it is a photograph
                     now, not a near-solid panel, and 48% disappeared into it. */}
-                <p className="font-body text-[10px] font-bold uppercase tracking-[0.18em] text-white/75">{label}</p>
+                <p className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-white/75 md:tracking-[0.18em]"><Swap short={short && short[0]}>{label}</Swap></p>
                 {/* `tabular-nums` so 87% and 54 sit on the same rhythm as the
                     figures beside them and nothing shifts as they change. */}
                 <p className="mt-1.5 font-display text-[15px] font-bold tabular-nums tracking-[-0.02em] text-white md:mt-2 md:text-xl">
-                  {value}
+                  <Swap short={short && short[1]}>{value}</Swap>
                 </p>
               </div>
             ))}
@@ -247,7 +265,7 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
         {property.detail?.socials?.some((social) => social.url) && (
           <div
             data-property-socials
-            className="flex items-center gap-2.5 border-t border-white/14 pt-6"
+            className="flex items-center gap-2.5 pt-4 md:border-t md:border-white/14 md:pt-6"
           >
             {property.detail.socials.map((social, index) => social.url && (
               <a key={index} href={social.url} target="_blank" rel="noreferrer" aria-label={social.platform} className="grid size-11 place-items-center rounded-full border border-white/25 bg-white/5 text-white/75 backdrop-blur-md transition duration-300 hover:border-white/60 hover:bg-white/12 hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -258,5 +276,16 @@ export default function PropertyHero({ property, soldPct, onEnquire }) {
         )}
       </div>
     </section>
+  )
+}
+
+/** The same text everywhere, unless a phone has a shorter one. */
+function Swap({ short, children }) {
+  if (!short) return children
+  return (
+    <>
+      <span className="md:hidden">{short}</span>
+      <span className="max-md:hidden">{children}</span>
+    </>
   )
 }

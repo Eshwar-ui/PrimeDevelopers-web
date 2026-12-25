@@ -14,12 +14,12 @@ import { coverImage } from '../lib/covers'
  */
 export default function PropertyPicker({ properties, value, onChange }) {
   return (
-    <div role="group" aria-label="Desired property" className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+    <div role="group" aria-label="Desired property" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-3 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
       <button
         type="button"
         onClick={() => onChange('')}
         aria-pressed={value === ''}
-        className={`flex h-16 shrink-0 snap-start items-center rounded-2xl border px-5 font-body text-[13px] font-bold transition-colors ${
+        className={`flex h-12 shrink-0 md:h-16 snap-start items-center rounded-2xl border px-5 font-body text-[13px] font-bold transition-colors ${
           value === '' ? 'border-accent bg-accent/10 text-accent' : 'border-content/15 text-content/60 hover:border-content/35'
         }`}
       >
@@ -31,7 +31,7 @@ export default function PropertyPicker({ properties, value, onChange }) {
           type="button"
           onClick={() => onChange(p.slug)}
           aria-pressed={value === p.slug}
-          className={`group flex h-16 w-[min(78vw,19rem)] shrink-0 snap-start items-center gap-3 overflow-hidden rounded-2xl border pr-4 text-left transition-colors sm:w-auto sm:max-w-[22rem] sm:pr-5 ${
+          className={`group flex h-12 w-[min(60vw,19rem)] shrink-0 md:h-16 snap-start items-center gap-3 overflow-hidden rounded-2xl border pr-4 text-left transition-colors sm:w-auto sm:max-w-[22rem] sm:pr-5 ${
             value === p.slug ? 'border-accent bg-accent/10' : 'border-content/15 hover:border-content/35'
           }`}
         >

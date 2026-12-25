@@ -183,7 +183,7 @@ function NoResults({ view, filters, otherCount, hasUnits, onView, onClear }) {
   const other = view === 'units' ? 'properties' : 'units'
 
   return (
-    <div className="mt-6 rounded-panel border border-[var(--color-line)] bg-surface px-6 py-14 text-center">
+    <div className="mt-6 rounded-panel border border-[var(--color-line)] bg-surface px-6 py-8 text-center md:py-14">
       <p className="font-display text-[1.35rem] font-bold leading-tight text-content">
         {query ? (
           <>
@@ -304,14 +304,18 @@ function Card({ p, index, shared, onOpen }) {
       // at all. Matching `duration-500 ease-brand` matters as much as the
       // colours do: the same card reacting at two different speeds on two pages
       // is what makes a site feel assembled rather than designed.
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-panel border border-accent/45 bg-surface transition-[border-color,box-shadow] duration-500 ease-brand hover:border-accent/75 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] focus-visible:border-accent/75"
+      //
+      // On a phone it turns on its side: a thumbnail and the facts beside it.
+      // As full-width cards, eight properties ran to four screens before the
+      // first one could be compared with the last.
+      className="group flex cursor-pointer overflow-hidden rounded-panel md:flex-col border border-accent/45 bg-surface transition-[border-color,box-shadow] duration-500 ease-brand hover:border-accent/75 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] focus-visible:border-accent/75"
     >
       {/* `image-shimmer` on the well itself rather than as an overlay element:
           the picture is painted on top of it and simply covers it once it
           arrives, so nothing has to be unmounted and there is no frame where
           both are visible. It keeps running underneath — invisible, but also
           free, since a covered background is not composited. */}
-      <div className={'relative h-60 overflow-hidden ' + (imageLoaded ? 'bg-surface-alt' : 'image-shimmer')}>
+      <div className={'relative w-[36%] shrink-0 overflow-hidden md:h-60 md:w-auto ' + (imageLoaded ? 'bg-surface-alt' : 'image-shimmer')}>
         {/* Stacked, and crossfaded by opacity alone. The one showing carries
             the view-transition name, and only that one: the name has to be
             unique on the page, and it is the photograph on screen that should
@@ -339,7 +343,7 @@ function Card({ p, index, shared, onOpen }) {
             />
           )
         })}
-        <span className="absolute left-4 top-4 rounded-full bg-void/70 px-4 py-1.5 font-body text-[13px] text-bone backdrop-blur-sm">
+        <span className="absolute left-2 top-2 rounded-full bg-void/70 px-2.5 py-1 font-body text-[11px] text-bone backdrop-blur-sm md:left-4 md:top-4 md:px-4 md:py-1.5 md:text-[13px]">
           {p.category}
         </span>
         {cycles && (
@@ -347,7 +351,7 @@ function Card({ p, index, shared, onOpen }) {
           // is one link, and buttons inside it would be links inside a link.
           <div
             aria-hidden
-            className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-void/55 to-transparent px-4 pb-3.5 pt-10"
+            className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-void/55 to-transparent px-2.5 pb-2.5 pt-8 md:px-4 md:pb-3.5 md:pt-10"
           >
             {images.map((src, i) => (
               <span
@@ -361,18 +365,18 @@ function Card({ p, index, shared, onOpen }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex min-w-0 flex-1 flex-col px-4 py-3 md:p-6">
         <h3
           style={{ viewTransitionName: `property-title-${p.slug}` }}
-          className="font-display text-[1.55rem] font-bold leading-tight tracking-[-0.01em] text-content"
+          className="font-display text-[1.15rem] font-bold leading-tight tracking-[-0.01em] text-content md:text-[1.55rem]"
         >
           {p.name}
         </h3>
-        <p className="mt-2 font-body text-[15px] text-accent">{p.address}</p>
+        <p className="mt-1 font-body text-[13px] leading-snug text-accent md:mt-2 md:text-[15px] md:leading-normal">{p.address}</p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--color-line)] pt-4">
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-[var(--color-line)] pt-2 md:mt-5 md:gap-x-6 md:gap-y-2 md:pt-4">
           {specsFor(p).map((spec) => (
-            <span key={spec} className="font-body text-[14px] text-content/70">
+            <span key={spec} className="font-body text-[13px] text-content/70 md:text-[14px]">
               {spec}
             </span>
           ))}
@@ -660,7 +664,7 @@ export default function PropertiesPage() {
           {/* The page's one h1 — the hero headline is its title, and the page
               had no h1 at all, which search engines and screen readers both
               use to say what a page is about. */}
-          <h1 className="mx-auto mt-5 max-w-[18ch] font-display font-bold uppercase leading-[1.03] tracking-tight text-content [font-size:clamp(1.85rem,4.2vw,3.4rem)]">
+          <h1 className="mx-auto mt-3 max-w-[18ch] font-display md:mt-5 font-bold uppercase leading-[1.03] tracking-tight text-content [font-size:clamp(1.85rem,4.2vw,3.4rem)]">
             <MaskedHeading text={p.heroHeading} accentClass="italic text-accent" />
           </h1>
 
@@ -674,7 +678,7 @@ export default function PropertiesPage() {
                lands the same copy on two balanced lines. */
             <motion.p
               variants={rise}
-              className="mx-auto mt-7 max-w-[40rem] font-body text-[15px] leading-relaxed text-content/70"
+              className="mx-auto mt-4 max-w-[40rem] md:mt-7 font-body text-[15px] leading-relaxed text-content/70"
             >
               {p.heroParagraph}
             </motion.p>
@@ -682,7 +686,7 @@ export default function PropertiesPage() {
 
           <motion.div
             variants={rise}
-            className="mt-9 flex flex-wrap items-center justify-center gap-4"
+            className="mt-5 flex flex-wrap items-center justify-center gap-3 md:mt-9 md:gap-4"
           >
             <PrimePill href={p.ctaHref || '#collection'} onClick={onBrowse}>
               {p.ctaLabel}
@@ -706,7 +710,7 @@ export default function PropertiesPage() {
       <section
         id="collection"
         data-band="light"
-        className="bg-base px-gutter py-20 text-content md:py-28"
+        className="bg-base px-gutter py-section text-content md:py-28"
       >
         {/* The 1560px measure every homepage section sets. Without it this grid
             was the one band on the site with no ceiling, so on a wide display it
@@ -719,7 +723,7 @@ export default function PropertiesPage() {
             finished animating about 1500px before anyone scrolled to it. The
             section entrance introduces the band; these interior reveals are
             what actually meet the reader on the way down. */}
-          <RevealGroup className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-end">
+          <RevealGroup className="grid gap-3 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
             <div>
               {/* inline-block because a transform on an inline box is ignored
                 outright — the lift would silently do nothing here. */}
@@ -736,7 +740,7 @@ export default function PropertiesPage() {
                 masks for a block-level lift to drag along with their words. */}
               <motion.h2
                 variants={rise}
-                className="mt-4 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]"
+                className="mt-2 font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:mt-4 md:text-[3rem]"
               >
                 {renderEmphasis(p.curatedHeading)}
               </motion.h2>
@@ -744,7 +748,7 @@ export default function PropertiesPage() {
             {p.curatedParagraph && (
               <motion.p
                 variants={rise}
-                className="font-body text-[16px] leading-[1.7] text-content/70"
+                className="font-body text-[15px] leading-[1.6] text-content/70 md:text-[16px] md:leading-[1.7]"
               >
                 {p.curatedParagraph}
               </motion.p>
@@ -756,7 +760,7 @@ export default function PropertiesPage() {
             by piece is a bar you cannot use until it has finished, and this
             one is the first thing a visitor who knows what they want reaches
             for. */}
-          <RevealGroup className="mt-12">
+          <RevealGroup className="mt-5 md:mt-12">
             <motion.div variants={rise}>
               <CollectionFilters
                 views={hasUnits ? VIEWS : [VIEWS[0]]}
@@ -795,7 +799,7 @@ export default function PropertiesPage() {
                caption — it counts these cards and orders them — so it binds
                tight to them, and the generous interval sits above it, between
                the controls and what they produced. */
-            <motion.div layout className="mt-6 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <motion.div layout className="mt-4 grid grid-cols-1 gap-2.5 md:mt-6 md:gap-7 md:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {list.map((pr, i) => (
                   <Card key={pr.slug} p={pr} index={i} shared={shared} onOpen={() => openProperty(pr)} />
@@ -809,7 +813,7 @@ export default function PropertiesPage() {
                 property card's width it runs out of content long before it
                 runs out of card. Four across the 1560px measure is the
                 23.25rem the same card is drawn at on the homepage. */}
-              <div className="mt-6 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-3 md:mt-6 md:gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {units.slice(0, unitsShown).map((row) => (
                   <UnitReveal
                     // Building and unit both: `unit.index` counts within its
@@ -823,7 +827,7 @@ export default function PropertiesPage() {
               </div>
 
               {unitsShown < units.length && (
-                <div className="mt-12 flex justify-center">
+                <div className="mt-5 flex justify-center md:mt-12">
                   <button
                     type="button"
                     onClick={() => setUnitsShown((n) => n + UNIT_PAGE)}
@@ -853,8 +857,8 @@ export default function PropertiesPage() {
               page has an empty state because that section is the whole point of
               the page it is on; here it would be a heading over a hole. */}
           {capTeaser.length > 0 && (
-            <div className="mt-20 border-t border-line pt-16 md:mt-24 md:pt-20">
-              <RevealGroup className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-end">
+            <div className="mt-8 border-t border-line pt-8 md:mt-24 md:pt-20">
+              <RevealGroup className="grid gap-3 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
                 <div>
                   <motion.span
                     variants={rise}
@@ -864,23 +868,23 @@ export default function PropertiesPage() {
                   </motion.span>
                   <motion.h2
                     variants={rise}
-                    className="mt-4 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[2.5rem]"
+                    className="mt-2 font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:mt-4 md:text-[2.5rem]"
                   >
                     Already stabilized, already earning
                   </motion.h2>
                 </div>
                 <motion.p
                   variants={rise}
-                  className="font-body text-[16px] leading-[1.7] text-content/70"
+                  className="font-body text-[15px] leading-[1.6] text-content/70 md:text-[16px] md:leading-[1.7]"
                 >
                   Income-producing properties structured for CAP / NNN investment — tenants cover
                   taxes, insurance and maintenance.
                 </motion.p>
               </RevealGroup>
 
-              <CapListingGrid items={capTeaser} limit={3} className="mt-12" />
+              <CapListingGrid items={capTeaser} limit={3} className="mt-4 md:mt-12" />
 
-              <div className="mt-10 flex justify-center">
+              <div className="mt-4 flex justify-center md:mt-10">
                 {/* Every deal, with its own page each, lives at /cap-properties. */}
                 <Link
                   to="/cap-properties"

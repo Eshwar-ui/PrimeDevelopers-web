@@ -108,9 +108,9 @@ export default function UnitCard({ property, building, unit, className = '' }) {
     <article
       ref={cardRef}
       data-unit-card
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-panel border border-accent/45 bg-surface transition-[border-color,box-shadow] duration-500 ease-brand hover:border-accent/75 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] ${className}`}
+      className={`group flex min-w-0 overflow-hidden rounded-panel md:flex-col border border-accent/45 bg-surface transition-[border-color,box-shadow] duration-500 ease-brand hover:border-accent/75 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] ${className}`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface-alt">
+      <div className="relative w-[38%] shrink-0 overflow-hidden bg-surface-alt md:aspect-[4/3] md:w-auto">
         {photo && (
           <img
             src={sized(photo, 'card')}
@@ -129,7 +129,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/45 via-transparent to-void/30"
         />
 
-        <PhotoChip className="absolute left-3 top-3">
+        <PhotoChip className="absolute left-2 top-2 max-md:gap-1.5 max-md:px-2 max-md:py-1 max-md:text-[9px] md:left-3 md:top-3">
           <span
             aria-hidden
             className="size-2 shrink-0 rounded-full"
@@ -150,7 +150,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
               e.stopPropagation()
               navigate(`${propertyHref}/info`)
             }}
-            className="absolute bottom-3 right-3 outline-none transition-colors duration-200 ease-brand hover:bg-void focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="absolute bottom-3 right-3 max-md:hidden outline-none transition-colors duration-200 ease-brand hover:bg-void focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Camera aria-hidden className="size-3.5 shrink-0" weight="fill" />
             View photos
@@ -159,13 +159,13 @@ export default function UnitCard({ property, building, unit, className = '' }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 py-3 md:gap-3 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {/* The unit number is the heading: visitors and the leasing team
                 refer to a unit by its number, not by its size tier ("Large",
                 "Small"), which several cards at one address would share. */}
-            <h3 className="font-display text-lg font-bold leading-tight text-content">
+            <h3 className="font-display text-[16px] font-bold leading-tight text-content md:text-lg">
               {unit.label ? `Unit ${formatUnitLabel(unit.label)}` : 'Unit'}
             </h3>
             {area && (
@@ -180,7 +180,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
               place the moment a second property with a different use enters
               the list. */}
           {property.category && (
-            <p className="flex shrink-0 items-center gap-1.5 pt-1 font-body text-[12px] text-content/70">
+            <p className="flex shrink-0 items-center gap-1.5 pt-1 font-body text-[12px] text-content/70 max-md:hidden">
               <Buildings aria-hidden className="size-4 shrink-0 text-content/50" />
               {property.category}
             </p>
@@ -188,13 +188,13 @@ export default function UnitCard({ property, building, unit, className = '' }) {
         </div>
 
         {property.address && (
-          <p className="flex items-start gap-1.5 font-body text-[13px] leading-relaxed text-content/70">
+          <p className="flex items-start gap-1.5 font-body text-[13px] leading-normal text-content/70 md:leading-relaxed">
             <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-content/50" />
-            {property.address}
+            <span className="max-md:line-clamp-2">{property.address}</span>
           </p>
         )}
 
-        <p className="line-clamp-2 font-body text-[13px] leading-relaxed text-content/65">
+        <p className="line-clamp-2 font-body text-[13px] leading-relaxed text-content/65 max-md:hidden">
           {unit.description ||
             (unit.status === 'available'
               ? `Flexible space at ${property.name}, ready to move in.`
@@ -206,7 +206,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
         </p>
 
         {chips.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2 max-md:hidden">
             {chips.map(({ Icon, text }) => (
               <li
                 key={text}
@@ -219,7 +219,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
           </ul>
         )}
 
-        <div className="mt-auto flex flex-col gap-3 pt-2">
+        <div className="mt-auto flex flex-col gap-1.5 md:gap-3 md:pt-2">
           {/* Kept above the action rather than dropped, as the comp has it:
               the price is the one field on this card that reliably differs from
               the card beside it, and it is what a tenant is scanning for.
@@ -230,10 +230,10 @@ export default function UnitCard({ property, building, unit, className = '' }) {
               while the unit is an offer, and the price of a let or sold unit
               only when the editor ticked "show the price" on it. */}
           {priceLines.length > 0 && (
-            <dl className="flex flex-col gap-1.5 border-t border-content/10 pt-3">
+            <dl className="flex flex-col gap-0.5 border-t border-content/10 pt-1.5 md:gap-1.5 md:pt-3">
               {priceLines.map(([term, value]) => (
                 <div key={term} className="flex items-center gap-1.5 font-body text-[13px] text-content/70">
-                  <Tag aria-hidden className="size-4 shrink-0 text-content/50" />
+                  <Tag aria-hidden className="size-4 shrink-0 text-content/50 max-md:hidden" />
                   <dt>{term}</dt>
                   <dd className="numeral ml-auto font-bold text-content">{value}</dd>
                 </div>
@@ -245,7 +245,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
               huddled in the middle read as a banner, not a control. The disc
               fills white on hover and the arrow slides, so the whole card's
               one action answers the pointer at its point of contact. */}
-          <ActionButton href={href} onClick={open} className="w-full justify-between! pr-1.5 pl-5 text-[14px]">
+          <ActionButton href={href} onClick={open} className="w-full justify-between! pr-1.5 pl-5 text-[14px] max-md:pl-4 max-md:text-[13px]">
             Explore unit
             <span
               aria-hidden

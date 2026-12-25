@@ -50,7 +50,7 @@ export default function AcademyTeaser() {
       className="bg-base px-gutter py-section text-content md:py-section-lg"
     >
       <div className="mx-auto max-w-[1560px]">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-16">
+        <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between md:gap-16">
           <SectionIntro heading={heading} paragraph={paragraph} className="min-w-0" />
 
           <Link
@@ -62,12 +62,12 @@ export default function AcademyTeaser() {
           </Link>
         </div>
 
-        <ol className="mt-12 border-t border-content/10">
+        <ol className="mt-2 border-t border-content/10 md:mt-12">
           {featured.map((item, index) => (
             <li key={item.slug} data-term-row>
               <Link
                 to={`/learn/${item.slug}`}
-                className="group grid gap-3 border-b border-content/10 py-7 outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:grid-cols-[3.5rem_minmax(11rem,0.75fr)_1.4fr_auto] md:items-center md:gap-8">
+                className="group grid grid-cols-[1.75rem_1fr] items-baseline gap-x-2 gap-y-1 border-b border-content/10 py-3 outline-none md:gap-3 md:py-7 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:grid-cols-[3.5rem_minmax(11rem,0.75fr)_1.4fr_auto] md:items-center md:gap-8">
                 {/* The index is information here, not decoration: these are the
                     first three of an ordered field guide, and the numeral is
                     what says the list continues past what is shown. */}
@@ -75,10 +75,10 @@ export default function AcademyTeaser() {
                 <strong className="font-display text-[1.15rem] font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">
                   {item.term}
                 </strong>
-                <span className="font-body text-[14px] leading-[1.7] text-content/55">
+                <span className="font-body text-[14px] leading-normal text-content/55 max-md:col-start-2 max-md:line-clamp-2 md:leading-[1.7]">
                   {item.shortDefinition}
                 </span>
-                <ArrowRight className="size-4 text-content/40 transition-[transform,translate,scale,rotate,color] duration-300 ease-brand group-hover:translate-x-1 group-hover:text-accent motion-reduce:transform-none" />
+                <ArrowRight className="size-4 text-content/40 max-md:hidden transition-[transform,translate,scale,rotate,color] duration-300 ease-brand group-hover:translate-x-1 group-hover:text-accent motion-reduce:transform-none" />
               </Link>
             </li>
           ))}

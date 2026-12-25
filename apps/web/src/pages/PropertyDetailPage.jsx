@@ -16,10 +16,12 @@ import { usePropertyHead } from '../hooks/usePropertyHead'
 import { countBuilding } from '../lib/unitTotals'
 import { isComingSoon } from '../lib/propertyStatus'
 import Prose from '../components/Prose'
+import ReadMore from '../components/ReadMore'
 import PropertyPricingTables from '../components/PropertyPricingTables'
 import PropertyLots from '../components/PropertyLots'
 import VideoFacade from '../components/VideoFacade'
 import { scrollToElement } from '../lib/scrollToElement'
+import { layoutChanged } from '../lib/layoutChanged'
 import PropertyHero from '../components/PropertyHero'
 import PropertyGallery from '../components/PropertyGallery'
 import PropertyDetailNav from '../components/PropertyDetailNav'
@@ -39,6 +41,7 @@ export default function PropertyDetailPage() {
   const [searchParams] = useSearchParams()
   const [tab, setTab] = useState(0)
   const [openArea, setOpenArea] = useState(0)
+  const [mapOpen, setMapOpen] = useState(false) // phones only; see the map below
   usePropertyHead(property)
 
   // A unit link from the homepage arrives as `?building=…&unit=…`. On the
@@ -169,13 +172,13 @@ export default function PropertyDetailPage() {
   const floorIntro = d?.floorPlans?.intro?.heading && (
     // Uncapped, like the plan and rail beneath it: capped to 1560 it started
     // 80px right of the content it introduces on a 1920 screen.
-    <div className="mb-10 md:mb-12">
-      <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
+    <div className="mb-5 md:mb-12">
+      <h2 className="max-w-[24ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]">
         {d.floorPlans.intro.heading}
       </h2>
-      <div className="mt-6 max-w-[68ch] font-body text-[16px] leading-[1.7] text-content/70">
+      <ReadMore lines={3} className="mt-3 max-w-[68ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7]">
         <Prose text={d.floorPlans.intro.body} />
-      </div>
+      </ReadMore>
     </div>
   )
   const faqs = (d?.faqs ?? []).filter((f) => f?.question && f?.answer)
@@ -222,7 +225,7 @@ export default function PropertyDetailPage() {
           and overflowed their own panel. On their own row they have room for a
           fourth. */}
       {d?.overview?.heading && (
-        <section id="overview" data-band="light" className="bg-base px-gutter py-20 md:py-28">
+        <section id="overview" data-band="light" className="bg-base px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1560px]">
             {/* Each photo has its own frame. The lead image spans the first
                 two desktop columns, while the remaining views fill the grid
@@ -240,7 +243,7 @@ export default function PropertyDetailPage() {
                   <motion.div
                     key={`${image}-${index}`}
                     variants={rise}
-                    className={`h-48 min-h-0 overflow-hidden rounded-panel border border-line bg-surface-alt lg:h-auto ${
+                    className={`h-44 min-h-0 overflow-hidden md:h-48 rounded-panel border border-line bg-surface-alt lg:h-auto ${
                       // The lead frame alone on a phone: three stacked photos
                       // put the copy 380px further down the tallest section.
                       index === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2' : 'hidden sm:block'
@@ -281,7 +284,7 @@ export default function PropertyDetailPage() {
               initial="hidden"
               whileInView="show"
               viewport={inViewOnce}
-              className="mt-6 rounded-panel bg-surface-alt px-6 py-10 sm:px-10 md:px-12 md:py-14"
+              className="mt-3 rounded-panel bg-surface-alt px-5 py-6 sm:px-10 md:mt-6 md:px-12 md:py-14"
             >
               {/* Three children of one grid rather than a column beside a
                   paragraph, and that is what aligns the two.
@@ -329,10 +332,10 @@ export default function PropertyDetailPage() {
                   variants={rise}
                   className={`text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content lg:col-start-1 lg:row-start-2 ${
                     d.overview.heading.length > 60
-                      ? 'max-w-[30ch] [font-size:clamp(1.6rem,2.3vw,2.25rem)]'
-                      : 'max-w-[22ch] [font-size:clamp(1.9rem,3.4vw,3rem)]'
+                      ? 'max-w-[30ch] text-[1.35rem] max-md:leading-[1.16] md:[font-size:clamp(1.6rem,2.3vw,2.25rem)]'
+                      : 'max-w-[22ch] text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]'
                   } ${
-                    d.overview.eyebrow ? 'mt-4' : ''
+                    d.overview.eyebrow ? 'mt-2.5 md:mt-4' : ''
                   }`}
                 >
                   {d.overview.heading}
@@ -346,11 +349,13 @@ export default function PropertyDetailPage() {
                     panel's height, so its width is what shortens the panel. */}
                 <motion.div
                   variants={rise}
-                  className={`mt-8 max-w-[62ch] lg:max-w-[80ch] font-body text-[17px] leading-[1.75] text-content/70 md:text-[18px] lg:col-start-2 lg:row-start-2 ${
+                  className={`mt-3 max-w-[62ch] lg:max-w-[80ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-8 md:text-[18px] md:leading-[1.75] lg:col-start-2 lg:row-start-2 ${
                     d.overview.eyebrow ? 'lg:mt-4' : 'lg:mt-0'
                   }`}
                 >
-                  <Prose text={d.overview.body} />
+                  <ReadMore lines={5}>
+                    <Prose text={d.overview.body} />
+                  </ReadMore>
                 </motion.div>
               </div>
 
@@ -371,37 +376,30 @@ export default function PropertyDetailPage() {
                   The row renders whether or not there are figures. It was gated
                   on `stats.length` when the pill lived elsewhere; gating it now
                   would take the section's only call to action away with them. */}
-              <div className="mt-10 flex flex-col gap-8 border-t border-line pt-8 md:mt-12 md:pt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-                {/* A divided list at phone width, a single wrapping row from
-                    `sm` up.
+              <div className="mt-4 flex flex-col gap-5 border-t border-line pt-4 md:mt-12 md:gap-8 md:pt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+                {/* One wrapping row at every width.
 
-                    Not a grid. Two columns held three figures as two and then
-                    an orphan with half a row of dead space beside it, and the
-                    count is CMS copy — three today, two or four as easily, so
-                    any fixed column count is one entry away from that same
-                    hole. Three across doesn't fit either: at 375px each column
-                    is ~93px and "150,638" alone sets 98.
+                    Not a grid: the count is CMS copy — three today, two or four
+                    as easily — so any fixed column count is one entry away from
+                    an orphan with half a row of dead space beside it.
 
-                    So on a phone each figure takes the full width as its own
-                    ruled row, numeral against label on one baseline. The rules
-                    are what let the two sit apart at opposite edges and still
-                    read as a pair, and the rows stay tidy at any number of
-                    figures or any length of label. */}
+                    On a phone the numerals drop to 1.25rem so three sit across
+                    375px ("150,638" is about 75px there). They were a ruled
+                    list, one figure to a line, which spent 170px on three
+                    numbers. */}
                 {d.overview.stats?.length > 0 && (
-                  <div className="w-full sm:flex sm:w-auto sm:flex-wrap sm:items-start sm:gap-x-14">
+                  <div className="flex w-full flex-wrap items-start gap-x-6 gap-y-3 md:w-auto md:gap-x-14 md:gap-y-0">
                     {d.overview.stats.map((stat) => ({ ...stat, value: unitTokens(stat.value) })).filter((s) => s.value).map((s, i) => (
                       <motion.div
                         key={`${s.label ?? ''}-${i}`}
                         variants={rise}
-                        className="flex min-w-0 items-baseline justify-between gap-5 border-b border-line py-3.5 first:pt-0 last:border-b-0 last:pb-0 sm:block sm:border-b-0 sm:py-0"
+                        className="min-w-0"
                       >
                         <CountUp
                           value={s.value}
-                          className="numeral block text-content [font-size:clamp(1.6rem,2.1vw,2.1rem)]"
+                          className="numeral block text-content text-[1.25rem] md:[font-size:clamp(1.6rem,2.1vw,2.1rem)]"
                         />
-                        {/* Right-aligned only while it is sitting opposite the
-                            numeral; under it from `sm`, the measure caps it. */}
-                        <span className="block max-w-[18ch] text-right font-body text-[13px] leading-snug text-content/60 sm:mt-1.5 sm:text-left">
+                        <span className="mt-1 block max-w-[15ch] font-body text-[12px] leading-snug text-content/60 md:mt-1.5 md:max-w-[18ch] md:text-[13px]">
                           {s.label}
                         </span>
                       </motion.div>
@@ -446,7 +444,7 @@ export default function PropertyDetailPage() {
           pure white with dark type in *both* themes — a blinding slab midway
           down an otherwise dark page. */}
       {d?.location?.heading && (
-        <section id="location" data-band="light" className="scroll-mt-24 bg-base px-gutter py-20 md:py-28">
+        <section id="location" data-band="light" className={`scroll-mt-24 bg-base px-gutter pb-section md:py-28 ${d.overview?.heading ? '' : 'pt-section'}`}>
           {/* Capped to the site measure like every other section on the page.
               Without it this was the one band running the full viewport, so at
               1730px the photograph and the copy pulled apart to the window
@@ -456,7 +454,7 @@ export default function PropertyDetailPage() {
               `lg`, the implicit `auto` track grew to the gallery's thumbnail
               strip — 135 thumbnails wide — and the whole page scrolled
               sideways on a phone. */}
-          <div className="mx-auto grid max-w-[1560px] grid-cols-1 gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+          <div className="mx-auto grid max-w-[1560px] grid-cols-1 gap-5 md:gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
             {/* Every photograph the property holds, not the first five.
                 This was a still frame with `gallery.slice(0, 5)` under it,
                 which on Centro Plaza put 5 of 135 images on the page and left
@@ -473,17 +471,17 @@ export default function PropertyDetailPage() {
 
             <div className="flex min-w-0 flex-col justify-center lg:pl-4">
               <SectionTag>{d.location.eyebrow}</SectionTag>
-              <h2 className="mt-6 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]">
+              <h2 className="mt-3 font-display text-[1.6rem] font-bold leading-[1.12] tracking-[-0.02em] text-content md:mt-6 md:text-[3rem] md:leading-[1.1]">
                 {d.location.heading}
               </h2>
-              {d.location.sub && <p className="mt-3 font-display text-lg font-bold text-accent">{d.location.sub}</p>}
-              <div className="mt-6 max-w-[58ch] font-body text-[16px] leading-[1.7] text-content/70">
+              {d.location.sub && <p className="mt-2 md:mt-3 font-display text-lg font-bold text-accent">{d.location.sub}</p>}
+              <ReadMore lines={4} className="mt-3 max-w-[58ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7]">
                 <Prose text={d.location.body} />
-              </div>
+              </ReadMore>
               {/* The carousel shows one frame at a time; the gallery page has
                   every photograph, paged. */}
               {gallery.length > 0 && (
-                <div className="mt-8">
+                <div className="mt-3 md:mt-8">
                   <PrimePill href={`/properties/${property.slug}/gallery`} variant="outline">
                     View gallery
                   </PrimePill>
@@ -500,10 +498,10 @@ export default function PropertyDetailPage() {
       {/* On `establishedImages`, not the gallery: the hero and the mosaic
           take the first frames, so a small gallery can leave nothing here. */}
       {d?.establishedSites?.heading && establishedImages.length > 0 && (
-        <section data-band="light" className="bg-base px-gutter pb-20 md:pb-28">
+        <section data-band="light" className="bg-base px-gutter pb-section md:pb-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{t.establishedSitesLabel}</SectionTag>
-            <h2 className="mt-6 max-w-[24ch] font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]">
+            <h2 className="mt-3 max-w-[24ch] font-display text-[1.6rem] font-bold leading-[1.12] tracking-[-0.02em] text-content md:mt-6 md:text-[3rem] md:leading-[1.1]">
               {d.establishedSites.heading}
             </h2>
             {/* Hovering a card takes it to ~40vw and the other three give up the
@@ -520,9 +518,10 @@ export default function PropertyDetailPage() {
                 alone only uncrops the picture — the zoom is what makes it read as
                 the card coming forward.
 
-                Below md it stays the two-column grid: a quarter-width card is
-                unusable on a phone and there is no hover there to open it. */}
-            <div className="mt-12 grid grid-cols-2 gap-4 md:flex md:h-[26rem] md:gap-5">
+                Below md it is a swipe row: a quarter-width card is unusable on
+                a phone, there is no hover there to open it, and two rows of
+                photographs is most of a screen. */}
+            <div className="-mx-gutter mt-4 flex snap-x scroll-px-gutter gap-3 overflow-x-auto px-gutter md:mx-0 md:mt-12 md:h-[26rem] md:gap-5 md:overflow-visible md:px-0">
               {establishedImages.map((src, i) => (
                 <div
                   key={i}
@@ -531,7 +530,7 @@ export default function PropertyDetailPage() {
                   // `scale:` property rather than into `transform:`, so a
                   // `transition-[transform,translate,scale,rotate]` on a scaled element animates nothing
                   // and the change lands in a single frame.
-                  className="group overflow-hidden rounded-2xl bg-surface-alt transition-[flex-grow] duration-700 ease-brand motion-reduce:transition-none md:min-w-0 md:flex-1 md:hover:flex-[2.6]"
+                  className="group w-[64vw] shrink-0 snap-start overflow-hidden rounded-2xl bg-surface-alt transition-[flex-grow] duration-700 ease-brand motion-reduce:transition-none md:w-auto md:min-w-0 md:flex-1 md:hover:flex-[2.6]"
                 >
                   <img
                     // 1600 rather than the `card` 1200: open, this is the widest
@@ -540,7 +539,7 @@ export default function PropertyDetailPage() {
                     alt={establishedAlt(src)}
                     loading="lazy"
                     decoding="async"
-                    className="h-48 w-full object-cover transition-[scale] duration-700 ease-brand group-hover:scale-[1.06] motion-reduce:transition-none md:h-full"
+                    className="h-40 w-full object-cover transition-[scale] duration-700 ease-brand group-hover:scale-[1.06] motion-reduce:transition-none md:h-full"
                   />
                 </div>
               ))}
@@ -556,20 +555,20 @@ export default function PropertyDetailPage() {
           same reason a gallery paints its walls dark behind bright work.
           Deliberately carries no data-band, so the navbar goes light over it. */}
       {d?.extFacade?.length > 0 && (
-        <section id="media" className="scroll-mt-24 bg-void px-gutter py-20 text-bone md:py-28">
+        <section id="media" className="scroll-mt-24 bg-void px-gutter py-section text-bone md:py-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag tone="inv">{t.extFacadeLabel}</SectionTag>
-            <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+            <div className="-mx-gutter mt-4 flex snap-x scroll-px-gutter gap-3 overflow-x-auto px-gutter md:mx-0 md:mt-10 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0">
               {d.extFacade.map(
                 (src, i) =>
                   src && (
-                    <div key={i} className="group overflow-hidden rounded-2xl bg-carbon">
+                    <div key={i} className="group w-[64vw] shrink-0 snap-start overflow-hidden rounded-2xl bg-carbon md:w-auto">
                       <img
                         src={sized(src, 'card')}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-48 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] md:h-64"
+                        className="h-40 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] md:h-64"
                       />
                     </div>
                   )
@@ -591,7 +590,7 @@ export default function PropertyDetailPage() {
         <section
           data-band="light"
           id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
         >
           <div className="mx-auto max-w-[1560px]">
             {floorIntro}
@@ -603,7 +602,7 @@ export default function PropertyDetailPage() {
         <section
           data-band="light"
           id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
         >
           <div className="mx-auto max-w-[1560px]">
             {/* `floorPlans.heading` and `.body` are deliberately not rendered.
@@ -619,7 +618,7 @@ export default function PropertyDetailPage() {
                 they have to look like they can change when the tab does — a
                 welded strip reads as a fixed masthead. `Building No.` is dropped:
                 the tabs directly beneath already name the building. */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-4">
               {[
                 ['Total Area', d.floorPlans.buildings[tab].area ? `${d.floorPlans.buildings[tab].area} sq ft` : null],
                 ['Total Units', countBuilding(d.floorPlans.buildings[tab]).total || null],
@@ -631,12 +630,12 @@ export default function PropertyDetailPage() {
               ].filter(([, value]) => value != null).map(([label, value]) => (
                 <div
                   key={label}
-                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-6 py-6 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7"
+                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-4 py-3 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7 md:py-6"
                 >
                   <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
                     {label}
                   </span>
-                  <p className="mt-3 font-display text-[clamp(1.75rem,2.4vw,2.4rem)] font-bold uppercase leading-none tracking-[-0.025em] text-content">
+                  <p className="mt-1.5 font-display text-[1.25rem] font-bold uppercase leading-none tracking-[-0.025em] text-content md:mt-3 md:text-[clamp(1.75rem,2.4vw,2.4rem)]">
                     {value}
                   </p>
                 </div>
@@ -691,7 +690,7 @@ export default function PropertyDetailPage() {
           <section
             data-band="light"
             id="floor-plans"
-            className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+            className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
           >
             <div className="mx-auto max-w-[1560px]">
               {floorIntro}
@@ -706,7 +705,7 @@ export default function PropertyDetailPage() {
         <section
           data-band="light"
           id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-20"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
         >
           <div className="mx-auto max-w-[1560px]">
             <PropertyLots property={property} lots={d.lots} siteModel={d.siteModel} />
@@ -716,14 +715,14 @@ export default function PropertyDetailPage() {
 
       {/* ── Tenants ─────────────────────────────────────────────── */}
       {d?.tenants?.length > 0 && (
-        <section data-band="light" className="border-y border-[var(--color-line)] bg-base px-gutter py-16 md:py-20">
+        <section data-band="light" className="border-y border-[var(--color-line)] bg-base px-gutter py-section md:py-20">
           <div className="mx-auto max-w-[1560px]">
             <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,.55)]">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {d.tenants.map((logo, i) => (
                   <div
                     key={i}
-                    className="group flex aspect-[1.7] items-center justify-center border-b border-r border-black/10 p-5 transition-colors duration-300 hover:bg-prime-soft"
+                    className="group flex aspect-[1.7] items-center justify-center border-b border-r border-black/10 p-2 transition-colors md:p-5 duration-300 hover:bg-prime-soft"
                   >
                     <img
                       src={logo}
@@ -742,19 +741,19 @@ export default function PropertyDetailPage() {
 
       {/* ── Neighborhoods + map ──────────────────────────────── */}
       {d?.neighborhoods?.items?.length > 0 && (
-        <section data-band="light" className="border-t border-line bg-surface-alt px-gutter py-20 md:py-28">
+        <section data-band="light" className="border-t border-line bg-surface-alt px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{t.neighborhoodsLabel}</SectionTag>
-            <h2 className="mt-6 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]">
+            <h2 className="mt-3 font-display text-[1.6rem] font-bold leading-[1.12] tracking-[-0.02em] text-content md:mt-6 md:text-[3rem] md:leading-[1.1]">
               {d.neighborhoods.heading || t.neighborhoodsHeading}
             </h2>
             {d.neighborhoods.intro && (
-              <div className="mt-6 max-w-[68ch] font-body text-[16px] leading-[1.7] text-content/70">
+              <ReadMore lines={3} className="mt-3 max-w-[68ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7]">
                 <Prose text={d.neighborhoods.intro} />
-              </div>
+              </ReadMore>
             )}
 
-            <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+            <div className="mt-4 grid gap-4 md:mt-12 md:gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
               {/* Accordion */}
               <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
                 {d.neighborhoods.items.map((n, i) => {
@@ -764,10 +763,10 @@ export default function PropertyDetailPage() {
                       key={n.name}
                       type="button"
                       onClick={() => setOpenArea(open ? -1 : i)}
-                      className="flex w-full flex-col items-start gap-2 py-5 text-left"
+                      className="flex w-full flex-col items-start gap-1.5 py-3 text-left md:gap-2 md:py-5"
                     >
                       <span className="flex w-full items-center justify-between gap-4">
-                        <span className="font-display text-lg font-bold text-content">{n.name}</span>
+                        <span className="font-display text-[16px] font-bold text-content md:text-lg">{n.name}</span>
                         {/* accent, not the saffron this was: ember is gone from
                             the light system, and it is the only affordance
                             telling you the row opens. */}
@@ -789,8 +788,23 @@ export default function PropertyDetailPage() {
               </div>
 
               {/* Map */}
+              {/* Behind a button on a phone. An embedded map there is a third
+                  of a screen that also takes the thumb: a swipe that starts on
+                  it pans the map instead of moving the page. */}
+              {d.neighborhoods.mapQuery && !mapOpen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMapOpen(true)
+                    layoutChanged()
+                  }}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-content/20 px-5 font-body text-[14px] font-bold text-content transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+                >
+                  Show map
+                </button>
+              )}
               {d.neighborhoods.mapQuery && (
-                <div className="h-[300px] overflow-hidden rounded-2xl border border-[var(--color-line)] md:h-[380px]">
+                <div className={`h-[260px] overflow-hidden rounded-2xl border border-[var(--color-line)] md:h-[380px] ${mapOpen ? '' : 'max-md:hidden'}`}>
                   <iframe
                     title="Location map"
                     src={`https://www.google.com/maps?q=${encodeURIComponent(d.neighborhoods.mapQuery)}&output=embed`}
@@ -813,19 +827,19 @@ export default function PropertyDetailPage() {
 
       {/* ── Videos ───────────────────────────────────────────── */}
       {d?.videos?.length > 0 && (
-        <section id="video" data-band="light" className="scroll-mt-24 bg-base px-gutter py-20 md:py-28">
+        <section id="video" data-band="light" className="scroll-mt-24 bg-base px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{t.videosLabel}</SectionTag>
-            <h2 className="mt-6 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-content md:text-[3rem]">
+            <h2 className="mt-3 font-display text-[1.6rem] font-bold leading-[1.12] tracking-[-0.02em] text-content md:mt-6 md:text-[3rem] md:leading-[1.1]">
               {d.videosHeading || t.videosHeading}
             </h2>
-            <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="-mx-gutter mt-4 flex snap-x scroll-px-gutter gap-3 overflow-x-auto px-gutter md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0">
               {d.videos.map(
                 (v, i) =>
                   v.url && (
                     <div
                       key={i}
-                      className="relative aspect-video overflow-hidden rounded-2xl border border-[var(--color-line)] bg-surface-alt"
+                      className="relative aspect-video w-[78vw] shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--color-line)] bg-surface-alt only:w-full md:w-auto"
                     >
                       {/* A different photograph behind each, so two posters
                           side by side don't read as the same video twice. */}
@@ -848,19 +862,19 @@ export default function PropertyDetailPage() {
           FAQPage markup in usePropertyHead is built from this same list and
           must describe text a visitor (and a crawler) can actually find. */}
       {faqs.length > 0 && (
-        <section id="faq" data-band="light" className="scroll-mt-24 bg-base px-gutter py-20 md:py-28">
-          <div className="mx-auto grid max-w-[1560px] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-16">
+        <section id="faq" data-band="light" className="scroll-mt-24 bg-base px-gutter py-section md:py-28 max-md:[#video+&]:pt-0">
+          <div className="mx-auto grid max-w-[1560px] gap-4 md:gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-16">
             <div>
               <SectionTag>{t.faqLabel}</SectionTag>
-              <h2 className="mt-6 max-w-[20ch] text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]">
+              <h2 className="mt-3 max-w-[20ch] text-balance md:mt-6 font-display font-bold leading-[1.08] tracking-[-0.02em] text-content text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)]">
                 {d.faqHeading || t.faqHeading.replace('{name}', property.name)}
               </h2>
             </div>
             <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
               {faqs.map((f) => (
-                <details key={f.question} className="group py-5">
+                <details key={f.question} className="group py-3 md:py-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-                    <h3 className="font-display text-lg font-bold text-content">{f.question}</h3>
+                    <h3 className="font-display text-[16px] font-bold leading-snug text-content md:text-lg md:leading-7">{f.question}</h3>
                     <span aria-hidden className="text-accent transition-transform duration-300 group-open:rotate-45">
                       +
                     </span>
@@ -875,8 +889,8 @@ export default function PropertyDetailPage() {
 
       {/* Property highlights */}
       {d?.highlights?.heading && (
-        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter pb-8 pt-16 md:pb-10 md:pt-20">
-          <div className="mx-auto grid max-w-[1560px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-section md:pb-10 md:pt-20">
+          <div className="mx-auto grid max-w-[1560px] gap-5 md:gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <motion.div
               variants={stagger}
               initial="hidden"
@@ -891,7 +905,7 @@ export default function PropertyDetailPage() {
               </motion.div>
               <motion.h2
                 variants={rise}
-                className="mt-6 font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]"
+                className="mt-3 font-display font-bold leading-[1.08] tracking-[-0.02em] text-content text-[1.6rem] md:[font-size:clamp(1.9rem,3.4vw,3rem)] md:mt-6"
               >
                 {d.highlights.heading}
               </motion.h2>
@@ -899,17 +913,19 @@ export default function PropertyDetailPage() {
                 variants={rise}
                 // 48ch left the paragraph stopping at ~60% of its column on a
                 // wide screen; from lg the column is wide enough to carry more.
-                className="mt-6 max-w-[48ch] font-body text-[16px] leading-[1.7] text-content/70 lg:max-w-[72ch]"
+                className="mt-3 max-w-[48ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7] lg:max-w-[72ch]"
               >
-                <Prose text={d.highlights.body} />
+                <ReadMore lines={4}>
+                  <Prose text={d.highlights.body} />
+                </ReadMore>
               </motion.div>
               {d.highlights.bigStats?.length > 0 && (
-                <motion.div variants={rise} className="mt-10 flex flex-wrap gap-12">
+                <motion.div variants={rise} className="mt-4 flex flex-wrap gap-x-8 gap-y-4 md:mt-10 md:gap-12">
                   {d.highlights.bigStats.map((s, i) => (
                     <div key={`${s.label ?? ''}-${i}`} className="flex flex-col gap-1.5">
                       <CountUp
                         value={s.value}
-                        className="numeral text-[2.4rem] leading-none text-content"
+                        className="numeral text-[1.6rem] leading-none text-content md:text-[2.4rem]"
                       />
                       <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                         {s.label}
@@ -938,17 +954,17 @@ export default function PropertyDetailPage() {
           The label is an eyebrow, not a heading: the strip is a way out, not
           a section of this page's argument. */}
       {d?.related?.links?.some((link) => link?.href && link?.label) && (
-        <section data-band="light" className="bg-base px-gutter py-14 md:py-16">
+        <section data-band="light" className="bg-base px-gutter py-section md:py-16">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{d.related.label || 'More from this development'}</SectionTag>
-            <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid grid-cols-1 gap-2 md:mt-8 md:gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {d.related.links
                 .filter((link) => link?.href && link?.label)
                 .map((link) => (
                   <li key={link.href}>
                     <Link
                       to={link.href}
-                      className="group flex h-full items-center justify-between gap-4 rounded-panel bg-surface p-5 ring-1 ring-inset ring-line transition-[box-shadow,translate,--tw-ring-color] duration-300 ease-brand hover:-translate-y-0.5 hover:ring-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      className="group flex h-full items-center justify-between gap-4 rounded-panel bg-surface px-5 py-3.5 ring-1 md:p-5 ring-inset ring-line transition-[box-shadow,translate,--tw-ring-color] duration-300 ease-brand hover:-translate-y-0.5 hover:ring-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
                       <span className="min-w-0">
                         <span className="block font-display text-lg font-bold tracking-[-0.01em] text-content transition-colors duration-300 group-hover:text-accent">

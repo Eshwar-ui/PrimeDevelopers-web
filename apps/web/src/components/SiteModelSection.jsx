@@ -25,7 +25,7 @@ import { scrollToElement } from '../lib/scrollToElement'
 // unit, model, details) is in view at once with nothing to scroll past. The
 // floor keeps it usable on a short window. Below `lg` the plan is a fixed
 // height, tall enough that the picker over its top leaves room for the model.
-const PLAN_HEIGHT = 'h-[440px] sm:h-[460px] md:h-[500px] lg:h-[max(30rem,calc(100dvh-9rem))]'
+const PLAN_HEIGHT = 'h-[380px] sm:h-[460px] md:h-[500px] lg:h-[max(30rem,calc(100dvh-9rem))]'
 
 // Where the picker sits over the plan: on one line with the viewer's own 2D/3D
 // button, which owns the top-left corner. That button is a bare icon on a

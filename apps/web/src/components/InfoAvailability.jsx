@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CaretDown, CaretRight, X } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
 import { NO_FILTERS, filterAvailability, filterOptions, statusCounts, statusMeta } from '../lib/infoAvailability'
+import { PHONE } from '../lib/readingMode'
 import { unitTitle } from '../lib/unitPage'
 
 // The body of the info page's Availability band: the property's totals, two
@@ -12,7 +13,8 @@ import { unitTitle } from '../lib/unitPage'
 // A building is a disclosure rather than a block that is always open. Leander
 // has eighty-one units and this band stands in front of the site plan; closed,
 // ten buildings are ten lines that already say how much of each is free. One is
-// open on arrival so the rows are never a surprise, and choosing a filter opens
+// open on arrival so the rows are never a surprise — except on a phone, where one
+// building can be twenty rows and pushes the other nine off the screen. Choosing a filter opens
 // every building it leaves, because the rows are then what was asked for.
 
 const NOUN = { units: ['unit', 'units'], lots: ['lot', 'lots'] }
@@ -26,6 +28,7 @@ export default function InfoAvailability({ data }) {
   // with every change of filter, which is a new list.
   const [toggled, setToggled] = useState({})
   const [allLots, setAllLots] = useState(false)
+  const [phone] = useState(() => window.matchMedia(PHONE).matches)
   const filterRow = useRef(null)
 
   const { groups, shown } = useMemo(() => filterAvailability(data, filters), [data, filters])
@@ -41,26 +44,26 @@ export default function InfoAvailability({ data }) {
   }
 
   const first = (groups.find((g) => g.count.available > 0) ?? groups[0])?.key
-  const isOpen = (key) => toggled[key] ?? (filtered || key === first)
+  const isOpen = (key) => toggled[key] ?? (filtered || (key === first && (!phone || groups.length === 1)))
   const allOpen = groups.every((g) => isOpen(g.key))
 
   const totals = [{ value: 'total', label: `Total ${many}`, count: data.count.total }, ...statusCounts(data.count)]
 
   return (
-    <div className="mt-10">
-      <dl className="flex flex-wrap gap-x-8 gap-y-6 border-t border-[var(--color-line)] pt-8 sm:gap-x-14">
+    <div className="mt-4 md:mt-10">
+      <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--color-line)] pt-3 md:gap-x-14 md:gap-y-6 md:pt-8">
         {totals.map((t) => (
           <div key={t.value} className="flex flex-col-reverse">
-            <dt className="mt-2 flex items-center gap-2 font-body text-[13px] text-content/70">
+            <dt className="flex items-center gap-1.5 font-body text-[12px] text-content/70 md:mt-2 md:gap-2 md:text-[13px]">
               {t.swatch && <span aria-hidden className={`size-2 rounded-full ${t.swatch}`} />}
               {t.label}
             </dt>
-            <dd className="numeral font-display font-bold text-content [font-size:clamp(1.6rem,2.2vw,2.25rem)]">{t.count}</dd>
+            <dd className="numeral font-display text-[1.35rem] font-bold text-content md:[font-size:clamp(1.6rem,2.2vw,2.25rem)]">{t.count}</dd>
           </div>
         ))}
       </dl>
 
-      <div ref={filterRow} role="group" aria-label={`Filter ${many}`} className="mt-10 flex flex-wrap items-center gap-3">
+      <div ref={filterRow} role="group" aria-label={`Filter ${many}`} className="mt-4 flex flex-wrap items-center gap-2 md:mt-10 md:gap-3">
         <Filter
           label="Status"
           any="Any status"
@@ -94,7 +97,7 @@ export default function InfoAvailability({ data }) {
         )}
       </div>
 
-      <div className="mt-6 flex min-h-11 items-center justify-between gap-4">
+      <div className="mt-1 flex min-h-11 items-center justify-between gap-4 md:mt-6">
         <p aria-live="polite" className="font-body text-[14px] text-content/70">
           {filtered ? (
             <>
@@ -116,7 +119,7 @@ export default function InfoAvailability({ data }) {
       </div>
 
       {groups.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-[var(--color-line)] bg-surface px-5 py-6 font-body text-[15px] text-content/70">
+        <p className="mt-3 rounded-2xl border border-[var(--color-line)] bg-surface px-5 py-4 md:py-6 font-body text-[15px] text-content/70">
           No {many} match both filters.
         </p>
       ) : data.kind === 'lots' ? (
@@ -127,7 +130,7 @@ export default function InfoAvailability({ data }) {
           onShowAll={() => setAllLots(true)}
         />
       ) : (
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul className="mt-1 flex flex-col gap-2 md:mt-3 md:gap-3">
           {groups.map((g) => (
             <li key={g.key}>
               <Building
@@ -149,7 +152,7 @@ export default function InfoAvailability({ data }) {
 function Filter({ label, any, value, options, onChange }) {
   const chosen = options.find((o) => o.value === value)
   return (
-    <div className="w-full min-w-0 sm:w-56">
+    <div className="min-w-0 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] md:w-56">
       <CustomSelect
         // The control's name covers its text for a screen reader, so the name carries the choice.
         label={`${label}: ${chosen?.label ?? any}`}
@@ -164,8 +167,8 @@ function Filter({ label, any, value, options, onChange }) {
   )
 }
 
-const HEAD = 'px-3 py-3 font-body text-[12px] font-bold text-content/70 first:pl-4 last:pr-4 md:px-4 md:first:pl-6 md:last:pr-6'
-const CELL = 'px-3 py-3 align-top font-body text-[14px] leading-6 tabular-nums text-content/80 last:pr-4 md:px-4 md:text-[15px] md:last:pr-6'
+const HEAD = 'px-3 py-1.5 md:py-3 font-body text-[12px] font-bold text-content/70 first:pl-4 last:pr-4 md:px-4 md:first:pl-6 md:last:pr-6'
+const CELL = 'px-3 py-1.5 md:py-3 align-top font-body text-[14px] leading-6 tabular-nums text-content/80 last:pr-4 md:px-4 md:text-[15px] md:last:pr-6'
 const ROW = 'border-t border-[var(--color-line)]'
 
 /** A missing value: a dash to look at, words to listen to. */
@@ -214,10 +217,10 @@ function Building({ group, has, noun, open, onToggle }) {
           aria-expanded={open}
           aria-controls={id}
           onClick={onToggle}
-          className="group flex min-h-16 w-full items-center gap-4 rounded-2xl px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:px-6"
+          className="group flex min-h-12 w-full items-center gap-4 rounded-2xl px-4 py-2 md:min-h-16 md:py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:px-6"
         >
           <span className="flex min-w-0 flex-1 flex-col gap-x-5 gap-y-0.5 sm:flex-row sm:items-baseline">
-            <span className="font-display text-[17px] font-bold text-content transition-colors duration-200 group-hover:text-accent sm:w-36 sm:shrink-0">
+            <span className="font-display text-[16px] font-bold text-content md:text-[17px] transition-colors duration-200 group-hover:text-accent sm:w-36 sm:shrink-0">
               {label}
             </span>
             <span className="font-body text-[14px] tabular-nums text-content/70">
@@ -275,7 +278,7 @@ function Building({ group, has, noun, open, onToggle }) {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.key} className={ROW}>
-                  <th scope="row" className="py-0.5 pl-4 pr-2 align-top font-normal md:pl-6">
+                  <th scope="row" className="pl-4 pr-2 md:py-0.5 align-top font-normal md:pl-6">
                     <UnitName row={row} building={label} />
                     {row.count > 1 && (
                       <span className="-mt-1.5 block pb-2 font-body text-[13px] text-content/60">
@@ -321,12 +324,12 @@ function Building({ group, has, noun, open, onToggle }) {
 function UnitName({ row, building }) {
   const name = row.label || 'No number'
   const type = 'font-display text-[15px] font-bold tabular-nums'
-  if (!row.href) return <span className={`block py-2.5 leading-6 ${type} text-content`}>{name}</span>
+  if (!row.href) return <span className={`block py-1.5 leading-6 md:py-2.5 ${type} text-content`}>{name}</span>
   return (
     <Link
       to={row.href}
       aria-label={`${unitTitle(row.label)}, ${building}: details`}
-      className={`group/unit inline-flex items-start gap-1.5 rounded-md py-2.5 leading-6 ${type} text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+      className={`group/unit inline-flex items-start gap-1.5 rounded-md py-1.5 max-md:min-h-11 md:py-2.5 leading-6 ${type} text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
     >
       <span className="underline-offset-4 group-hover/unit:underline">{name}</span>
       <CaretRight aria-hidden weight="bold" className="mt-1.5 size-3 shrink-0" />

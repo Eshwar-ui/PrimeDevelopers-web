@@ -42,7 +42,7 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
 
   return (
     <div className="md:hidden">
-      <div className="mb-6">
+      <div className="mb-3">
         <h2
           className="text-balance font-display font-bold leading-[1.1] tracking-[-0.02em] text-content"
           style={{ fontSize: 'clamp(1.6rem, 8vw, 2.4rem)' }}
@@ -50,7 +50,7 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
           {renderEmphasis(heading, 'text-ember')}
         </h2>
         {paragraph && (
-          <p className="mt-4 max-w-[46ch] font-body text-[14px] leading-[1.7] text-content/55">
+          <p className="mt-1.5 max-w-[46ch] font-body text-[14px] leading-[1.5] text-content/55">
             {paragraph}
           </p>
         )}
@@ -66,7 +66,7 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.985 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative block aspect-[1.18] overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group relative block aspect-[16/10] overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label={`View ${property.name}`}
           >
             <img
@@ -113,7 +113,7 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-4">
+      <div className="mt-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a property">
           {tiles.map((item, index) => (
             <button

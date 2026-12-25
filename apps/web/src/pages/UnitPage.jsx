@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowSquareOut } from '@phosphor-icons/react'
 import { useProperties, useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
+import ReadMore from '../components/ReadMore'
+import { usePhoneLimit } from '../hooks/usePhoneLimit'
 import { useSectionNav } from '../hooks/useSectionNav'
 import { lenis } from '../hooks/useSmoothScroll'
 import { capStatus } from '../lib/capListings'
@@ -39,7 +41,7 @@ const SECTIONS = [
 
 const NEARBY_LIMIT = 4
 
-const H2 = 'text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-content [font-size:clamp(1.9rem,3.4vw,3rem)]'
+const H2 = 'text-balance font-display font-bold leading-[1.08] tracking-[-0.02em] text-[1.6rem] text-content md:[font-size:clamp(1.9rem,3.4vw,3rem)]'
 const TEXT_LINK =
   'inline-flex min-h-11 items-center gap-2 font-body text-[14px] font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent'
 
@@ -170,19 +172,19 @@ export default function UnitPage() {
       <PropertyDetailNav key={`${building.building}/${unit.label}`} property={property} sections={SECTIONS} label="Unit details" />
 
       {/* ── Overview ─────────────────────────────────────────── */}
-      <section id="overview" data-band="light" className="scroll-mt-24 bg-base px-gutter py-16 md:py-24">
+      <section id="overview" data-band="light" className="scroll-mt-24 bg-base px-gutter py-section md:py-24">
         <motion.div
           variants={stagger}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="mx-auto max-w-[1560px] rounded-panel bg-surface-alt px-6 py-10 sm:px-10 md:px-12 md:py-14"
+          className="mx-auto max-w-[1560px] rounded-panel bg-surface-alt px-4 py-5 sm:px-10 md:px-12 md:py-14"
         >
-          <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] lg:items-start">
+          <div className="grid gap-x-16 gap-y-5 md:gap-y-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] lg:items-start">
             <motion.div variants={rise} className="min-w-0">
               <SectionTag>Overview</SectionTag>
-              <h2 className={`mt-4 max-w-[16ch] ${H2}`}>{title} <span className="whitespace-nowrap">at a glance</span></h2>
-              <p className="mt-6 max-w-[52ch] font-body text-[17px] leading-[1.75] text-content/70">
+              <h2 className={`mt-2 md:mt-4 max-w-[16ch] max-md:max-w-none ${H2}`}>{title} <span className="whitespace-nowrap">at a glance</span></h2>
+              <p className="mt-2.5 max-w-[52ch] font-body text-[15px] leading-[1.55] md:mt-6 md:text-[17px] md:leading-[1.75] text-content/70">
                 {building.building} at{' '}
                 <Link to={propertyHref} className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
                   {name}
@@ -197,7 +199,7 @@ export default function UnitPage() {
               )}
 
               {offer && (
-                <div className="mt-7 max-w-md rounded-2xl border border-accent/35 bg-accent/[0.06] px-5 py-4">
+                <div className="mt-3 max-w-md rounded-2xl md:mt-7 border border-accent/35 bg-accent/[0.06] px-5 py-4">
                   <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-accent">Current offer</p>
                   <p className="mt-1.5 whitespace-pre-line font-body text-[15px] leading-relaxed text-content/80">{offer}</p>
                 </div>
@@ -206,7 +208,7 @@ export default function UnitPage() {
               {capDeal && (
                 <Link
                   to={`/cap-properties/${capDeal.slug}`}
-                  className="mt-7 flex max-w-md items-center justify-between gap-4 rounded-2xl border border-ember/50 bg-ember/10 px-5 py-4 font-body text-[15px] text-content transition-colors hover:border-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="mt-3 flex max-w-md items-center md:mt-7 justify-between gap-4 rounded-2xl border border-ember/50 bg-ember/10 px-5 py-4 font-body text-[15px] text-content transition-colors hover:border-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span>
                     <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
@@ -222,7 +224,7 @@ export default function UnitPage() {
             {/* CSS columns, not a grid: the groups are two to six rows long
                 depending on the record, and a grid leaves a hole beside the
                 short ones. */}
-            <motion.div variants={rise} className="-mb-10 min-w-0 gap-x-12 sm:columns-2">
+            <motion.div variants={rise} className="-mb-4 min-w-0 gap-x-12 sm:columns-2 md:-mb-10">
               {unitFactGroups(property, building, unit).map((group) => (
                 <FactGroup key={group.title} {...group} />
               ))}
@@ -245,7 +247,7 @@ export default function UnitPage() {
           {canEnquire && (
             <motion.div
               variants={rise}
-              className="mt-12 flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between md:pt-10"
+              className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row md:mt-12 md:gap-6 sm:items-center sm:justify-between md:pt-10"
             >
               <p className="max-w-[46ch] font-body text-[16px] leading-relaxed text-content/70">
                 Ask us about {title}: pricing, terms, or a time to see it.
@@ -262,18 +264,18 @@ export default function UnitPage() {
 
       {/* ── What else is free ────────────────────────────────── */}
       {nearby.length > 0 && (
-        <section id="nearby" data-band="light" className="scroll-mt-24 bg-base px-gutter py-16 md:py-24">
+        <section id="nearby" data-band="light" className="scroll-mt-24 bg-base px-gutter py-section md:py-24">
           <div className="mx-auto max-w-[1560px]">
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
               <div>
                 <SectionTag>Available units</SectionTag>
-                <h2 className={`mt-6 max-w-[22ch] ${H2}`}>{isTenanted ? `Available now at ${name}` : `More space at ${name}`}</h2>
+                <h2 className={`mt-2 md:mt-6 max-w-[22ch] ${H2}`}>{isTenanted ? `Available now at ${name}` : `More space at ${name}`}</h2>
               </div>
               <Link to={propertyHref} className={TEXT_LINK}>
                 See every unit →
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-10 md:gap-5 xl:grid-cols-4">
               {nearby.map((item, i) => (
                 <UnitCard
                   key={`${item.buildingLabel}/${item.unit.label}`}
@@ -291,16 +293,16 @@ export default function UnitPage() {
 
       {/* ── The property's highlights ────────────────────────── */}
       {d.highlights?.heading && (
-        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-24">
-          <div className="mx-auto grid max-w-[1560px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <section id="spaces" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-24">
+          <div className="mx-auto grid max-w-[1560px] gap-4 md:gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <motion.div variants={rise} initial="hidden" whileInView="show" viewport={inViewOnce}>
               {/* Named for the property: these are its features, not claims
                   about this one unit. */}
               <SectionTag>About {name}</SectionTag>
-              <h2 className={`mt-6 ${H2}`}>{d.highlights.heading}</h2>
-              <div className="mt-6 max-w-[48ch] font-body text-[16px] leading-[1.7] text-content/70 lg:max-w-[72ch]">
+              <h2 className={`mt-2 md:mt-6 ${H2}`}>{d.highlights.heading}</h2>
+              <ReadMore lines={4} className="mt-2.5 max-w-[48ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-6 md:leading-[1.7] lg:max-w-[72ch]">
                 <Prose text={d.highlights.body} />
-              </div>
+              </ReadMore>
               <PrimePill
                 href={propertyHref}
                 onClick={(event) => {
@@ -308,7 +310,7 @@ export default function UnitPage() {
                   go(propertyHref)
                 }}
                 variant="outline"
-                className="mt-8"
+                className="mt-4 md:mt-8"
               >
                 View the property
               </PrimePill>
@@ -328,11 +330,11 @@ export default function UnitPage() {
 /** One group of facts as ruled rows, term left and value right. */
 function FactGroup({ title, rows, children }) {
   return (
-    <div className="mb-10 min-w-0 break-inside-avoid">
-      <h3 className="font-display text-[1.15rem] font-bold tracking-[-0.01em] text-content">{title}</h3>
-      <dl className="mt-3 border-t border-line">
+    <div className="mb-4 min-w-0 break-inside-avoid md:mb-10">
+      <h3 className="font-display text-[1rem] font-bold tracking-[-0.01em] text-content md:text-[1.15rem]">{title}</h3>
+      <dl className="mt-1.5 border-t border-line md:mt-3">
         {rows.map(([term, value]) => (
-          <div key={term} className="flex items-baseline justify-between gap-6 border-b border-line py-3">
+          <div key={term} className="flex items-baseline justify-between gap-6 border-b border-line py-1.5 md:py-3">
             <dt className="shrink-0 font-body text-[14px] text-content/65">{term}</dt>
             <dd className="min-w-0 break-words text-right font-body text-[15px] font-bold tabular-nums text-content">{value}</dd>
           </div>
@@ -356,19 +358,20 @@ function BuildingSection({ property, building, unit, title }) {
   const kind = useMemo(() => unitPlanKind(property, building, unit), [property, building, unit])
   const home = useMemo(() => ({ building: building.building, unit: unit.label }), [building, unit])
   const units = getUnits(building)
+  const rows = usePhoneLimit(units.length, 6, 'units')
   if (!kind && units.length < 2) return null
 
   const marked = kind === 'unit' || (kind === 'sheet' && unit.x != null && unit.y != null)
   const key = `${property.slug}/${home.building}/${home.unit}`
 
   return (
-    <section id="floor-plans" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-16 md:py-24">
+    <section id="floor-plans" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-24">
       <div className="mx-auto max-w-[1560px]">
         <SectionTag>{building.building}</SectionTag>
-        <h2 className={`mt-6 max-w-[24ch] ${H2}`}>{marked ? `Where ${title} sits` : `Inside ${building.building}`}</h2>
+        <h2 className={`mt-2 md:mt-6 max-w-[24ch] ${H2}`}>{marked ? `Where ${title} sits` : `Inside ${building.building}`}</h2>
 
         {kind && (
-          <div className="mt-10">
+          <div className="mt-4 md:mt-10">
             {kind === 'sheet' ? (
               <FloorPlanSection key={key} building={building} propertyId={property.id} offer={property.detail?.offer} home={unit.label} />
             ) : (
@@ -386,18 +389,25 @@ function BuildingSection({ property, building, unit, title }) {
           </div>
         )}
 
-        <h3 className="mt-12 font-display text-[1.15rem] font-bold tracking-[-0.01em] text-content">Every unit in {building.building}</h3>
+        <h3 className="mt-5 font-display text-[1.05rem] md:mt-12 md:text-[1.15rem] font-bold tracking-[-0.01em] text-content">Every unit in {building.building}</h3>
         <ul className="mt-3 border-t border-line lg:columns-2 lg:gap-16">
-          {units.map((u) => (
-            <UnitRow key={`${u.label}-${u.index}`} href={unitPath(property.slug, building.building, u.label)} unit={u} current={u.index === unit.index} />
+          {units.map((u, i) => (
+            <UnitRow
+              key={`${u.label}-${u.index}`}
+              className={u.index === unit.index ? '' : rows.item(i)}
+              href={unitPath(property.slug, building.building, u.label)}
+              unit={u}
+              current={u.index === unit.index}
+            />
           ))}
         </ul>
+        {rows.button}
       </div>
     </section>
   )
 }
 
-function UnitRow({ unit, href, current }) {
+function UnitRow({ unit, href, current, className = '' }) {
   const meta = unitStatusMeta(unit.status)
   const area = formatArea(unit.size)
   const body = (
@@ -413,9 +423,9 @@ function UnitRow({ unit, href, current }) {
       </span>
     </>
   )
-  const row = 'flex min-h-14 items-center justify-between gap-4 py-3 font-body text-[15px] text-content'
+  const row = 'flex min-h-11 items-center justify-between gap-4 py-1.5 font-body md:min-h-14 md:py-3 text-[15px] text-content'
   return (
-    <li className="break-inside-avoid border-b border-line">
+    <li className={`break-inside-avoid border-b border-line ${className}`}>
       {current ? (
         <div aria-current="page" className={row}>
           {body}
@@ -437,23 +447,23 @@ function LocationSection({ property, name }) {
   const areas = (neighborhoods?.items ?? []).filter((area) => area?.name)
 
   return (
-    <section id="location" data-band="light" className="scroll-mt-24 bg-base px-gutter py-16 md:py-24">
-      <div className="mx-auto grid max-w-[1560px] grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
+    <section id="location" data-band="light" className="scroll-mt-24 bg-base px-gutter py-section md:py-24">
+      <div className="mx-auto grid max-w-[1560px] grid-cols-1 gap-4 md:gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="min-w-0">
           <SectionTag>Location</SectionTag>
-          <h2 className={`mt-6 max-w-[22ch] ${H2}`}>{location?.heading || `Find ${name}`}</h2>
-          {property.address && <p className="mt-5 font-body text-[17px] font-bold text-content">{property.address}</p>}
+          <h2 className={`mt-2 md:mt-6 max-w-[22ch] ${H2}`}>{location?.heading || `Find ${name}`}</h2>
+          {property.address && <p className="mt-2 font-body text-[15px] font-bold md:mt-5 md:text-[17px] text-content">{property.address}</p>}
           {location?.body && (
-            <div className="mt-4 max-w-[62ch] font-body text-[16px] leading-[1.7] text-content/70">
+            <ReadMore lines={4} className="mt-2 max-w-[62ch] font-body text-[16px] leading-[1.6] text-content/70 md:mt-4 md:leading-[1.7]">
               <Prose text={location.body} />
-            </div>
+            </ReadMore>
           )}
           {areas.length > 0 && (
-            <ul className="mt-8 border-t border-line">
+            <ul className="mt-4 border-t border-line md:mt-8">
               {areas.map((area) => (
-                <li key={area.name} className="border-b border-line py-4">
-                  <span className="font-display text-[1.05rem] font-bold text-content">{area.name}</span>
-                  {area.note && <span className="mt-1 block max-w-[60ch] font-body text-[15px] leading-relaxed text-content/70">{area.note}</span>}
+                <li key={area.name} className="border-b border-line py-2 md:py-4">
+                  <span className="font-display text-[1rem] font-bold text-content md:text-[1.05rem]">{area.name}</span>
+                  {area.note && <span className="mt-0.5 block max-w-[60ch] font-body text-[14px] leading-normal text-content/70 max-md:line-clamp-2 md:mt-1 md:text-[15px] md:leading-relaxed">{area.note}</span>}
                 </li>
               ))}
             </ul>
@@ -463,7 +473,7 @@ function LocationSection({ property, name }) {
         <div className="flex min-w-0 flex-col">
           {/* Treated as the property page treats it: desaturated on the light
               ground, inverted in dark mode, where Google offers no dark map. */}
-          <div className="h-[300px] overflow-hidden rounded-2xl border border-line md:h-[420px] lg:h-auto lg:min-h-[420px] lg:flex-1">
+          <div className="h-[190px] overflow-hidden rounded-2xl border border-line md:h-[420px] lg:h-auto lg:min-h-[420px] lg:flex-1">
             <iframe
               title={`Map of ${name}`}
               src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}

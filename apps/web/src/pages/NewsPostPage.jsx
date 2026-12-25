@@ -181,7 +181,7 @@ export default function NewsPostPage() {
       <motion.div aria-hidden style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-accent" />
 
       {/* ── header ───────────────────────────────────────────── */}
-      <header data-band="light" className="px-gutter pb-12 pt-32 md:pb-16 md:pt-40">
+      <header data-band="light" className="px-gutter pb-5 pt-20 md:pb-16 md:pt-40">
         <div className="mx-auto max-w-[1200px]">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-body text-[13px] text-content/55">
             <Link to="/news" className="group inline-flex min-h-11 items-center gap-2 font-semibold transition-colors hover:text-accent">
@@ -192,15 +192,15 @@ export default function NewsPostPage() {
             <span className="font-semibold text-accent">{post.category}</span>
           </nav>
 
-          <h1 className="mt-6 max-w-[22ch] text-balance font-display text-[clamp(2.1rem,4.6vw,3.9rem)] font-bold leading-[1.04] tracking-[-0.035em] text-content">
+          <h1 className="mt-1 max-w-[22ch] text-balance font-display text-[1.85rem] md:mt-6 md:text-[clamp(2.1rem,4.6vw,3.9rem)] font-bold leading-[1.04] tracking-[-0.035em] text-content">
             {post.title}
           </h1>
 
           {post.excerpt && (
-            <p className="mt-6 max-w-[60ch] font-body text-[clamp(1.05rem,1.6vw,1.25rem)] leading-[1.65] text-content/65">{post.excerpt}</p>
+            <p className="mt-3 max-w-[60ch] font-body text-[16px] leading-[1.55] md:mt-6 md:text-[clamp(1.05rem,1.6vw,1.25rem)] md:leading-[1.65] text-content/65">{post.excerpt}</p>
           )}
 
-          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-line pt-7">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 md:mt-9 md:gap-y-4 md:pt-7">
             <div className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/12 font-body text-[13px] font-bold text-accent">
                 {initials}
@@ -245,12 +245,12 @@ export default function NewsPostPage() {
       )}
 
       {/* ── body ─────────────────────────────────────────────── */}
-      <section data-band="light" className="px-gutter pb-20 pt-14 md:pb-28 md:pt-20">
+      <section data-band="light" className="px-gutter pb-section pt-6 md:pb-28 md:pt-20">
         <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-20">
           <div className="min-w-0 max-w-[70ch]">
             <Markdown blocks={blocks} />
 
-            <div className="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-8">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 md:mt-16 md:gap-5 md:pt-8">
               <p className="font-body text-[12px] font-bold uppercase tracking-[0.14em] text-content/50">Share this article</p>
               <ShareLinks title={post.title} />
             </div>
@@ -294,14 +294,14 @@ export default function NewsPostPage() {
       </section>
 
       {/* ── call to action ───────────────────────────────────── */}
-      <section data-band="light" className="px-gutter pb-20 md:pb-28">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 rounded-frame border border-accent/25 bg-surface-alt p-7 md:flex-row md:items-center md:justify-between md:p-12">
+      <section data-band="light" className="px-gutter pb-section md:pb-28">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 rounded-frame border border-accent/25 bg-surface-alt p-5 md:gap-8 md:flex-row md:items-center md:justify-between md:p-12">
           <div className="max-w-[36rem]">
             <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Talk to the team</p>
-            <h2 className="mt-3 text-balance font-display text-[clamp(1.5rem,2.6vw,2.2rem)] font-bold leading-[1.1] tracking-[-0.025em] text-content">
+            <h2 className="mt-1.5 text-balance font-display text-[1.3rem] md:mt-3 md:text-[clamp(1.5rem,2.6vw,2.2rem)] font-bold leading-[1.1] tracking-[-0.025em] text-content">
               Questions about something in this article?
             </h2>
-            <p className="mt-3 font-body text-[15px] leading-relaxed text-content/62">
+            <p className="mt-1.5 font-body text-[15px] leading-normal text-content/62 md:mt-3 md:leading-relaxed">
               Our team can walk you through current properties and opportunities across Central Texas.
             </p>
           </div>
@@ -319,7 +319,7 @@ export default function NewsPostPage() {
 
       {/* ── more from the journal ────────────────────────────── */}
       {related.length > 0 && (
-        <section data-band="light" className="border-t border-line bg-base px-gutter py-20 md:py-28">
+        <section data-band="light" className="border-t border-line bg-base px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1200px]">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="font-display text-[clamp(1.6rem,2.8vw,2.4rem)] font-bold leading-[1.08] tracking-[-0.03em] text-content">More from the journal</h2>
@@ -327,7 +327,7 @@ export default function NewsPostPage() {
                 All articles <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 md:mt-10 md:gap-5 md:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <NewsCard key={p.slug} post={p} />
               ))}

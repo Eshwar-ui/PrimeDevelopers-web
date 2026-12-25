@@ -65,7 +65,8 @@ export default function ContactPage() {
 
   return (
     <div
-      data-band="light"
+      // Dark in both themes, so the header over it is the light one.
+      data-band="dark"
       // This page forces the dark role tokens on regardless of theme, and it did
       // it with the literal hexes those tokens happened to hold — so it silently
       // kept the old palette the moment the tokens moved. Pointed at the tokens
@@ -74,7 +75,7 @@ export default function ContactPage() {
     >
       <section
         id="contact-hero"
-        className="relative min-h-[520px] overflow-hidden bg-carbon px-6 pb-28 pt-32 text-center text-white md:min-h-[590px] md:pb-32 md:pt-36"
+        className="relative overflow-hidden bg-carbon px-6 pb-20 pt-24 text-center text-white md:min-h-[590px] md:pb-32 md:pt-36"
       >
         {heroImage && (
           <img
@@ -88,14 +89,16 @@ export default function ContactPage() {
         <motion.div variants={stagger} initial="hidden" animate="show" className="relative mx-auto max-w-[1200px]">
           <motion.h1
             variants={rise}
-            className="font-display font-bold leading-[1.06] tracking-[-0.035em] [font-size:clamp(2.35rem,3.8vw,3.75rem)]"
+            className="font-display font-bold leading-[1.06] tracking-[-0.035em] text-[1.9rem] md:[font-size:clamp(2.35rem,3.8vw,3.75rem)]"
           >
             {renderEmphasis(c.heroHeading)}
           </motion.h1>
-          <motion.p variants={rise} className="mx-auto mt-5 max-w-[660px] font-body text-[17px] leading-[1.55] text-white/80 md:text-[19px]">
+          <motion.p variants={rise} className="mx-auto mt-3 max-w-[660px] font-body text-[15px] leading-[1.55] md:mt-5 text-white/80 md:text-[19px]">
             {c.heroParagraph}
           </motion.p>
-          <motion.div variants={rise} className="mt-10">
+          {/* The second heading waits for `md`. On a phone it said again what
+              the form directly under it says, and the card overlapped it. */}
+          <motion.div variants={rise} className="hidden md:mt-10 md:block">
             <span className="font-body text-[12px] font-bold uppercase tracking-[0.18em] text-accent-soft">
               {c.heroEyebrow}
             </span>
@@ -106,8 +109,8 @@ export default function ContactPage() {
         </motion.div>
       </section>
 
-      <section className="relative px-6 pb-20 md:px-12 md:pb-28">
-        <div className="mx-auto -mt-28 max-w-[1100px]">
+      <section className="relative px-6 pb-section md:px-12 md:pb-28">
+        <div className="mx-auto -mt-14 max-w-[1100px] md:-mt-28">
           <QuoteForm
             source={source}
             eyebrow={c.formEyebrow}
@@ -123,23 +126,23 @@ export default function ContactPage() {
             }}
           />
 
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mt-3 grid gap-2 md:mt-12 md:gap-4 md:grid-cols-3">
             {contactCards.map((card) => {
               const content = (
                 <>
                   <span className="text-accent"><ContactIcon type={card.type} /></span>
                   <span className="min-w-0">
-                    <strong className="block font-display text-[1.35rem] font-bold tracking-[-0.02em]">{card.title}</strong>
-                    <span className="mt-1 block break-words font-body text-[15px] text-content/65">{card.value}</span>
+                    <strong className="block font-display text-[1rem] font-bold tracking-[-0.02em] md:text-[1.35rem]">{card.title}</strong>
+                    <span className="block break-words font-body text-[14px] md:mt-1 md:text-[15px] text-content/65">{card.value}</span>
                   </span>
                 </>
               )
               return card.href ? (
-                <a key={card.type} href={card.href} className="flex min-h-24 items-center gap-5 rounded-2xl border border-accent/55 px-7 py-5 transition-colors hover:bg-accent/5">
+                <a key={card.type} href={card.href} className="flex min-h-14 items-center gap-4 rounded-2xl border border-accent/55 px-4 py-2 md:min-h-24 md:gap-5 md:px-7 md:py-5 transition-colors hover:bg-accent/5">
                   {content}
                 </a>
               ) : (
-                <div key={card.type} className="flex min-h-24 items-center gap-5 rounded-2xl border border-accent/55 px-7 py-5">
+                <div key={card.type} className="flex min-h-14 items-center gap-4 rounded-2xl border border-accent/55 px-4 py-2 md:min-h-24 md:gap-5 md:px-7 md:py-5">
                   {content}
                 </div>
               )
@@ -147,7 +150,7 @@ export default function ContactPage() {
           </div>
 
           {socials.length > 0 && (
-            <ul className="mt-6 flex flex-wrap items-center gap-2.5">
+            <ul className="mt-3 flex flex-wrap items-center gap-2.5 md:mt-6">
               {socials.map((s) => (
                 <li key={`${s.href}|${s.label}`}>
                   <a
@@ -166,17 +169,17 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="px-6 pb-28 pt-8 md:px-12 md:pb-36 md:pt-12">
-        <div className="mx-auto grid max-w-[1100px] gap-10 lg:grid-cols-[280px_1fr] lg:items-center lg:gap-16">
+      <section className="px-6 pb-section md:px-12 md:pb-36 md:pt-12">
+        <div className="mx-auto grid max-w-[1100px] gap-4 md:gap-10 lg:grid-cols-[280px_1fr] lg:items-center lg:gap-16">
           <div>
             <span className="font-body text-[12px] font-bold uppercase tracking-[0.18em] text-accent">{c.mapEyebrow}</span>
-            <h2 className="mt-4 max-w-[13ch] font-display text-[clamp(2rem,3.2vw,3rem)] font-bold leading-[1.13] tracking-[-0.03em]">
+            <h2 className="mt-2 font-display text-[1.6rem] md:mt-4 md:max-w-[13ch] md:text-[clamp(2rem,3.2vw,3rem)] font-bold leading-[1.13] tracking-[-0.03em]">
               {c.mapHeading}
             </h2>
-            <p className="mt-5 max-w-[30ch] font-body text-[15px] leading-[1.6] text-content/65">
+            <p className="mt-2 max-w-[42ch] font-body text-[15px] md:mt-5 md:max-w-[30ch] leading-[1.6] text-content/65">
               {c.mapParagraph}
             </p>
-            <span aria-hidden className="mt-5 block h-0.5 w-24 bg-accent" />
+            <span aria-hidden className="mt-5 hidden h-0.5 w-24 bg-accent md:block" />
           </div>
 
           <div className="overflow-hidden rounded-[22px] border border-[var(--color-line)] bg-surface-alt shadow-[0_20px_55px_-40px_rgba(20,28,33,.35)]">
@@ -185,7 +188,7 @@ export default function ContactPage() {
               src={`https://www.google.com/maps?q=${encodeURIComponent(c.mapQuery)}&z=6&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-[330px] w-full border-0 md:h-[390px]"
+              className="h-[200px] w-full border-0 md:h-[390px]"
             />
           </div>
         </div>

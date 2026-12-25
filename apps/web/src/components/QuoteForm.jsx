@@ -167,17 +167,17 @@ export default function QuoteForm({
   }
 
   return (
-    <div className="relative min-w-0 rounded-[22px] border border-[var(--color-line)] bg-surface p-5 shadow-[0_24px_70px_-38px_rgba(20,28,33,.35)] sm:p-7 md:rounded-[28px] md:p-10 lg:grid lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-14 lg:p-12">
+    <div className="relative min-w-0 rounded-[22px] border border-[var(--color-line)] bg-surface p-4 shadow-[0_24px_70px_-38px_rgba(20,28,33,.35)] sm:p-7 md:rounded-[28px] md:p-10 lg:grid lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-14 lg:p-12">
       <div>
         <span className="font-body text-[12px] font-bold uppercase tracking-[0.18em] text-accent">{eyebrow}</span>
-        <h2 className="mt-4 max-w-[16ch] text-balance font-display text-[clamp(1.75rem,8vw,2.8rem)] font-bold leading-[1.12] tracking-[-0.03em]">
+        <h2 className="mt-1.5 max-w-[16ch] text-balance font-display text-[1.45rem] max-md:max-w-none md:mt-4 md:text-[clamp(1.75rem,8vw,2.8rem)] font-bold leading-[1.12] tracking-[-0.03em]">
           {heading}
         </h2>
-        <p className="mt-5 max-w-[34ch] font-body text-[15px] leading-[1.6] text-content/65">{description}</p>
-        <span aria-hidden className="mt-5 block h-0.5 w-24 bg-accent" />
+        <p className="mt-2 font-body text-[15px] leading-[1.5] text-content/65 md:mt-5 md:max-w-[34ch] md:leading-[1.6]">{description}</p>
+        <span aria-hidden className="mt-5 hidden h-0.5 w-24 bg-accent md:block" />
       </div>
 
-      <div className="mt-8 min-w-0 sm:mt-10 lg:mt-0">
+      <div className="mt-4 min-w-0 md:mt-10 lg:mt-0">
         {status === 'sent' ? (
           <div className="flex min-h-[16rem] flex-col items-start justify-center py-8">
             <span className="flex size-14 items-center justify-center rounded-full bg-accent/10 text-2xl text-accent">✓</span>
@@ -209,9 +209,9 @@ export default function QuoteForm({
               </div>
             )}
 
-            <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+            <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 md:gap-y-5">
               {BASE_FIELDS.map((field) => (
-                <label key={field.name} className="flex flex-col gap-2">
+                <label key={field.name} className="flex flex-col gap-1 md:gap-2">
                   <span className={FIELD_LABEL}>{field.label}</span>
                   <input
                     name={field.name}
@@ -227,7 +227,7 @@ export default function QuoteForm({
               {extraFields.map((field) => (
                 <div
                   key={field.name}
-                  className={'flex flex-col gap-2 ' + (field.fullWidth ? 'sm:col-span-2' : '')}
+                  className={'flex flex-col gap-1 md:gap-2 ' + (field.fullWidth ? 'sm:col-span-2' : '')}
                 >
                   <label htmlFor={field.name} className={FIELD_LABEL}>{field.label}</label>
                   <ExtraField
@@ -243,7 +243,7 @@ export default function QuoteForm({
                 </div>
               ))}
 
-              <label className="flex flex-col gap-2 sm:col-span-2">
+              <label className="flex flex-col gap-1 sm:col-span-2 md:gap-2">
                 <span className={FIELD_LABEL}>{messageLabel}</span>
                 <textarea
                   name="message"
@@ -251,12 +251,12 @@ export default function QuoteForm({
                   required
                   defaultValue={prefillMessage}
                   placeholder={messagePlaceholder}
-                  className="contact-field min-h-28 resize-none rounded-xl border border-[var(--color-line)] bg-carbon px-4 py-3 font-body text-[16px] text-bone outline-none transition-[border-color,box-shadow] placeholder:text-bone-3 focus:border-accent/75 focus:ring-[3px] focus:ring-accent/10"
+                  className="contact-field min-h-28 resize-none max-md:h-24 max-md:min-h-0 rounded-xl border border-[var(--color-line)] bg-carbon px-4 py-3 font-body text-[16px] text-bone outline-none transition-[border-color,box-shadow] placeholder:text-bone-3 focus:border-accent/75 focus:ring-[3px] focus:ring-accent/10"
                 />
               </label>
             </div>
 
-            <div className="mt-7 flex flex-col items-stretch gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            <div className="mt-4 flex flex-col items-stretch md:mt-7 gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
               {status === 'error' && (
                 <p role="alert" className="font-body text-[14px] text-red-600">
                   Something went wrong. Please try again.

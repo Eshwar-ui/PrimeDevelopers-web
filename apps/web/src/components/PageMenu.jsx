@@ -20,6 +20,21 @@ import {
 /** Clear of the header, and of the property pages' tabs where they are pinned under it. */
 const topOffset = () => (document.querySelector('[data-section-tabs]') ? -144 : -84)
 
+/**
+ * Moves the keyboard and screen reader to where the page has just gone. The
+ * sheet takes the focused button with it as it closes, and without this the
+ * next Tab starts again from the top of the document.
+ */
+const focusOn = (el) => {
+  if (!el) return
+  if (el.tabIndex < 0) {
+    el.setAttribute('tabindex', '-1')
+    // A place to continue from, not a control, so no ring round a whole section.
+    el.style.outline = 'none'
+  }
+  el.focus({ preventScroll: true })
+}
+
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 /**
@@ -109,11 +124,14 @@ export default function PageMenu() {
   const jump = (el) => {
     setSections(null)
     openFoldFor(el)
+    focusOn(el)
     scrollTo(el)
   }
 
   const toTop = () => {
     setSections(null)
+    // The button this was opened from is hidden up there.
+    focusOn(document.querySelector('main'))
     scrollTo(null)
     // After the sheet lets go of the scroll lock.
     requestAnimationFrame(() => requestAnimationFrame(() => (lenis.current ? lenis.current.scrollTo(0) : window.scrollTo(0, 0))))
@@ -126,8 +144,13 @@ export default function PageMenu() {
     const current = pageSections().findLast(({ el }) => anchorFor(el).getBoundingClientRect().top <= line)?.el
     saveReadingMode(!reading)
     setReading(!reading)
-    setSections(null)
-    if (current) requestAnimationFrame(() => scrollTo(anchorFor(current)))
+    close()
+    if (!current) return
+    requestAnimationFrame(() => {
+      const anchor = anchorFor(current)
+      focusOn(anchor)
+      scrollTo(anchor)
+    })
   }
 
   return (

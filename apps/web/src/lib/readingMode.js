@@ -1,3 +1,4 @@
+import { hashId } from './hashId'
 import { layoutChanged } from './layoutChanged'
 
 /**
@@ -102,7 +103,7 @@ function makeRow({ el, title, part }) {
 
 /** What a link points at: the section named by the address bar stays open. */
 const isLinkedTo = (el) => {
-  const id = decodeURIComponent(window.location.hash.slice(1))
+  const id = hashId(window.location.hash)
   const target = id && document.getElementById(id)
   return Boolean(target && (el === target || el.contains(target)))
 }

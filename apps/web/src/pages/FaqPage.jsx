@@ -4,6 +4,7 @@ import PrimePill from '../components/PrimePill'
 import { useSection } from '../context/ContentContext'
 import { useHead } from '../hooks/useHead'
 import { renderEmphasis } from '../lib/emphasis'
+import { hashId } from '../lib/hashId'
 import { scrollToElement } from '../lib/scrollToElement'
 import { slugify } from '../lib/slugify'
 import { SITE_ORIGIN } from '../lib/site'
@@ -141,7 +142,7 @@ export default function FaqPage() {
   // position and swallows a native smooth one, and because it waits out the
   // route's own scroll-to-top before aiming.
   useEffect(() => {
-    const id = decodeURIComponent((location.hash || '').slice(1))
+    const id = hashId(location.hash)
     if (!id) return
     const el = document.getElementById(id)
     if (!el) return

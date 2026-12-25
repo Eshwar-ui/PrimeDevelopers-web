@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { ArrowUp, ListBullets, X } from '@phosphor-icons/react'
 import { lenis } from '../hooks/useSmoothScroll'
 import { useScrollLock } from '../hooks/useScrollLock'
+import { hashId } from '../lib/hashId'
 import { scrollToElement } from '../lib/scrollToElement'
 import {
   PHONE,
@@ -79,7 +80,7 @@ export default function PageMenu() {
   useEffect(() => {
     const onClick = (event) => {
       const link = event.target.closest?.('a[href^="#"]')
-      const id = link && decodeURIComponent(link.getAttribute('href').slice(1))
+      const id = link && hashId(link.getAttribute('href'))
       if (id) openFoldFor(document.getElementById(id))
     }
     document.addEventListener('click', onClick, true)
@@ -87,7 +88,7 @@ export default function PageMenu() {
   }, [])
 
   useLayoutEffect(() => {
-    const id = decodeURIComponent(hash.slice(1))
+    const id = hashId(hash)
     if (id) openFoldFor(document.getElementById(id))
   }, [hash, pathname])
 

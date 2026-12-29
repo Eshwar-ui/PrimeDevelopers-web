@@ -28,7 +28,7 @@ let token = null
 if (COMMIT) {
   const { PRIME_ADMIN_EMAIL: email, PRIME_ADMIN_PASSWORD: password } = process.env
   if (!email || !password) throw new Error('--commit needs PRIME_ADMIN_EMAIL and PRIME_ADMIN_PASSWORD')
-  token = (await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password }) })).accessToken
+  token = (await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password, code: process.env.PRIME_ADMIN_CODE }) })).accessToken
 }
 const property = await call(COMMIT ? `/admin/properties/${slug}` : `/properties/${slug}`, { token })
 const swap = (value, old, url) => {

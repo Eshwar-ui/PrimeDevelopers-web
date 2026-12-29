@@ -55,7 +55,8 @@ try {
 
   const user = await prisma.websiteAdminUser.upsert({
     where: { email },
-    update: { passwordHash },
+    // Also turns phone codes off: this is the way back in after a lost phone.
+    update: { passwordHash, totpSecret: null, totpLastStep: 0 },
     create: { email, passwordHash, name: 'Prime Admin' },
   })
 

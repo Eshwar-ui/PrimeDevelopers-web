@@ -78,7 +78,7 @@ export async function applyContent({ slug, folder, photoDir, files, galleryOrder
   const { accessToken: token } = await call('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, code: process.env.PRIME_ADMIN_CODE }),
   })
   let property = await call(`/admin/properties/${slug}`, { token }).catch((e) => {
     if (create && /→ 404/.test(e.message)) return null

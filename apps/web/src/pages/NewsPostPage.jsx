@@ -251,7 +251,7 @@ export default function NewsPostPage() {
             <Markdown blocks={blocks} />
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 md:mt-16 md:gap-5 md:pt-8">
-              <p className="font-body text-[12px] font-bold uppercase tracking-[0.14em] text-content/50">Share this article</p>
+              <p className="font-body text-[12px] font-bold uppercase tracking-[0.14em] text-content/60">Share this article</p>
               <ShareLinks title={post.title} />
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function NewsPostPage() {
             <div className="sticky top-32 flex flex-col gap-10">
               {headings.length >= 2 && (
                 <nav aria-label="On this page">
-                  <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/45">On this page</p>
+                  <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/60">On this page</p>
                   <ol className="mt-4 flex flex-col border-l border-line">
                     {headings.map((h) => (
                       <li key={h.id}>
@@ -285,7 +285,7 @@ export default function NewsPostPage() {
                 </nav>
               )}
               <div>
-                <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/45">Share</p>
+                <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/60">Share</p>
                 <ShareLinks title={post.title} className="mt-4" />
               </div>
             </div>

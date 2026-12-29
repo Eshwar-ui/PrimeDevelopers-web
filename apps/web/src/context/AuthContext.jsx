@@ -36,9 +36,9 @@ export function AuthProvider({ children }) {
     restore()
   }, [restore])
 
-  const signIn = useCallback(async (email, password) => {
+  const signIn = useCallback(async (email, password, code) => {
     try {
-      setTokens(await api.post('/auth/login', { email, password }))
+      setTokens(await api.post('/auth/login', { email, password, ...(code && { code }) }))
       setSession({ user: await api.get('/auth/me') })
       setRestoreError(null)
       return { error: null }

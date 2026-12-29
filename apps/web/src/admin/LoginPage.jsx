@@ -13,6 +13,8 @@ export default function LoginPage() {
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // Null until the API says this account also needs a phone code.
+  const [code, setCode] = useState(null)
   const [reveal, setReveal] = useState(false)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -25,10 +27,11 @@ export default function LoginPage() {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const { error } = await signIn(email, password)
+    const { error } = await signIn(email, password, code)
     setBusy(false)
     if (error) {
-      setError(error.message)
+      if (error.details?.twoStep && code === null) setCode('')
+      else setError(error.message)
       return
     }
     navigate(location.state?.from?.pathname ?? '/admin', { replace: true })
@@ -74,6 +77,26 @@ export default function LoginPage() {
               />
             </span>
           </label>
+
+          {code !== null && (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wide text-bone-3">Code from your phone</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                title="The 6 digits shown in your authenticator app"
+                maxLength={6}
+                required
+                autoFocus
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                className={inputClass}
+              />
+              <span className="text-xs text-bone-3">Open your authenticator app and type the 6 digits.</span>
+            </label>
+          )}
 
           {error && <Alert>{error}</Alert>}
 

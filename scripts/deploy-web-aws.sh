@@ -72,7 +72,7 @@ if [ -z "$live_csp" ]; then
   exit 1
 fi
 missing=""
-for hash in $(find "$DIST" -name '*.html' -exec node "$(dirname "$0")/csp-hashes.mjs" {} \; | sort -u); do
+for hash in $(find "$DIST" -name '*.html' -exec node "$(dirname "$0")/csp-hashes.mjs" {} + | sort -u); do
   case "$live_csp" in
     *"$hash"*) ;;
     *) missing="$missing $hash" ;;

@@ -20,6 +20,10 @@ model WebsiteAdminUser {
   email        String   @unique
   passwordHash String   @map("password_hash")
   name         String?
+  /// Authenticator-app secret, encrypted (src/modules/auth/totp.ts). Null: password only.
+  totpSecret   String?  @map("totp_secret")
+  /// The last code used, as its 30-second step, so no code works twice.
+  totpLastStep Int      @default(0) @map("totp_last_step")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 

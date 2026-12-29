@@ -81,7 +81,7 @@ export default function CollabPage() {
       {partnerships.length > 0 && (
         <section data-band="light" data-reveal className="bg-surface-alt px-gutter py-section md:py-24">
           <div className="mx-auto max-w-[1360px]">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Current partnerships</p>
+            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Current partnerships</p>
             <h2 className="mt-2 max-w-[24ch] text-balance font-display md:mt-3 text-[1.5rem] md:text-[clamp(1.7rem,3vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.03em]">
               Built and operated together
             </h2>
@@ -94,7 +94,7 @@ export default function CollabPage() {
                   <div className="flex flex-1 flex-col gap-1 p-3 md:gap-1.5 md:p-6">
                     <h3 className="font-display text-[15px] font-bold leading-tight text-content md:text-lg">{p.partnerName}</h3>
                     {p.concept && <p className="font-body text-[13px] font-semibold text-accent">{p.concept}</p>}
-                    {p.propertySlug && <p className="font-body text-[12px] text-content/50">{propertyName(p.propertySlug) || p.propertySlug}</p>}
+                    {p.propertySlug && <p className="font-body text-[12px] text-content/60">{propertyName(p.propertySlug) || p.propertySlug}</p>}
                     <p className="mt-1 font-body text-[13px] leading-normal text-content/68 max-md:line-clamp-4 md:text-[14px] md:leading-relaxed">{p.summary}</p>
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export default function CollabPage() {
         <div className="mx-auto max-w-[1360px]">
           {listings.length > 0 && (
             <div className="mb-3 rounded-panel border border-line bg-surface-alt p-4 md:mb-8 md:p-9">
-              <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">Which property interests you?</p>
+              <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">Which property interests you?</p>
               <div className="mt-3 md:mt-5">
                 <PropertyPicker properties={listings} value={desiredProperty} onChange={setDesiredProperty} />
               </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { ArrowSquareOut, Buildings, CurrencyCircleDollar, Images, Megaphone, Newspaper, SignOut, SquaresFour, Storefront, TextAa, Tray } from '@phosphor-icons/react'
+import { ArrowSquareOut, Buildings, CurrencyCircleDollar, Images, Megaphone, Newspaper, ShieldCheck, SignOut, SquaresFour, Storefront, TextAa, Tray } from '@phosphor-icons/react'
 import { useAuth } from '../context/AuthContext'
 import { LeadsProvider, useLeads } from './LeadsContext'
 
@@ -97,6 +97,10 @@ function SidebarBody({ onLogout, onNavigate }) {
         )}
         {/* bone-3 rather than bone/40: at 12px these are normal-size text, so
             they need 4.5:1, and /40 measured 3.81:1 against --color-void. */}
+        <NavLink to="/admin/security" onClick={onNavigate} className={footLink}>
+          <ShieldCheck weight="bold" className="size-4" aria-hidden />
+          Sign-in security
+        </NavLink>
         <a href="/" target="_blank" rel="noreferrer" className={footLink}>
           <ArrowSquareOut weight="bold" className="size-4" aria-hidden />
           View site

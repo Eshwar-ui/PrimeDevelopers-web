@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { motion } from 'motion/react'
 import { rise } from '../lib/motion'
 import CountUp from './CountUp'
-import { sized } from '../lib/images'
+import { sized, srcSetFor } from '../lib/images'
 import fallbackHeroImage from '../assets/property-1.webp'
 import { coverImage } from '../lib/covers'
 
@@ -68,10 +68,14 @@ export default function PropertiesHero({ properties = [], children }) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <img
           src={sized(heroImage, 'full')}
+          srcSet={srcSetFor(heroImage, 'full')}
+          sizes="100vw"
           alt=""
           fetchPriority="high"
           onError={(event) => {
             if (event.currentTarget.src.endsWith(fallbackHeroImage)) return
+            // A srcset wins over src, so the fallback only shows once it is gone.
+            event.currentTarget.removeAttribute('srcset')
             event.currentTarget.src = fallbackHeroImage
           }}
           className="h-full w-full object-cover object-center"

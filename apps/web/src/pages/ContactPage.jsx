@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import SocialIcon from '../components/SocialIcon'
+import { sized, srcSetFor } from '../lib/images'
+import MapEmbed from '../components/MapEmbed'
 import { useSection } from '../context/ContentContext'
 import { renderEmphasis } from '../lib/emphasis'
 import { rise, stagger } from '../lib/motion'
@@ -79,7 +81,10 @@ export default function ContactPage() {
       >
         {heroImage && (
           <img
-            src={heroImage}
+            src={sized(heroImage, 'full')}
+            srcSet={srcSetFor(heroImage, 'full')}
+            sizes="100vw"
+            fetchPriority="high"
             alt="Prime Developers property in Texas"
             className="bleed-fill object-cover"
           />
@@ -183,11 +188,10 @@ export default function ContactPage() {
           </div>
 
           <div className="overflow-hidden rounded-[22px] border border-[var(--color-line)] bg-surface-alt shadow-[0_20px_55px_-40px_rgba(20,28,33,.35)]">
-            <iframe
+            <MapEmbed
               title="Prime Developers service area in Texas"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(c.mapQuery)}&z=6&output=embed`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              query={c.mapQuery}
+              zoom={6}
               className="h-[200px] w-full border-0 md:h-[390px]"
             />
           </div>

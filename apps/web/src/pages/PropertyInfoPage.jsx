@@ -1083,7 +1083,7 @@ export default function PropertyInfoPage() {
                   )}
                 </ul>
 
-                <p className="mt-4 max-w-[46rem] md:mt-8 font-body text-xs leading-relaxed text-content/50">{t.legalDisclaimer}</p>
+                <p className="mt-4 max-w-[46rem] md:mt-8 font-body text-xs leading-relaxed text-content/60">{t.legalDisclaimer}</p>
               </div>
             )}
           </div>

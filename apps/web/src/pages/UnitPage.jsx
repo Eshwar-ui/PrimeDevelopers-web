@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowSquareOut } from '@phosphor-icons/react'
 import { useProperties, useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
 import ReadMore from '../components/ReadMore'
 import { usePhoneLimit } from '../hooks/usePhoneLimit'
+import { useHead } from '../hooks/useHead'
 import { useSectionNav } from '../hooks/useSectionNav'
 import { lenis } from '../hooks/useSmoothScroll'
 import { capStatus } from '../lib/capListings'
@@ -15,9 +16,11 @@ import { STATUS_COPY, TAKEN, TENANTED } from '../lib/unitStatus'
 import { TenantMark, UnitTag } from '../components/UnitTags'
 import { findUnitBySlugs, formatArea, getUnitImages, getUnits, unitPath } from '../lib/units'
 import { otherAvailable, unitFactGroups, unitHeadline, unitInvestment, unitPlanKind, unitTitle } from '../lib/unitPage'
+import { unitHead } from '../lib/unitSeo'
 import DataPending from '../components/DataPending'
 import FloorPlanSection from '../components/FloorPlanSection'
 import HighlightCards from '../components/HighlightCards'
+import MapEmbed from '../components/MapEmbed'
 import PrimePill from '../components/PrimePill'
 import PropertyDetailNav from '../components/PropertyDetailNav'
 import Prose from '../components/Prose'
@@ -74,14 +77,7 @@ export default function UnitPage() {
   const building = found?.building
   const title = unitTitle(unit?.label)
 
-  useEffect(() => {
-    if (!unit) return
-    const previous = document.title
-    document.title = `${title} — ${building.building} · ${property.name}`
-    return () => {
-      document.title = previous
-    }
-  }, [unit, title, building, property])
+  useHead(unit ? unitHead(property, building, unit) : undefined)
 
   // A unit that was renamed or removed sends the visitor to its property
   // rather than to a 404 — the link was to a space at that address.
@@ -476,13 +472,7 @@ function LocationSection({ property, name }) {
           {/* Treated as the property page treats it: desaturated on the light
               ground, inverted in dark mode, where Google offers no dark map. */}
           <div className="h-[190px] overflow-hidden rounded-2xl border border-line md:h-[420px] lg:h-auto lg:min-h-[420px] lg:flex-1">
-            <iframe
-              title={`Map of ${name}`}
-              src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}
-              className="size-full grayscale dark:invert-[0.92]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            <MapEmbed title={`Map of ${name}`} query={query} className="size-full grayscale dark:invert-[0.92]" />
           </div>
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`}

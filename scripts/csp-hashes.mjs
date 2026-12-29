@@ -13,15 +13,17 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-const file = process.argv[2]
-if (!file) {
-  console.error('usage: node scripts/csp-hashes.mjs <index.html>')
+const files = process.argv.slice(2)
+if (files.length === 0) {
+  console.error('usage: node scripts/csp-hashes.mjs <index.html> [more.html ...]')
   process.exit(2)
 }
 
-const html = readFileSync(file, 'utf8')
-// Inline only: a <script src=…> is covered by 'self', not by a hash.
-for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-  if (/\bsrc\s*=/i.test(attrs)) continue
-  console.log(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`)
+for (const file of files) {
+  const html = readFileSync(file, 'utf8')
+  // Inline only: a <script src=…> is covered by 'self', not by a hash.
+  for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\bsrc\s*=/i.test(attrs)) continue
+    console.log(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`)
+  }
 }

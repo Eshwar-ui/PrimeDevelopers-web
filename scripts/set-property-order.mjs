@@ -37,7 +37,7 @@ if (!email || !password) throw new Error('Set PRIME_ADMIN_EMAIL and PRIME_ADMIN_
 const { accessToken: token } = await call('/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email, password }),
+  body: JSON.stringify({ email, password, code: process.env.PRIME_ADMIN_CODE }),
 })
 
 for (const [i, slug] of ORDER.entries()) {

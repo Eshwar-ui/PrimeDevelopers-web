@@ -203,7 +203,7 @@ export default function UnitDetailCard({
           <div
             className={`flex shrink-0 items-baseline justify-between gap-3 border-y border-[var(--color-line)] py-2.5 ${images.length > 0 ? 'mt-4' : ''}`}
           >
-            <span className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">Size</span>
+            <span className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">Size</span>
             <span className="font-display text-[1.45rem] font-bold leading-none tracking-[-0.02em] text-content">{area}</span>
           </div>
         )}
@@ -212,7 +212,7 @@ export default function UnitDetailCard({
           <dl className={`grid shrink-0 grid-cols-2 gap-x-5 gap-y-3 ${area || images.length > 0 ? 'pt-3.5' : ''}`}>
             {facts.map(([term, value]) => (
               <div key={term} className="min-w-0">
-                <dt className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">{term}</dt>
+                <dt className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">{term}</dt>
                 <dd className="mt-0.5 break-words font-display text-[15px] font-semibold text-content">{value}</dd>
               </div>
             ))}
@@ -382,7 +382,7 @@ function NearbyAvailable({ items = [], currentBuilding = '', onSelect }) {
 
   return (
     <div className={section}>
-      <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">
+      <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">
         {allHere ? `Available in this building · ${items.length}` : `Available nearby · ${items.length}`}
       </p>
 
@@ -406,7 +406,7 @@ function NearbyAvailable({ items = [], currentBuilding = '', onSelect }) {
                   <span className="truncate font-display text-[15px] font-bold tracking-[-0.02em] text-content">
                     {formatUnitLabel(unit.label)}
                   </span>
-                  {elsewhere && <span className="truncate font-body text-[12px] font-semibold text-content/50">{buildingLabel}</span>}
+                  {elsewhere && <span className="truncate font-body text-[12px] font-semibold text-content/60">{buildingLabel}</span>}
                 </span>
                 {figures && <span className="mt-0.5 block truncate font-body text-[12px] tabular-nums text-content/60">{figures}</span>}
               </span>
@@ -442,7 +442,7 @@ function NearbyAvailable({ items = [], currentBuilding = '', onSelect }) {
       </ul>
 
       {items.length > shown.length && (
-        <p className="mt-2 font-body text-[12px] text-content/45">and {items.length - shown.length} more on the plan</p>
+        <p className="mt-2 font-body text-[12px] text-content/60">and {items.length - shown.length} more on the plan</p>
       )}
     </div>
   )
@@ -673,7 +673,7 @@ export function TenantBlock({ name, logo, logoDark, url, category, status, compa
         />
       )}
       <div className="min-w-0 flex-1">
-        <span className="block font-body text-[10px] font-bold uppercase tracking-[0.16em] text-content/45">
+        <span className="block font-body text-[10px] font-bold uppercase tracking-[0.16em] text-content/60">
           {status === 'leased' || status === 'for-sale-with-tenant' ? 'Tenant' : 'Business'}
         </span>
         <span className="mt-0.5 block truncate font-display text-[16px] font-bold tracking-[-0.02em] text-content">{name}</span>

@@ -222,7 +222,7 @@ export default function FeaturedProperty() {
       </div>
 
       <div className="mt-3 flex items-center justify-center md:mt-5 gap-4 px-gutter">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Featured properties">
+        <div className="flex flex-wrap items-center" role="tablist" aria-label="Featured properties">
           {cards.map((c, index) => (
             <button
               key={index}
@@ -231,13 +231,18 @@ export default function FeaturedProperty() {
               aria-selected={current === index}
               aria-label={`Show featured property ${index + 1}`}
               onClick={() => showCard(index)}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                current === index ? 'w-7 bg-accent' : 'w-1.5 bg-content/25 hover:bg-content/45'
-              }`}
-            />
+              className="grid h-6 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand ${
+                  current === index ? 'w-7 bg-accent' : 'w-1.5 bg-content/25 hover:bg-content/45'
+                }`}
+              />
+            </button>
           ))}
         </div>
-        <span aria-live="polite" className="ml-1 font-body text-[10px] font-bold uppercase tracking-[0.12em] text-content/50">
+        <span aria-live="polite" className="ml-1 font-body text-[10px] font-bold uppercase tracking-[0.12em] text-content/60">
           {String(current + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
         </span>
       </div>
@@ -395,7 +400,7 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
           </AnimatePresence>
           {heroImages.length > 1 && (
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-gradient-to-t from-void/70 via-void/10 to-transparent px-4 pb-4 pt-12 sm:px-5">
-              <div className="flex items-center gap-1.5" role="tablist" aria-label={`${heroName} images`}>
+              <div className="-ml-2 flex flex-wrap items-center" role="tablist" aria-label={`${heroName} images`}>
                 {heroImages.map((image, index) => (
                   <button
                     key={image}
@@ -404,10 +409,15 @@ export function FeaturedCard({ card: f, media, active, activeImage, onImage }) {
                     aria-selected={safeActiveImage === index}
                     aria-label={`Show image ${index + 1}`}
                     onClick={() => onImage(index)}
-                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      safeActiveImage === index ? 'w-7 bg-bone' : 'w-1.5 bg-bone/45'
-                    }`}
-                  />
+                    className="grid h-6 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
+                  >
+                    <span
+                      aria-hidden
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand ${
+                        safeActiveImage === index ? 'w-7 bg-bone' : 'w-1.5 bg-bone/45'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
               <span aria-live="polite" className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-bone/75">

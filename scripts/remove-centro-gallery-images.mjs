@@ -32,7 +32,7 @@ async function call(path, { token, ...init } = {}) {
 const { accessToken: token } = await call('/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email, password }),
+  body: JSON.stringify({ email, password, code: process.env.PRIME_ADMIN_CODE }),
 })
 const property = await call(`/admin/properties/${SLUG}`, { token })
 

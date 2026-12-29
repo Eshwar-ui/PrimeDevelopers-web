@@ -88,6 +88,7 @@ const FeaturedEditPage = lazy(() => import('./admin/FeaturedEditPage'))
 const UnitEditPage = lazy(() => import('./admin/UnitEditPage'))
 const CapAdminPage = lazy(() => import('./admin/CapAdminPage'))
 const CapEditPage = lazy(() => import('./admin/CapEditPage'))
+const SecurityPage = lazy(() => import('./admin/SecurityPage'))
 const CapSettingsPage = lazy(() => import('./admin/CapSettingsPage'))
 
 // RequireAuth is the gate in front of every admin route, so it is not lazy —
@@ -294,14 +295,17 @@ function ScrollTop() {
  * being unmounted and remounted mid-crossfade.
  *
  * The dynamic routes — a property, a post, a glossary term — are not in the
- * table and get `undefined` here. They describe themselves from the record
- * they loaded, once it arrives.
+ * table. They describe themselves from the record they loaded, once it arrives;
+ * until then, and for the ones that only set a title, they still get their own
+ * canonical here. Without it they kept the home page's, which index.html is built
+ * with, and told Google they were copies of it.
  */
 function RouteHead() {
   const { pathname } = useLocation()
   // A trailing slash is the same page to the router and a different key to
   // the table, so `/about/` would otherwise fall through to no head at all.
-  useHead(staticHead(pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname))
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  useHead(staticHead(path) ?? { path })
   return null
 }
 
@@ -521,6 +525,7 @@ function App() {
           <Route path="featured/:id" element={<FeaturedEditPage />} />
           <Route path="units/new" element={<UnitEditPage />} />
           <Route path="units/:propertyId/:building/:unit" element={<UnitEditPage />} />
+          <Route path="security" element={<SecurityPage />} />
           <Route path="cap" element={<CapAdminPage />} />
           <Route path="cap/settings" element={<CapSettingsPage />} />
           <Route path="cap/:id" element={<CapEditPage />} />

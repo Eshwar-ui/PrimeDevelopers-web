@@ -7,6 +7,7 @@
     "build": "pnpm -r build",
     "build:web": "pnpm --filter @prime-developers/web build",
     "deploy:web": "bash scripts/deploy-web-aws.sh",
+    "content:defaults": "node scripts/content-defaults.mjs",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "db:up": "docker compose up -d --wait db && pnpm --filter @prime-developers/api exec prisma migrate deploy",

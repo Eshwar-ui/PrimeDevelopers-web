@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './common/health/health.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { VisitorThrottlerGuard } from './common/guards/visitor-throttler.guard';
+import { TrackerAdminAuth } from './common/actor/tracker-admin';
 import { MIN_JWT_SECRET_LENGTH } from './modules/auth/token-claims';
 import { NoStoreInterceptor } from './common/no-store.interceptor';
 import { THROTTLERS } from './common/throttle';
@@ -18,6 +20,7 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { TrackerSyncModule } from './modules/tracker-sync/tracker-sync.module';
 import { MediaModule } from './modules/media/media.module';
 import { CspModule } from './modules/csp/csp.module';
+import { HistoryModule } from './modules/history/history.module';
 
 /** Fail at startup with the variable names, instead of a Prisma stack trace. */
 export function validateEnv(config: Record<string, unknown>): Record<string, unknown> {
@@ -82,11 +85,13 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     TrackerSyncModule,
     MediaModule,
     CspModule,
+    HistoryModule,
   ],
   providers: [
+    TrackerAdminAuth,
     // Order matters: throttle before authenticating, so a flood of bad
     // credentials is rejected without a bcrypt comparison each.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: VisitorThrottlerGuard },
 
     // Global, so authentication is the default and a new admin route that
     // forgets to declare it fails closed. Public routes opt out with @Public().

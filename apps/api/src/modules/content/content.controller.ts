@@ -6,6 +6,8 @@ import { Public } from '../../common/decorators/public.decorator';
 import { Cacheable } from '../../common/decorators/cacheable.decorator';
 import { UpdateContentDto } from './dto/content.dto';
 import { assertSafeUrls } from '../../common/validators/safe-urls';
+import { Actor, CurrentActor } from '../../common/actor/actor';
+import { assertKnownSection } from './built-in-content';
 
 @ApiTags('Content')
 @Controller('content')
@@ -23,9 +25,10 @@ export class ContentController {
   @ApiBearerAuth()
   @Put(':section')
   @ApiOperation({ summary: 'Create or replace one section' })
-  update(@Param('section') section: string, @Body() dto: UpdateContentDto) {
+  update(@Param('section') section: string, @Body() dto: UpdateContentDto, @CurrentActor() actor?: Actor) {
+    assertKnownSection(section, dto.data);
     // Links must be safe to put in an href (security audit L1).
     assertSafeUrls(dto.data, `the ${section} section`);
-    return this.content.upsert(section, dto.data as Prisma.InputJsonValue);
+    return this.content.upsert(section, dto.data as Prisma.InputJsonValue, dto.expectedUpdatedAt, actor);
   }
 }

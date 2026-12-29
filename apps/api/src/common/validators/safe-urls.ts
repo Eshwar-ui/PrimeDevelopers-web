@@ -30,6 +30,9 @@ export function unsafeUrls(value: unknown, path = ''): string[] {
   const found: string[] = [];
   for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
     const at = path ? `${path}.${key}` : key;
+    // An editor's note of which values were withheld from them (editor-view.ts): it names
+    // fields such as tenantUrl, holds no links, and is never stored.
+    if (key === 'withheld') continue;
     if (typeof child === 'string') {
       if (LINK_KEY.test(key) && !isSafeUrl(child)) found.push(at);
     } else if (Array.isArray(child) && LINK_KEY.test(key.replace(/s$/, ''))) {

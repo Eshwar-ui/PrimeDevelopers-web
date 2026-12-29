@@ -134,8 +134,10 @@ export class LeadsService {
       .filter(Boolean);
     // Only a real https site gets a link: the local default is localhost,
     // which would be a dead link in anyone's inbox.
-    const site = String(config.get('FRONTEND_URL') ?? '').replace(/\/+$/, '');
-    this.adminUrl = /^https:\/\//.test(site) ? `${site}/admin/leads` : null;
+    // Prime Tracker's, where leads are answered, once TRACKER_URL is set.
+    const base = (key: string) => String(config.get(key) ?? '').replace(/\/+$/, '');
+    const links = [`${base('TRACKER_URL')}/website/leads`, `${base('FRONTEND_URL')}/admin/leads`];
+    this.adminUrl = links.find((link) => /^https:\/\//.test(link)) ?? null;
     // A value that is not a positive whole number keeps the default rather than
     // switching the ceiling off.
     const cap = Number(config.get('BROCHURE_DAILY_CAP'));

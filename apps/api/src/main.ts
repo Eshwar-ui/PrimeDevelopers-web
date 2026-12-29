@@ -26,7 +26,9 @@ async function bootstrap() {
   // only one would make every visitor look like a CloudFront edge.
   app.set('trust proxy', Number(config.get('TRUST_PROXY_HOPS', 1)));
 
-  app.use(helmet());
+  // Photos are public, and staff also see them in Prime Tracker at app.<this site>. helmet's
+  // default (same-origin) makes the browser refuse to draw one there.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
 
   // no-store on everything admin, auth and upload, set before any guard runs so a
   // 401 or 403 carries it too. NoStoreInterceptor covers the other non-public

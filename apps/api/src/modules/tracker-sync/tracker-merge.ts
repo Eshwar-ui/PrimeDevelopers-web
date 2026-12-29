@@ -842,6 +842,10 @@ function trackerFields(
   return { ...fields, syncedAt: unchanged ? previous.syncedAt : syncedAt };
 }
 
+/** The statuses whose prices are an offer, and so public (PRICE_STATUSES in public-property.ts). */
+const ON_OFFER = new Set(['', 'available', 'coming-soon']);
+const PRICE_FIELDS = ['leasePrice', 'salePrice', 'soldPrice'] as const;
+
 function mergeRow(prior: WebsiteUnit | undefined, row: TrackerRow, donors: Donor[], syncedAt: string) {
   const next: WebsiteUnit = {
     ...(prior ?? blankUnit(row.label)),
@@ -856,6 +860,14 @@ function mergeRow(prior: WebsiteUnit | undefined, row: TrackerRow, donors: Donor
   const values = trackerValues(row, prior);
   const follows = prior?.trackerSync !== false;
   const overridden = new Set<string>(Array.isArray(prior?.trackerOverrides) ? prior!.trackerOverrides : []);
+  // A row typed in by hand and only now paired: "Show the price" was ticked for the figure
+  // typed there, so what the tracker knows it went for does not take that figure's place.
+  if (prior?.publishRate === true && follows && !(prior.trackerUnitIds ?? []).length && !ON_OFFER.has(values.status ?? prior.status ?? '')) {
+    for (const field of PRICE_FIELDS) {
+      if (values[field] !== undefined && String(values[field]).trim() !== String(prior[field] ?? '').trim()) overridden.add(field);
+    }
+    if (overridden.size) next.trackerOverrides = [...overridden];
+  }
   for (const field of TRACKED_FIELDS) {
     const value = values[field];
     if (value !== undefined && follows && !overridden.has(field)) next[field] = value;

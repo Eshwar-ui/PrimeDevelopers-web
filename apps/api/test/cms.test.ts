@@ -159,11 +159,11 @@ test('a save from an older version is refused with 409 and the version on file',
   assert.equal(calls.updates.length, 0);
 });
 
-test('a conditional save of a deleted property is a 404, and an unconditional one skips the lock', async () => {
+test('a save of a deleted property is a 404, and one with no version lands whatever is on file', async () => {
   await assert.rejects(propertiesWith(null).service.update(ID, {}, '2026-10-26T10:00:00.000Z'), NotFoundException);
+  await assert.rejects(propertiesWith(null).service.update(ID, {}), NotFoundException);
   const { service, calls } = propertiesWith('2026-10-26T10:00:00.000Z');
   await service.update(ID, { name: 'x' });
-  assert.equal(calls.queries.length, 0);
   assert.equal(calls.updates.length, 1);
 });
 
@@ -462,6 +462,7 @@ test('an admin links a property to a tracker project; null unlinks; a bad id or 
       },
     },
   };
+  prisma.$transaction = async (work: (tx: any) => unknown) => work(prisma);
   const service = new PropertiesService(prisma);
   await service.setTrackerLink(ID, 'cmtiyjnbg01bdh360e0mfslii');
   assert.deepEqual(updates[0].data, { trackerProjectId: 'cmtiyjnbg01bdh360e0mfslii' }, 'updatedAt untouched');

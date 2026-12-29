@@ -14,7 +14,8 @@ The setup has three parts. None of them can break a route.
   everything, because that copy must not compete with the real domain in search.
 - On `https://theprimedeveloper.com`, `robots.txt` is open (it disallows only `/admin`
   and `/api/`), and `sitemap.xml` lists the static pages plus every published property
-  and post.
+  and post, and the units still on offer that have a photograph (`sitemapUnitPaths` in
+  `apps/web/src/lib/unitSeo.js`). Every unit page gets its own head, listed or not.
 
 Both files have an extension, so the CloudFront function passes them through untouched.
 

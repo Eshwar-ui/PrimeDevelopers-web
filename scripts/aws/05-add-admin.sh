@@ -11,7 +11,8 @@
 # end.
 #
 # An email that already exists gets the new password (its id, and so its history, stays)
-# and is signed out everywhere: its refresh tokens are revoked.
+# and is signed out everywhere: its refresh tokens are revoked. Phone codes are turned off
+# too, which is the way back in after a lost phone.
 source "$(dirname "$0")/lib.sh"
 
 # The CMS publishes to the whole site and reads every lead's contact details. Twelve
@@ -73,6 +74,12 @@ select email, password_hash, nullif(name, '') from incoming
 on conflict (email) do update
   set password_hash = excluded.password_hash,
       name = coalesce(excluded.name, website_admin_users.name);
+-- Phone codes off. An API older than migration 6_admin_two_step has no such columns.
+do \$\$ begin
+  update public.website_admin_users u set totp_secret = null, totp_last_step = 0
+    from incoming i where i.email = u.email;
+exception when undefined_column then null;
+end \$\$;
 -- A new password signs the account out everywhere.
 update public.website_admin_refresh_tokens t set revoked_at = now()
   from public.website_admin_users u join incoming i on i.email = u.email

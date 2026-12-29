@@ -20,6 +20,10 @@ model WebsiteAdminUser {
   email        String   @unique
   passwordHash String   @map("password_hash")
   name         String?
+  /// Authenticator-app secret, encrypted (src/modules/auth/totp.ts). Null: password only.
+  totpSecret   String?  @map("totp_secret")
+  /// The last code used, as its 30-second step, so no code works twice.
+  totpLastStep Int      @default(0) @map("totp_last_step")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
@@ -185,4 +189,31 @@ model WebsiteLeadUnitAttribution {
 
   @@id([leadId, unitLabel])
   @@map("website_lead_unit_attributions")
+}
+
+/// What a content section, property or news post looked like before one change,
+/// and who made that change. Written in the same transaction as the change
+/// (modules/history); the newest 50 per item are kept.
+model WebsiteVersion {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// content, property or news.
+  entity    String
+  /// The section's name, or the row's id.
+  entityKey String   @map("entity_key")
+  /// What a person calls it: the property's name, the post's title.
+  label     String
+  /// create, update, delete, link or restore.
+  action    String
+  /// The whole row before the change. Null when there was none.
+  before    Json?
+  /// Top-level fields the change touched, for the list of recent changes.
+  changed   String[] @default([])
+  actorId   String   @map("actor_id")
+  actorName String   @map("actor_name")
+  actorVia  String   @map("actor_via")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([entity, entityKey, createdAt(sort: Desc)], map: "website_versions_entity_idx")
+  @@index([createdAt(sort: Desc)], map: "website_versions_created_idx")
+  @@map("website_versions")
 }

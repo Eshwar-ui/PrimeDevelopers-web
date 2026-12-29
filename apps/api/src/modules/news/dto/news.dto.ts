@@ -48,4 +48,10 @@ export class CreateNewsDto {
   publishedAt?: string;
 }
 
-export class UpdateNewsDto extends PartialType(CreateNewsDto) {}
+export class UpdateNewsDto extends PartialType(CreateNewsDto) {
+  /** The `updatedAt` this edit started from. When sent, a post changed since answers 409. Not a column. */
+  @ApiPropertyOptional({ description: 'Optimistic-concurrency token: the updatedAt this edit started from.' })
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+}

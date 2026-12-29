@@ -1,10 +1,11 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, createHash } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LoginAttempts, LOCKOUT } from './login-attempts';
+import { matchStep, newSecret, seal, setupLink, unseal } from './totp';
 import { JWT_AUDIENCE, SESSION_MAX_MS, jwtIssuer, sessionDeadline, withDeadline } from './token-claims';
 
 /**
@@ -37,7 +38,7 @@ export class AuthService {
     private attempts: LoginAttempts = new LoginAttempts(),
   ) {}
 
-  async login(email: string, password: string): Promise<TokenPair> {
+  async login(email: string, password: string, code?: string): Promise<TokenPair> {
     const key = email.toLowerCase().trim();
 
     // A locked email gets the same answer, after the same bcrypt work, as any
@@ -52,16 +53,104 @@ export class AuthService {
 
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) {
-      if (this.attempts.fail(key)) {
-        this.logger.warn(
-          `Admin login for ${maskEmail(key)} locked for ${LOCKOUT.lockMs / 60_000} minutes after ${LOCKOUT.failures} failures.`,
-        );
-      }
+      this.recordFailure(key);
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (user.totpSecret) {
+      // Asking for the code is neither a failure nor a success. Clearing the count
+      // here would hand whoever has the password unlimited guesses at the code.
+      if (!code) {
+        throw new UnauthorizedException({
+          statusCode: 401,
+          message: 'Enter the 6-digit code from your authenticator app',
+          twoStep: true,
+        });
+      }
+      if (!(await this.useCode(user.id, user.totpSecret, code))) {
+        this.recordFailure(key);
+        throw new UnauthorizedException({
+          statusCode: 401,
+          message: 'That code is not right, or was already used. Wait for the next one and try again.',
+          twoStep: true,
+        });
+      }
     }
 
     this.attempts.succeed(key);
     return this.issue(user.id, user.email, Date.now() + SESSION_MAX_MS);
+  }
+
+  private recordFailure(key: string): void {
+    if (this.attempts.fail(key)) {
+      this.logger.warn(
+        `Admin login for ${maskEmail(key)} locked for ${LOCKOUT.lockMs / 60_000} minutes after ${LOCKOUT.failures} failures.`,
+      );
+    }
+  }
+
+  /** Checks a code and marks it used, in one statement so two requests cannot share it. */
+  private async useCode(userId: string, sealed: string, code: string): Promise<boolean> {
+    let secret: string;
+    try {
+      secret = unseal(sealed, this.config.getOrThrow<string>('JWT_ACCESS_SECRET'), userId);
+    } catch {
+      // The server's key changed since the phone was set up. Refuse, never skip the code.
+      this.logger.error('A stored two-step secret cannot be read; reset it with scripts/aws/05-add-admin.sh.');
+      return false;
+    }
+    const step = matchStep(secret, code);
+    if (step === null) return false;
+    const { count } = await this.prisma.websiteAdminUser.updateMany({
+      where: { id: userId, totpLastStep: { lt: step } },
+      data: { totpLastStep: step },
+    });
+    return count === 1;
+  }
+
+  async twoStepStatus(userId: string): Promise<{ enabled: boolean }> {
+    const user = await this.prisma.websiteAdminUser.findUniqueOrThrow({ where: { id: userId } });
+    return { enabled: Boolean(user.totpSecret) };
+  }
+
+  /** A secret to put in the phone. Nothing is stored until a code proves the phone has it. */
+  startTwoStep(email: string): { secret: string; link: string } {
+    const secret = newSecret();
+    return { secret, link: setupLink(secret, email) };
+  }
+
+  // The password is asked for again on both of these: an open session on a shared
+  // computer must not be enough to add a phone, or to take the check away.
+  // 400, not 401: the CMS reads a 401 as "session over" and signs the admin out.
+  private async requirePassword(userId: string, password: string) {
+    const user = await this.prisma.websiteAdminUser.findUniqueOrThrow({ where: { id: userId } });
+    if (this.attempts.isLocked(user.email) || !(await bcrypt.compare(password, user.passwordHash))) {
+      this.recordFailure(user.email);
+      throw new BadRequestException('That password is not right');
+    }
+    return user;
+  }
+
+  async enableTwoStep(userId: string, password: string, secret: string, code: string): Promise<{ enabled: boolean }> {
+    const user = await this.requirePassword(userId, password);
+    if (user.totpSecret) throw new BadRequestException('Phone codes are already on. Turn them off first to change phone.');
+    const step = matchStep(secret, code);
+    if (step === null) throw new BadRequestException('That code is not right. Check the key in your app and try the next code.');
+    await this.prisma.websiteAdminUser.update({
+      where: { id: userId },
+      data: { totpSecret: seal(secret, this.config.getOrThrow<string>('JWT_ACCESS_SECRET'), userId), totpLastStep: step },
+    });
+    return { enabled: true };
+  }
+
+  async disableTwoStep(userId: string, password: string, code: string): Promise<{ enabled: boolean }> {
+    const user = await this.requirePassword(userId, password);
+    if (user.totpSecret && !(await this.useCode(userId, user.totpSecret, code))) {
+      this.recordFailure(user.email);
+      throw new BadRequestException('That code is not right, or was already used. Wait for the next one and try again.');
+    }
+    await this.prisma.websiteAdminUser.update({ where: { id: userId }, data: { totpSecret: null, totpLastStep: 0 } });
+    return { enabled: false };
   }
 
   /**

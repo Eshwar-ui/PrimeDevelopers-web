@@ -80,7 +80,7 @@ export default function FranchisePage() {
       {franchisees.length > 0 ? (
         <section data-band="light" data-reveal className="bg-surface-alt px-gutter py-section md:py-24">
           <div className="mx-auto max-w-[1360px]">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Currently operating</p>
+            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Currently operating</p>
             <h2 className="mt-2 max-w-[24ch] text-balance font-display md:mt-3 text-[1.5rem] md:text-[clamp(1.7rem,3vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.03em]">
               Brands already at home across the portfolio
             </h2>
@@ -134,7 +134,7 @@ export default function FranchisePage() {
             </div>
             {page.openToNew?.footprintRange && (
               <div className="min-w-0 shrink-0 rounded-panel border border-line bg-surface-alt px-4 py-3 text-left max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 md:px-8 md:py-6 lg:text-right">
-                <p className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/45">Ideal footprint</p>
+                <p className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/60">Ideal footprint</p>
                 <p className="font-display text-[1.15rem] md:mt-2 md:text-[clamp(1.6rem,2.6vw,2.2rem)] font-bold text-accent">{page.openToNew.footprintRange}</p>
               </div>
             )}
@@ -159,7 +159,7 @@ export default function FranchisePage() {
         <div className="mx-auto max-w-[1360px]">
           {listings.length > 0 && (
             <div className="mb-3 rounded-panel border border-line bg-surface-alt p-4 md:mb-8 md:p-9">
-              <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">Which property interests you?</p>
+              <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">Which property interests you?</p>
               <div className="mt-3 md:mt-5">
                 <PropertyPicker properties={listings} value={desiredProperty} onChange={setDesiredProperty} />
               </div>

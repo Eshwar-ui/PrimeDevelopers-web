@@ -27,6 +27,7 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { STATIC_ROUTES } from '../apps/web/src/lib/seo.js'
+import { sitemapUnitPaths } from '../apps/web/src/lib/unitSeo.js'
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
@@ -88,6 +89,8 @@ const [properties, news] = isProduction
 
 const published = (rows) => rows.filter((row) => row?.slug && row.published !== false)
 
+const unitPaths = published(properties).flatMap(sitemapUnitPaths)
+
 const urls = [
   ...STATIC_ROUTES.filter((route) => route.sitemap !== false).map((route) => ({
     loc: `${SITE}${route.path}`,
@@ -98,6 +101,7 @@ const urls = [
     lastmod: iso(p.updatedAt),
     priority: '0.9',
   })),
+  ...unitPaths.map((path) => ({ loc: `${SITE}${path}`, priority: '0.6' })),
   ...published(news).map((p) => ({
     loc: `${SITE}/news/${p.slug}`,
     lastmod: iso(p.updatedAt ?? p.publishedAt),
@@ -105,12 +109,10 @@ const urls = [
   })),
 ]
 
-// Unit, investment and info pages are left out on purpose. They are real
-// pages and they are linked from the property they belong to, so a crawler
-// still reaches them — but most carry no description and no photograph yet
-// (see the Centro gaps in docs/website-audit-2026-10-27.md), and submitting
-// 47 near-empty pages per property is how a small site teaches Google that
-// its listings are thin. They belong here once the unit data is filled in.
+// Only units still on offer that have a photograph (sitemapUnitPaths). The other
+// unit pages, and the investment and info pages, are real pages a crawler reaches
+// from their property, but submitting hundreds of near-empty ones is how a small
+// site teaches Google that its listings are thin.
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -134,5 +136,5 @@ writeFileSync(join(OUT, 'robots.txt'), robots)
 writeFileSync(join(OUT, 'sitemap.xml'), sitemap)
 
 console.log(`robots.txt  → ${isProduction ? 'indexable' : 'Disallow: / (staging copy)'}`)
-console.log(`sitemap.xml → ${urls.length} URLs (${STATIC_ROUTES.length} static, ${published(properties).length} properties, ${published(news).length} posts)`)
+console.log(`sitemap.xml → ${urls.length} URLs (${STATIC_ROUTES.length} static, ${published(properties).length} properties, ${unitPaths.length} units, ${published(news).length} posts)`)
 if (!isProduction) console.log(`\n  ${SITE} is not ${PRODUCTION_ORIGIN}, so the sitemap lists only static routes.`)

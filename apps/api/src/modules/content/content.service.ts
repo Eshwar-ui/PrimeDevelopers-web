@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import type { Actor } from '../../common/actor/actor';
+import { HistoryService } from '../history/history.service';
 import { hiddenUnitPaths } from '../properties/public-property';
 
 /**
@@ -76,7 +78,10 @@ export function withoutHiddenUnits(value: Prisma.JsonValue, hidden: Set<string>)
 
 @Injectable()
 export class ContentService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Optional() private history?: HistoryService,
+  ) {}
 
   /**
    * Returns every section keyed by name, which is the shape ContentContext
@@ -101,11 +106,49 @@ export class ContentService {
     return hidden.size ? (withoutHiddenUnits(sections, hidden) as Record<string, Prisma.JsonValue>) : sections;
   }
 
-  async upsert(section: string, data: Prisma.InputJsonValue) {
-    return this.prisma.content.upsert({
-      where: { section },
-      create: { section, data },
-      update: { data, updatedAt: new Date() },
+  /** When each stored section was last saved. One that never was is absent: the site shows its built-in text. */
+  async versions(): Promise<Record<string, string>> {
+    const rows = await this.prisma.content.findMany({ select: { section: true, updatedAt: true } });
+    return Object.fromEntries(rows.map((r) => [r.section, r.updatedAt.toISOString()]));
+  }
+
+  /**
+   * `expected` is the version the edit started from: an `updatedAt`, or null for a
+   * section that had never been saved. When it is given and no longer true, the save
+   * is refused with 409. Undefined writes unconditionally, as before.
+   */
+  async upsert(section: string, data: Prisma.InputJsonValue, expected?: string | null, actor?: Actor) {
+    return this.prisma.$transaction(async (tx) => {
+      // The section may have no row to lock yet, so the lock is on its name.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`content:${section}`}))`;
+      const before = await tx.content.findUnique({ where: { section } });
+      const current = before?.updatedAt.getTime() ?? null;
+      if (expected !== undefined && current !== (expected === null ? null : new Date(expected).getTime())) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: 'This section was changed by someone else after you opened it.',
+          updatedAt: before?.updatedAt.toISOString() ?? null,
+        });
+      }
+      const updatedAt = new Date(Math.max(Date.now(), (current ?? 0) + 1));
+      const saved = await tx.content.upsert({
+        where: { section },
+        create: { section, data, updatedAt },
+        update: { data, updatedAt },
+      });
+      if (actor && this.history) {
+        await this.history.record(tx, {
+          entity: 'content',
+          entityKey: section,
+          label: section,
+          action: before ? 'update' : 'create',
+          before: before?.data ?? null,
+          after: saved.data,
+          actor,
+        });
+      }
+      return saved;
     });
   }
 }

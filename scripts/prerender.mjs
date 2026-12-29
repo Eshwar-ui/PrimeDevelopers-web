@@ -36,6 +36,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderHead } from '../apps/web/src/lib/head.js'
+import { unitHeads } from '../apps/web/src/lib/unitSeo.js'
 import { INDEXABLE, STATIC_ROUTES, newsHead, propertyHead, resolveHead, staticHead } from '../apps/web/src/lib/seo.js'
 
 const arg = (name, fallback) => {
@@ -93,6 +94,7 @@ const [properties, news] = await Promise.all([fetchJson('/api/properties'), fetc
 const published = (rows) => rows.filter((row) => row?.slug && row.published !== false)
 
 let count = 0
+let units = 0
 const routes = []
 for (const route of STATIC_ROUTES) {
   write(route.path, staticHead(route.path))
@@ -103,6 +105,11 @@ for (const property of published(properties)) {
   if (!spec) continue
   write(spec.path, spec)
   count += 1
+  // Every unit, sold ones included: people share and bookmark those links too.
+  for (const { head } of unitHeads(property)) {
+    write(head.path, head)
+    units += 1
+  }
 }
 for (const post of published(news)) {
   const spec = newsHead(post)
@@ -114,6 +121,6 @@ for (const post of published(news)) {
 writeFileSync(join(OUT, '.prerendered-routes.json'), `${JSON.stringify([...new Set(routes)].sort(), null, 2)}\n`)
 
 console.log(
-  `prerendered ${count} heads (${STATIC_ROUTES.length} static, ${published(properties).length} properties, ${published(news).length} posts) for ${SITE}`,
+  `prerendered ${count + units} heads (${STATIC_ROUTES.length} static, ${published(properties).length} properties, ${units} units, ${published(news).length} posts) for ${SITE}`,
 )
 if (!isProduction) console.log(`  robots: noindex, nofollow — ${SITE} is a staging copy`)

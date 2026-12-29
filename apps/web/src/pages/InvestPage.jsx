@@ -95,7 +95,7 @@ function TrackFacts({ rows }) {
     <dl className="grid gap-x-10 gap-y-2.5 border-t border-line pt-4 sm:grid-cols-2 md:gap-y-6 md:pt-8">
       {rows.map(([label, value]) => (
         <div key={label} className="flex flex-col gap-0.5 md:gap-1.5">
-          <dt className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/50">{label}</dt>
+          <dt className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-content/60">{label}</dt>
           <dd className="font-body text-[15px] leading-normal text-content md:leading-relaxed">{value}</dd>
         </div>
       ))}
@@ -290,7 +290,7 @@ export default function InvestPage() {
 
       <section data-band="light" data-reveal className="px-gutter py-section md:py-28">
         <div className="mx-auto max-w-[1360px]">
-          <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Structured for CAP / NNN investment</p>
+          <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Structured for CAP / NNN investment</p>
           <CapListingGrid
             items={loaded ? capListings : []}
             limit={6}
@@ -349,7 +349,7 @@ export default function InvestPage() {
       <section id="inquire" data-band="light" data-reveal className="px-gutter py-section md:py-28">
         <div className="mx-auto max-w-[1360px]">
           <div className="mb-3 rounded-panel border border-line bg-surface-alt p-4 md:mb-8 md:p-9">
-            <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/50">Which track interests you?</p>
+            <p className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-content/60">Which track interests you?</p>
             <div role="group" aria-label="Track" className="mt-3 flex flex-wrap gap-2 md:mt-5 md:gap-3">
               <button
                 type="button"

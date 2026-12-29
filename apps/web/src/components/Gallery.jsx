@@ -67,13 +67,11 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
             exit={{ opacity: 0, scale: 0.985 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="group relative block aspect-[16/10] overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            aria-label={`View ${property.name}`}
           >
             <img
               src={sized(coverImage(property, 'mosaic'), 'card')}
-              // Empty on purpose: the link is named "View <property>" and the
-              // caption below says the name again, so a description here would
-              // only make a screen reader say it a third time.
+              // Empty on purpose: the caption below is the link's name, so a
+              // description here would only make a screen reader say it twice.
               alt=""
               // This branch is `md:hidden` — it only ever renders on a phone,
               // where the frame is the full column. One breakpoint, one width.
@@ -114,7 +112,7 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
       </div>
 
       <div className="mt-2.5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose a property">
+        <div className="flex flex-wrap items-center" role="tablist" aria-label="Choose a property">
           {tiles.map((item, index) => (
             <button
               key={item.slug}
@@ -123,13 +121,18 @@ function MobileGallery({ tiles, heading, paragraph, go }) {
               aria-selected={active === index}
               aria-label={`Show ${item.name}`}
               onClick={() => setActive(index)}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                active === index ? 'w-7 bg-accent' : 'w-1.5 bg-content/25'
-              }`}
-            />
+              className="grid h-6 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-brand ${
+                  active === index ? 'w-7 bg-accent' : 'w-1.5 bg-content/25'
+                }`}
+              />
+            </button>
           ))}
         </div>
-        <span className="whitespace-nowrap font-body text-[10px] font-bold uppercase tracking-[0.12em] text-content/45">
+        <span className="whitespace-nowrap font-body text-[10px] font-bold uppercase tracking-[0.12em] text-content/60">
           Tap to explore
         </span>
       </div>

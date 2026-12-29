@@ -5,7 +5,7 @@ import { formatArea, formatClearHeight, formatUnitLabel, getUnitImages, unitPath
 import { unitTag } from '../lib/unitStatus'
 import { TenantMark, UnitExtraTags } from './UnitTags'
 import { hasInfoPhotos } from '../lib/infoSets'
-import { sized } from '../lib/images'
+import { sized, srcSetFor } from '../lib/images'
 import { coverImage } from '../lib/covers'
 import { attachTilt } from '../lib/tilt'
 import ActionButton from './ActionButton'
@@ -115,6 +115,8 @@ export default function UnitCard({ property, building, unit, className = '' }) {
         {photo && (
           <img
             src={sized(photo, 'card')}
+            srcSet={srcSetFor(photo, 'card')}
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 40vw"
             alt={!getUnitImages(unit).length ? property.name : `Unit ${unit.label || ''} at ${property.name}`.trim()}
             loading="lazy"
             decoding="async"

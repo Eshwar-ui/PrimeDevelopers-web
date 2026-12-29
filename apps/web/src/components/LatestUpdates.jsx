@@ -186,7 +186,7 @@ export default function LatestUpdates() {
         {stream.length > 0 && (
           <>
             <div className="mt-3 flex items-center justify-between gap-5 md:mt-12">
-              <p className="flex items-center gap-3 font-body text-[12px] font-bold uppercase tracking-[0.16em] text-content/45">
+              <p className="flex items-center gap-3 font-body text-[12px] font-bold uppercase tracking-[0.16em] text-content/60">
                 <span aria-hidden className="h-px w-8 bg-content/20" />
                 {scrollLabel}
               </p>
@@ -276,7 +276,7 @@ export default function LatestUpdates() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-1 pt-3 md:p-2 md:pt-5">
-                      <p className="flex items-center gap-2 font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/45">
+                      <p className="flex items-center gap-2 font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/60">
                         <SocialIcon
                           platform={u.platform}
                           className="size-3.5 shrink-0"

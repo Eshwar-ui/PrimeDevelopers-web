@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { useProperties } from '../context/ContentContext'
 import { phaseOf } from '../lib/phases'
-import { sized } from '../lib/images'
+import { sized, srcSetFor } from '../lib/images'
 import ArrowRight from './ArrowRight'
 import { coverImage } from '../lib/covers'
 import { availabilityLabel } from '../lib/propertyStatus'
@@ -186,6 +186,8 @@ export default function FooterSimilarProperties({
                 {coverImage(property, 'footerCard') && (
                   <img
                     src={sized(coverImage(property, 'footerCard'), 'card')}
+                    srcSet={srcSetFor(coverImage(property, 'footerCard'), 'card')}
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     alt={`${property.name} property`}
                     loading="lazy"
                     decoding="async"

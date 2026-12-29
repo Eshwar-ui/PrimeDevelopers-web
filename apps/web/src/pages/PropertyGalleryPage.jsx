@@ -254,7 +254,7 @@ export default function PropertyGalleryPage() {
               >
                 <span className="max-md:sr-only">Next </span>→
               </button>
-              <p className="basis-full text-center font-body text-[12px] tabular-nums text-content/50">
+              <p className="basis-full text-center font-body text-[12px] tabular-nums text-content/60">
                 Photographs {start + 1}–{start + slice.length} of {flat.length}
               </p>
             </nav>

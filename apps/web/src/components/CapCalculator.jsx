@@ -106,7 +106,7 @@ export default function CapCalculator({
               Assumptions
               <span
                 aria-hidden
-                className="text-lg leading-none text-content/50 transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
+                className="text-lg leading-none text-content/60 transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
               >
                 +
               </span>
@@ -233,7 +233,7 @@ function Slider({ label, value, min, max, step, onChange, format, note }) {
         style={{ '--fill': `${fill}%` }}
         className="h-11 w-full cursor-pointer max-md:-my-1 md:mt-3 appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-accent [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-content/15 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-accent)_var(--fill),color-mix(in_srgb,var(--color-content)_15%,transparent)_var(--fill))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-surface)]"
       />
-      <div className="flex justify-between font-body text-[11px] tabular-nums text-content/45">
+      <div className="flex justify-between font-body text-[11px] tabular-nums text-content/60">
         <span>{format(min)}</span>
         {note && <span>{note}</span>}
         <span>{format(max)}</span>

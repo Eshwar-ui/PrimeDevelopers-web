@@ -1120,6 +1120,9 @@ function useContentContext() {
 // shadows this file forever. See ContentSectionPage's `save`.
 export const sectionDefaults = (section) => DEFAULTS[section] ?? {}
 
+/** Every section with built-in text, for scripts/content-defaults.mjs. */
+export const SECTION_NAMES = Object.keys(DEFAULTS)
+
 export const useSection = (section) => useContentContext().getSection(section)
 export const useProperties = () => useContentContext().properties
 export const usePropertiesLoaded = () => useContentContext().propertiesLoaded

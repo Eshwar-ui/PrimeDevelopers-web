@@ -133,6 +133,8 @@ export default function CapListingsPage() {
 
       <section data-band="light" className="border-t border-[var(--color-line)] bg-base px-gutter py-5 text-content md:py-20">
         <div className="mx-auto max-w-[1360px]">
+          {/* The cards are h3s; without this the page's outline skips a level. */}
+          <h2 className="sr-only">Listings</h2>
           {loaded ? (
             <CapListingGrid
               items={shown}

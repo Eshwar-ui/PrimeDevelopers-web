@@ -251,7 +251,7 @@ export default function Properties() {
                       </a>
                     </h3>
                     {p.address && (
-                      <p className="mt-1 font-body text-[13px] italic leading-normal md:mt-2 md:leading-relaxed text-content/60 sm:text-content/50">
+                      <p className="mt-1 font-body text-[13px] italic leading-normal md:mt-2 md:leading-relaxed text-content/60 sm:text-content/60">
                         {p.address}
                       </p>
                     )}

@@ -1699,3 +1699,22 @@ test('a website-only unit survives every sync, and is adopted once the tracker l
   assert.deepEqual(row(adopted.floorPlans, 0, '999').trackerUnitIds, ['u999']);
   assert.deepEqual(row(adopted.floorPlans, 0, '999').images, ['x.jpg']);
 });
+
+test('pairing a unit typed in by hand never puts the tracker’s sold price where a typed one was shown', () => {
+  const typed = (over: object) => ({ buildings: [{ building: 'Building 9', trackerBuildingId: 'b9', unitList: [{ label: '999', status: 'sold', ...over }] }] });
+  const push = (floorPlans: any) =>
+    row(mergeSnapshot(floorPlans, ZERO, snapshot([{ id: 'b9', name: 'Building 9', units: [unit('u999', '999', 'SOLD', { soldPrice: 610000 } as any)] }], 3)).floorPlans, 0, '999');
+
+  const shown = push(typed({ soldPrice: '1', publishRate: true }));
+  assert.equal(shown.soldPrice, '1');
+  assert.deepEqual(shown.trackerOverrides, ['soldPrice']);
+  assert.deepEqual(shown.trackerUnitIds, ['u999']);
+
+  const blank = push(typed({ publishRate: true }));
+  assert.equal(blank.soldPrice ?? '', '');
+
+  // Not shown, so the tracker's price arrives as always, and stays private.
+  const hidden = push(typed({ soldPrice: '1' }));
+  assert.match(String(hidden.soldPrice).replace(/\D/g, ''), /^610000$/);
+  assert.equal(hidden.trackerOverrides, undefined);
+});

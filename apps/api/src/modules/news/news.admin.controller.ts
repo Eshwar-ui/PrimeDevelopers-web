@@ -14,6 +14,8 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
 import { NewsService } from './news.service';
 import { CreateNewsDto, UpdateNewsDto } from './dto/news.dto';
+import { assertSafeUrls } from '../../common/validators/safe-urls';
+import { Actor, CurrentActor } from '../../common/actor/actor';
 
 @ApiTags('News (admin)')
 @ApiBearerAuth()
@@ -35,20 +37,23 @@ export class NewsAdminController {
 
   @Post()
   @ApiOperation({ summary: 'Create a news post' })
-  create(@Body() dto: CreateNewsDto) {
-    return this.news.create(dto as unknown as Prisma.NewsCreateInput);
+  create(@Body() dto: CreateNewsDto, @CurrentActor() actor?: Actor) {
+    assertSafeUrls({ coverImage: dto.coverImage }, 'this post');
+    return this.news.create(dto as unknown as Prisma.NewsCreateInput, actor);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a news post' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateNewsDto) {
-    return this.news.update(id, dto as unknown as Prisma.NewsUpdateInput);
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateNewsDto, @CurrentActor() actor?: Actor) {
+    assertSafeUrls({ coverImage: dto.coverImage }, 'this post');
+    const { expectedUpdatedAt, ...data } = dto;
+    return this.news.update(id, data as unknown as Prisma.NewsUpdateInput, expectedUpdatedAt, actor);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a news post' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.news.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor?: Actor) {
+    return this.news.remove(id, actor);
   }
 }

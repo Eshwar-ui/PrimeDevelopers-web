@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuthService, TokenPair } from './auth.service';
-import { LoginDto, RefreshDto } from './dto/auth.dto';
+import { DisableTwoStepDto, EnableTwoStepDto, LoginDto, RefreshDto } from './dto/auth.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import type { AuthedUser } from './jwt.strategy';
 import { clearRefreshCookie, cookieModeEnabled, readRefreshCookie, setRefreshCookie } from './refresh-cookie';
@@ -39,7 +39,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Exchange admin credentials for a token pair' })
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
-    return this.deliver(await this.auth.login(dto.email, dto.password), res);
+    return this.deliver(await this.auth.login(dto.email, dto.password, dto.code), res);
   }
 
   @Public()
@@ -75,5 +75,38 @@ export class AuthController {
   @ApiOperation({ summary: 'The currently authenticated admin' })
   me(@Req() req: Request) {
     return req.user as AuthedUser;
+  }
+
+  @ApiBearerAuth()
+  @Get('two-step')
+  @ApiOperation({ summary: 'Whether this admin signs in with a phone code' })
+  twoStep(@Req() req: Request) {
+    return this.auth.twoStepStatus((req.user as AuthedUser).id);
+  }
+
+  @ApiBearerAuth()
+  @Post('two-step/start')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'A new key for an authenticator app; stores nothing' })
+  startTwoStep(@Req() req: Request) {
+    return this.auth.startTwoStep((req.user as AuthedUser).email);
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
+  @Post('two-step/enable')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Turn phone codes on, proving the phone has the key' })
+  enableTwoStep(@Req() req: Request, @Body() dto: EnableTwoStepDto) {
+    return this.auth.enableTwoStep((req.user as AuthedUser).id, dto.password, dto.secret, dto.code);
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
+  @Post('two-step/disable')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Turn phone codes off' })
+  disableTwoStep(@Req() req: Request, @Body() dto: DisableTwoStepDto) {
+    return this.auth.disableTwoStep((req.user as AuthedUser).id, dto.password, dto.code);
   }
 }

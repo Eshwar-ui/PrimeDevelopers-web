@@ -1,0 +1,1681 @@
+{
+  "sections": {
+    "hero": {
+      "eyebrow": "Prime Developer | Est. 2017",
+      "heading": "We build the *landmarks* of Texas",
+      "paragraph": "Office warehouse condos in Lewisville. Flex space and retail in Leander. One-acre commercial lots in Liberty Hill. One team, start to finish — acquisition, design, and handover.",
+      "ctaLabel": "View Properties",
+      "ctaHref": "/properties",
+      "slides": []
+    },
+    "marquee": {
+      "logos": []
+    },
+    "about_home": {
+      "eyebrow": "Our Partners",
+      "heading": "",
+      "paragraph1": "",
+      "stats": []
+    },
+    "properties_home": {
+      "heading": "",
+      "unitsLabel": "units",
+      "viewLabel": "View property",
+      "brochureLabel": "Download brochure"
+    },
+    "brochure_modal": {
+      "eyebrow": "Property brochure",
+      "heading": "Receive {name} by email",
+      "paragraph": "Share your details and we'll send the brochure directly to your inbox.",
+      "namePlaceholder": "Full name",
+      "emailPlaceholder": "Email address",
+      "phonePlaceholder": "Phone number",
+      "sendingLabel": "Sending…",
+      "submitLabel": "Email brochure",
+      "errorMessage": "We couldn't send the brochure. Please check your details and try again.",
+      "successHeading": "Check your inbox",
+      "successBody": "The {name} brochure has been sent to your email.",
+      "receivedHeading": "Request received",
+      "receivedBody": "Thanks — our team will send the {name} brochure across shortly.",
+      "doneLabel": "Done"
+    },
+    "featured_home": {
+      "eyebrow": "Featured Property",
+      "heading": "Grow Your Business at\n*Centro Plaza*",
+      "subheading": "Premium Commercial Spaces in a *Prime Location.*",
+      "paragraph": "Discover modern retail and office spaces designed for visibility, accessibility, and long-term business growth. Secure your space at Centro Plaza today.",
+      "ctaLabel": "Explore Property",
+      "ctaHref": "/properties/centro-plaza",
+      "secondaryLabel": "Schedule a Visit",
+      "secondaryHref": "/contact",
+      "image": "",
+      "imageAlt": "",
+      "cards": [
+        {
+          "eyebrow": "Featured Property",
+          "heading": "Grow Your Business at\n*Centro Plaza*",
+          "subheading": "Premium Commercial Spaces in a *Prime Location.*",
+          "paragraph": "Discover modern retail and office spaces designed for visibility, accessibility, and long-term business growth. Secure your space at Centro Plaza today.",
+          "ctaLabel": "Explore Property",
+          "ctaHref": "/properties/centro-plaza",
+          "secondaryLabel": "Schedule a Visit",
+          "secondaryHref": "/contact",
+          "propertySlug": "centro-plaza",
+          "image": "",
+          "imageAlt": ""
+        },
+        {
+          "eyebrow": "CAP / NNN Investment",
+          "heading": "Office Assets Built for\n*CAP Rate* Entry",
+          "subheading": "Landlord-style returns, *largely passive.*",
+          "paragraph": "Austin office properties structured specifically for CAP-rate investment, on triple-net leases that keep day-to-day involvement to a minimum. Current ranges are shared directly with qualified investors.",
+          "ctaLabel": "Explore Property",
+          "ctaHref": "/properties/cap-rate-projects",
+          "secondaryLabel": "Invest in CAP / NNN",
+          "secondaryHref": "/enterprise/invest#property-cap",
+          "propertySlug": "cap-rate-projects",
+          "image": "",
+          "imageAlt": ""
+        }
+      ]
+    },
+    "services_home": {
+      "eyebrow": "Our Services",
+      "heading": "More Ways to Build, Grow & Invest",
+      "paragraph": "From transforming spaces to building partnerships and investment opportunities, we offer flexible ways to create long-term value together.",
+      "items": [
+        {
+          "title": "Interiors",
+          "image": "",
+          "href": "/enterprise/interiors"
+        },
+        {
+          "title": "Collaborations",
+          "image": "",
+          "href": "/enterprise/collab"
+        },
+        {
+          "title": "Franchise",
+          "image": "",
+          "href": "/enterprise/franchise"
+        },
+        {
+          "title": "Invest",
+          "image": "",
+          "href": "/enterprise/invest"
+        }
+      ]
+    },
+    "academy": {
+      "heading": "Real estate, explained clearly.",
+      "paragraph": "A practical guide to the terms you will hear while comparing properties, leases, and investment opportunities.",
+      "exploreLinkLabel": "Explore the field guide",
+      "terms": [
+        {
+          "slug": "flex-space",
+          "term": "Flex Space",
+          "category": "Property types",
+          "videoUrl": "",
+          "shortDefinition": "A property combining warehouse, showroom, office, or light-production space in one adaptable unit.",
+          "explanation": "Flex space supports more than one business function under the same roof. The mix can change by tenant, making it useful for companies that need an office in front and storage, assembly, or distribution space behind it.",
+          "example": "A contractor leases one unit with offices for the project team, a customer showroom, and warehouse space for equipment and materials.",
+          "whyItMatters": "The office-to-warehouse mix affects rent, operating efficiency, loading access, and how easily the unit can adapt as the business changes.",
+          "related": "parking-ratio, nnn-lease"
+        },
+        {
+          "slug": "nnn-lease",
+          "term": "NNN Lease",
+          "category": "Leasing",
+          "videoUrl": "",
+          "shortDefinition": "A triple-net lease where the tenant pays base rent plus its share of property taxes, insurance, and common-area expenses.",
+          "explanation": "NNN refers to three expense categories commonly passed through to tenants: real-estate taxes, building insurance, and maintenance or common-area costs. The lease defines what is included and how the tenant share is calculated.",
+          "example": "A suite is advertised at a base rent, with an additional estimated NNN charge per square foot covering the tenant’s allocated operating expenses.",
+          "whyItMatters": "Base rent alone can understate total occupancy cost. Ask for the current estimate, historical expenses, reconciliation process, and any caps or exclusions.",
+          "related": "flex-space, parking-ratio"
+        },
+        {
+          "slug": "parking-ratio",
+          "term": "Parking Ratio",
+          "category": "Property metrics",
+          "videoUrl": "",
+          "shortDefinition": "The number of parking spaces available relative to building area, commonly stated per 1,000 square feet.",
+          "explanation": "A parking ratio of 4:1,000 means four spaces for every 1,000 square feet of building area. The useful ratio depends on property type, local requirements, employee density, customer traffic, and whether spaces are shared or reserved.",
+          "example": "A 10,000-square-foot office with a 4:1,000 ratio is associated with approximately 40 spaces, subject to the lease and site plan.",
+          "whyItMatters": "A space can fit the business physically but still fail operationally if employees, customers, or fleet vehicles cannot park reliably.",
+          "related": "flex-space, nnn-lease"
+        },
+        {
+          "slug": "cap-rate",
+          "term": "CAP Rate",
+          "category": "Investment",
+          "videoUrl": "",
+          "shortDefinition": "The capitalization rate: a property’s net operating income divided by its price or value, expressed as a percentage.",
+          "explanation": "CAP rate gives a quick, debt-free view of the yield a property produces relative to what it costs. It is calculated from net operating income, so it ignores financing and assumes current income continues.",
+          "example": "A building bought for $2,000,000 that produces $130,000 a year in net operating income trades at a 6.5% CAP rate.",
+          "whyItMatters": "It lets investors compare properties of different sizes on one scale. A higher rate usually means more income per dollar but can also signal more risk, a weaker location, or shorter leases.",
+          "related": "net-operating-income, nnn-lease"
+        },
+        {
+          "slug": "net-operating-income",
+          "term": "Net Operating Income (NOI)",
+          "category": "Investment",
+          "videoUrl": "",
+          "shortDefinition": "A property’s annual income after operating expenses, before debt payments and income taxes.",
+          "explanation": "NOI starts with all rent and other income, subtracts vacancy and the costs of running the property — taxes, insurance, maintenance, management — and leaves out mortgage payments, depreciation, and capital improvements.",
+          "example": "A center collects $250,000 in rent and reimbursements and spends $90,000 to operate, leaving $160,000 of NOI.",
+          "whyItMatters": "NOI drives value: it is the number a CAP rate is applied to, and the number lenders look at when sizing a loan.",
+          "related": "cap-rate, cam-charges"
+        },
+        {
+          "slug": "cam-charges",
+          "term": "CAM Charges",
+          "category": "Leasing",
+          "videoUrl": "",
+          "shortDefinition": "Common-area maintenance: the tenant’s share of the cost of running shared parts of a property.",
+          "explanation": "CAM typically covers landscaping, parking-lot upkeep, lighting, cleaning, snow or trash removal, and repairs to shared areas. Each tenant usually pays a pro-rata share based on the square footage it leases.",
+          "example": "A tenant leasing 2,000 square feet in a 20,000-square-foot center pays 10% of the center’s annual CAM costs, billed monthly as an estimate and reconciled at year end.",
+          "whyItMatters": "CAM can change year to year. Ask what is included, how management fees are charged, and whether increases are capped.",
+          "related": "nnn-lease, pro-rata-share"
+        },
+        {
+          "slug": "pro-rata-share",
+          "term": "Pro-Rata Share",
+          "category": "Leasing",
+          "videoUrl": "",
+          "shortDefinition": "The percentage of a property’s shared costs a tenant pays, usually its leased area divided by the building’s total area.",
+          "explanation": "Taxes, insurance, and common-area costs are divided among tenants by this percentage. The lease defines which area figures are used, which matters when part of a property is vacant or owned separately.",
+          "example": "A 1,500-square-foot suite in a 15,000-square-foot building has a 10% pro-rata share.",
+          "whyItMatters": "A small difference in the denominator changes every pass-through bill for the length of the lease.",
+          "related": "cam-charges, nnn-lease"
+        },
+        {
+          "slug": "tenant-improvement-allowance",
+          "term": "Tenant Improvement Allowance",
+          "category": "Leasing",
+          "videoUrl": "",
+          "shortDefinition": "Money a landlord contributes toward building out a space for a tenant, often quoted per square foot.",
+          "explanation": "A TI allowance pays for work such as walls, flooring, lighting, restrooms, and finishes. The lease spells out the amount, what it may be spent on, how it is paid out, and who manages the construction.",
+          "example": "A landlord offers $20 per square foot on a 2,000-square-foot suite, giving the tenant up to $40,000 toward its build-out.",
+          "whyItMatters": "Build-out can be one of the largest up-front costs of opening. A bigger allowance may come with higher rent or a longer term, so weigh the whole package.",
+          "related": "shell-condition, base-rent"
+        },
+        {
+          "slug": "shell-condition",
+          "term": "Shell Condition",
+          "category": "Property types",
+          "videoUrl": "",
+          "shortDefinition": "A space delivered with its exterior structure and basic utilities but few or no interior finishes.",
+          "explanation": "“Cold” or “dark” shell usually means little more than walls, roof, and slab. “Warm” or “vanilla” shell usually adds items like HVAC, a restroom, lighting, and ready-to-finish walls. Exact definitions vary, so the lease should list what is included.",
+          "example": "A restaurant leases a new retail unit in shell condition so it can install its own kitchen, plumbing layout, and finishes.",
+          "whyItMatters": "The delivery condition decides how much the tenant must build — and spend — before opening.",
+          "related": "tenant-improvement-allowance, flex-space"
+        },
+        {
+          "slug": "base-rent",
+          "term": "Base Rent",
+          "category": "Leasing",
+          "videoUrl": "",
+          "shortDefinition": "The fixed rent stated in a lease, before taxes, insurance, and shared operating costs are added.",
+          "explanation": "Base rent is usually quoted per square foot per year and paid monthly. Many leases raise it on a set schedule, such as a fixed percentage each year.",
+          "example": "A 1,200-square-foot suite at $24 per square foot per year has base rent of $28,800 a year, or $2,400 a month.",
+          "whyItMatters": "It is only part of the monthly cost. Add the estimated NNN or CAM charges to see the full occupancy cost.",
+          "related": "nnn-lease, cam-charges"
+        },
+        {
+          "slug": "clear-height",
+          "term": "Clear Height",
+          "category": "Property metrics",
+          "videoUrl": "",
+          "shortDefinition": "The usable height inside a building, from the floor to the lowest overhead obstruction.",
+          "explanation": "Clear height is measured to whatever hangs lowest — beams, joists, lights, or sprinklers — not to the roof deck. It decides how high goods can be stacked and what equipment fits.",
+          "example": "A flex unit with 18 feet of clear height can take taller pallet racking than one with 14 feet.",
+          "whyItMatters": "For storage, assembly, or vehicle work, clear height can matter as much as floor area.",
+          "related": "flex-space, grade-level-door"
+        },
+        {
+          "slug": "grade-level-door",
+          "term": "Grade-Level Door",
+          "category": "Property metrics",
+          "videoUrl": "",
+          "shortDefinition": "An overhead door at ground level, so vehicles and equipment can drive straight into a space.",
+          "explanation": "Grade-level doors, also called drive-in doors, sit level with the parking lot. They differ from dock-high doors, which are raised to meet the bed of a truck trailer.",
+          "example": "A landscaping company chooses a flex unit with a 12-by-14-foot grade-level door so its trucks can be loaded inside.",
+          "whyItMatters": "The number, size, and type of doors decide what deliveries and vehicles a space can actually handle.",
+          "related": "clear-height, flex-space"
+        }
+      ]
+    },
+    "units_home": {
+      "eyebrow": "Our Units",
+      "heading": "Find your *ideal* space",
+      "paragraph": "Filter by size — every office warehouse, flex and retail unit across the portfolio, including the ones already let."
+    },
+    "gallery": {
+      "heading": "Explore Our Properties",
+      "eyebrow": "Curated Portfolio",
+      "paragraph": "Office warehouse condos, flex space, retail plazas and commercial lots across Central Texas and DFW — developed, owned and operated by one team.",
+      "ctaLabel": "See more projects",
+      "features": []
+    },
+    "testimonials": {
+      "eyebrow": "Testimonials",
+      "heading": "Trusted by Property Owners & Investors",
+      "paragraph": "Real stories from the owners, tenants and investors who have built with Prime across Central Texas.",
+      "items": []
+    },
+    "news_home": {
+      "heading": "Latest from Prime",
+      "paragraph": "Site progress, leasing news and open days — from our journal and across our channels.",
+      "items": [],
+      "scrollLabel": "Scroll to explore",
+      "followText": "Follow along for site progress, leasing news and open days."
+    },
+    "cta_home": {
+      "heading": "Ready to Find Your Dream Property?",
+      "paragraph": "Whether you're looking for a luxury residence or a strategic investment opportunity, our team is here to guide you every step of the way.",
+      "ctaLabel": "Get Started",
+      "ctaHref": "/contact",
+      "image": "%MEDIA%/images/site/property-1.png"
+    },
+    "footer": {
+      "email": "sales@theprimedeveloper.com",
+      "phone": "+1 512-761-8025",
+      "studio": "",
+      "addressStreet": "",
+      "addressLocality": "",
+      "addressRegion": "",
+      "addressPostalCode": "",
+      "addressCountry": "US",
+      "legalName": "",
+      "licenseLabel": "",
+      "licenseNumber": "",
+      "quickLinks": [],
+      "socials": [
+        {
+          "label": "Instagram",
+          "href": "https://www.instagram.com/theprimedeveloper_official/"
+        },
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/company/the-prime-developers/"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/profile.php?id=61557388995595"
+        },
+        {
+          "label": "YouTube",
+          "href": "https://www.youtube.com/@theprimedeveloper6986"
+        }
+      ],
+      "legalLinks": [
+        {
+          "label": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "label": "Terms of Use",
+          "href": "/terms"
+        }
+      ],
+      "copyrightLeft": "",
+      "copyrightRight": "",
+      "quickLinksHeading": "Quick links",
+      "portfolioHeading": "Portfolio",
+      "socialHeading": "Social",
+      "allPropertiesLabel": "All properties",
+      "exploreEyebrow": "The portfolio",
+      "exploreHeading": "Properties worth a look",
+      "viewAllLabel": "View all properties",
+      "backToTopLabel": "Back to top"
+    },
+    "navbar": {
+      "links": [],
+      "enquireLabel": "Enquire",
+      "whatsappMessage": "Hi, I'd like to join the Prime Developer WhatsApp group.",
+      "whatsappDialogHeading": "Stay updated on WhatsApp",
+      "whatsappDialogParagraph": "Join the updates group for the latest property announcements, project updates, and news from Prime Developer. Prefer a private conversation? You can chat directly with our team.",
+      "whatsappJoinLabel": "Join the updates group",
+      "whatsappChatLabel": "Chat with our team"
+    },
+    "texas_map": {
+      "cities": [
+        {
+          "name": "Lewisville",
+          "lat": 33.0462,
+          "lon": -96.9942
+        },
+        {
+          "name": "Leander",
+          "lat": 30.5788,
+          "lon": -97.8531
+        },
+        {
+          "name": "Cedar Park",
+          "lat": 30.5052,
+          "lon": -97.8203
+        },
+        {
+          "name": "Liberty Hill",
+          "lat": 30.6649,
+          "lon": -97.9225
+        },
+        {
+          "name": "Austin",
+          "lat": 30.2672,
+          "lon": -97.7431
+        },
+        {
+          "name": "Georgetown",
+          "lat": 30.6333,
+          "lon": -97.6779
+        },
+        {
+          "name": "Round Rock",
+          "lat": 30.5083,
+          "lon": -97.6789
+        },
+        {
+          "name": "Pflugerville",
+          "lat": 30.4394,
+          "lon": -97.62
+        },
+        {
+          "name": "Hutto",
+          "lat": 30.5427,
+          "lon": -97.5467
+        },
+        {
+          "name": "Taylor",
+          "lat": 30.571,
+          "lon": -97.4092
+        },
+        {
+          "name": "Kyle",
+          "lat": 29.9891,
+          "lon": -97.8772
+        },
+        {
+          "name": "Buda",
+          "lat": 30.0855,
+          "lon": -97.8403
+        },
+        {
+          "name": "San Marcos",
+          "lat": 29.8833,
+          "lon": -97.9414
+        },
+        {
+          "name": "Frisco",
+          "lat": 33.1507,
+          "lon": -96.8236
+        },
+        {
+          "name": "Anna",
+          "lat": 33.3487,
+          "lon": -96.5486
+        },
+        {
+          "name": "Plano",
+          "lat": 33.0198,
+          "lon": -96.6989
+        },
+        {
+          "name": "McKinney",
+          "lat": 33.1972,
+          "lon": -96.6389
+        },
+        {
+          "name": "Denton",
+          "lat": 33.2148,
+          "lon": -97.1331
+        },
+        {
+          "name": "Dallas",
+          "lat": 32.7767,
+          "lon": -96.797
+        },
+        {
+          "name": "Fort Worth",
+          "lat": 32.7555,
+          "lon": -97.3308
+        },
+        {
+          "name": "Houston",
+          "lat": 29.7604,
+          "lon": -95.3698
+        },
+        {
+          "name": "San Antonio",
+          "lat": 29.4241,
+          "lon": -98.4936
+        },
+        {
+          "name": "Waco",
+          "lat": 31.5493,
+          "lon": -97.1467
+        }
+      ]
+    },
+    "about_page": {
+      "heroEyebrow": "",
+      "heroHeading": "",
+      "heroParagraph": "",
+      "heroImage": "",
+      "firmHeading": "",
+      "firmParagraph1": "",
+      "firmParagraph2": "",
+      "ctaLabel": "Explore our properties",
+      "stats": [],
+      "principles": [],
+      "founders": [],
+      "foundersClosing": "",
+      "closingHeading": "",
+      "closingImage": ""
+    },
+    "contact_page": {
+      "heroEyebrow": "We're here to help",
+      "heroHeading": "Let's Build Something Great Together",
+      "heroParagraph": "Have a property question, investment opportunity, or project in mind? Our team is ready to help you find the right path forward.",
+      "heroSubheading": "Start a Conversation",
+      "email": "sales@theprimedeveloper.com",
+      "phone": "+1 512-761-8025",
+      "location": "Texas, United States",
+      "socials": [
+        {
+          "label": "WhatsApp",
+          "href": "https://wa.me/15127618025"
+        },
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/company/the-prime-developers/"
+        },
+        {
+          "label": "Instagram",
+          "href": "https://www.instagram.com/theprimedeveloper_official/"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/profile.php?id=61557388995595"
+        }
+      ],
+      "formEyebrow": "Send us a message",
+      "formHeading": "Tell Us What You're Looking For",
+      "formParagraph": "Have a question or opportunity to discuss? Send us a message and our team will get back to you.",
+      "mapEyebrow": "Find us in Texas",
+      "mapHeading": "We're here to serve across Texas",
+      "mapParagraph": "Serving investors, businesses and property owners across the Texas market.",
+      "mapQuery": "Texas, USA"
+    },
+    "faq_page": {
+      "heroEyebrow": "Questions, answered",
+      "heroHeading": "Your Texas property questions, *answered*",
+      "heroParagraph": "What people ask us most about leasing, buying and investing in Texas property — and about the ways to build with us. If yours is not here, the team will answer it directly.",
+      "searchPlaceholder": "Search a question or a keyword",
+      "allLabel": "All",
+      "emptyHeading": "No matching questions yet.",
+      "emptyResetLabel": "Clear search",
+      "breadcrumbLabel": "FAQ",
+      "seoTitle": "FAQ — Leasing, Buying and Investing in Texas Property",
+      "seoDescription": "Answers on leasing, buying and investing in Texas property — availability, tours, brochures, cap rates, land collaborations and franchise partnerships.",
+      "items": [
+        {
+          "category": "Working with us",
+          "question": "What does The Prime Developer do?",
+          "answer": "We develop commercial and residential property across Texas, and carry each project through ourselves — acquisition, design, construction and handover. Four further practices sit alongside development: [interiors](/enterprise/interiors), [collaborations](/enterprise/collab), [franchise](/enterprise/franchise) and [investment](/enterprise/invest)."
+        },
+        {
+          "category": "Working with us",
+          "question": "Where in Texas does The Prime Developer build?",
+          "answer": "Across Texas, concentrated today in the Austin corridor — Cedar Park, Leander and Liberty Hill among them. [The properties page](/properties) is the live list, so if the market you are interested in is not on it, [ask us](/contact)."
+        },
+        {
+          "category": "Working with us",
+          "question": "Who will I be dealing with on a project?",
+          "answer": "The same team, from the first drawing to handover. Interiors are handled in-house too, so specification, procurement and snagging answer to one contract rather than three — and the detail you were shown is the detail you get. [More about the firm](/about)."
+        },
+        {
+          "category": "Working with us",
+          "question": "How do I contact The Prime Developer?",
+          "answer": "Use the enquiry form on [the contact page](/contact), email sales@theprimedeveloper.com, or call +1 512-761-8025. For anything quicker, the WhatsApp button in the header reaches the team directly."
+        },
+        {
+          "category": "Properties and leasing",
+          "question": "Are your units for lease or for sale?",
+          "answer": "Both, depending on the property. Each listing carries its own leasing map, where every unit is marked available, leased, coming soon or sold. Tenanted buildings offered as income assets are listed separately under [CAP properties](/cap-properties), and everything else is on [the properties page](/properties)."
+        },
+        {
+          "category": "Properties and leasing",
+          "question": "How do I find out which units are available?",
+          "answer": "Open the property and use its leasing map — every unit has a page of its own with the floor plan, the size and its current status. The property information page alongside it carries the site plan, the full floor plan set and the rate sheets. Start from [the properties page](/properties)."
+        },
+        {
+          "category": "Properties and leasing",
+          "question": "Can I book a tour of a property?",
+          "answer": "Yes. Ask from [the contact page](/contact) or the enquiry panel on any property page, and tell us which building or unit you would like to see so the right person can meet you there."
+        },
+        {
+          "category": "Properties and leasing",
+          "question": "How do I get a property brochure?",
+          "answer": "Every property page has a brochure request on it. Leave your details and the brochure is emailed to you; where one is not yet on file, a member of the team sends it across instead."
+        },
+        {
+          "category": "Investment",
+          "question": "What investment opportunities do you offer?",
+          "answer": "Two: participation in our commercial and residential pipeline, and individual tenanted buildings sold as income assets. Each is presented with the whole picture — hold period, exit assumptions, and the risks set out beside the returns. See [invest](/enterprise/invest) and [CAP properties](/cap-properties)."
+        },
+        {
+          "category": "Investment",
+          "question": "What is a cap rate, and what is an NNN lease?",
+          "answer": "A cap rate is a property's annual net operating income as a percentage of its price. An NNN, or triple net, lease is one where the tenant pays taxes, insurance and maintenance on top of the rent. Both terms, and the rest of the vocabulary you will meet while comparing deals, are explained in plain language in [the field guide](/learn)."
+        },
+        {
+          "category": "Investment",
+          "question": "Is a return on investment guaranteed?",
+          "answer": "No. Real estate carries risk and no return is assured. Figures shown on the summary sheets are as published and are subject to change — take independent legal, tax and financial advice before investing."
+        },
+        {
+          "category": "Partnerships",
+          "question": "I own land in Texas. Can we develop it together?",
+          "answer": "Yes — that is what [collaborations](/enterprise/collab) are for. You bring the land or the capital, we bring entitlement, design and delivery, structured as a genuine partnership with the terms agreed before a drawing is issued."
+        },
+        {
+          "category": "Partnerships",
+          "question": "Can I operate a franchise under the Prime name?",
+          "answer": "Yes. [Franchise partners](/enterprise/franchise) take on our processes, supplier network and brand system in their own market, with hands-on onboarding and the standards that earned the name in the first place."
+        },
+        {
+          "category": "Partnerships",
+          "question": "What do your interior design and fit-out services cover?",
+          "answer": "Bespoke interior design and fit-out, delivered by the same team that finishes the shell. Finishes are compared and priced per square foot on [the interiors pages](/enterprise/interiors), so you can see what a specification costs before committing to it."
+        }
+      ],
+      "closingEyebrow": "Still stuck?",
+      "closingHeading": "Ask us the question that is *not* on this page",
+      "closingParagraph": "Tell us what you are trying to work out — a unit, a site, a partnership or a deal — and the person who can answer it will come back to you.",
+      "ctaLabel": "Talk to us",
+      "ctaHref": "/contact",
+      "ctaSecondaryLabel": "Explore the field guide",
+      "ctaSecondaryHref": "/learn"
+    },
+    "enterprise_page": {
+      "heroEyebrow": "Expertise",
+      "heroHeading": "Four ways to build with Prime",
+      "heroParagraph": "Development is where we started, not where we stop. Interiors, collaborations, franchise and investment each open a different door into the same practice — the same teams, the same standards, and one line of accountability from first drawing to handover.",
+      "heroImage": "",
+      "ctaLabel": "Talk to us",
+      "ctaHref": "/contact",
+      "capabilitiesHeading": "What we do",
+      "capabilitiesSubheading": "Each service has its own team, process and direct enquiry route.",
+      "practiceLabel": "Our practice",
+      "capabilities": [
+        {
+          "title": "Interiors",
+          "image": "/images/expertise/interiors.webp",
+          "body": "Bespoke interior design and fit-out, handled in-house. The team that delivers the shell finishes the space, so specification, procurement and snagging answer to one contract rather than three — and the detail you were shown is the detail you get.",
+          "href": "/enterprise/interiors"
+        },
+        {
+          "title": "Collaborations",
+          "image": "/images/expertise/collaborations.webp",
+          "body": "Joint development with landowners and partner developers. You bring the land or the capital; we bring entitlement, design and delivery, structured as a genuine partnership with terms agreed before a drawing is issued.",
+          "href": "/enterprise/collab"
+        },
+        {
+          "title": "Franchise",
+          "image": "/images/expertise/franchise.webp",
+          "body": "Operate under the Prime name in your own market. Partners take on our processes, supplier network and brand system with hands-on onboarding, held to the standards that earned the name in the first place.",
+          "href": "/enterprise/franchise"
+        },
+        {
+          "title": "Invest",
+          "image": "/images/expertise/invest.webp",
+          "body": "Participate in our commercial and residential pipeline. Opportunities are presented with the whole picture — hold period, exit assumptions, and the risks set out beside the returns — so you can weigh them on the same terms we do.",
+          "href": "/enterprise/invest"
+        }
+      ],
+      "stats": [],
+      "closingHeading": "Tell us which door you want to come through",
+      "closingLabel": "Start a conversation",
+      "closingHref": "/contact"
+    },
+    "interiors_page": {
+      "heading": "Interior finishes",
+      "paragraph": "Compare interior finishes and prices. Choose a style that works for your space.",
+      "options": [
+        {
+          "slug": "polished-concrete-warm-gray",
+          "tier": "Basic",
+          "name": "Polished Concrete — Warm Gray",
+          "category": "Flooring",
+          "pricePerSqft": "4.50",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "A ground-and-sealed concrete slab finished to a warm gray tone. Durable, low-maintenance, and suited to retail and light-industrial units that see heavy foot or cart traffic.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "Sealed polished concrete"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Dust-mop and damp-mop; reseal every 3–5 years"
+            }
+          ]
+        },
+        {
+          "slug": "painted-drywall-bright-white",
+          "tier": "Basic",
+          "name": "Painted Drywall — Bright White",
+          "category": "Wall finish",
+          "pricePerSqft": "2.25",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "Taped, floated and painted drywall in a bright, neutral white. The standard base finish for a unit that will carry its own branding or signage.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "Level-4 finish drywall, eggshell paint"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Wipe-clean; touch-up paint as needed"
+            }
+          ]
+        },
+        {
+          "slug": "luxury-vinyl-plank-natural-oak",
+          "tier": "Mid-range",
+          "name": "Luxury Vinyl Plank — Natural Oak",
+          "category": "Flooring",
+          "pricePerSqft": "7.80",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "A wood-look waterproof vinyl plank in a natural oak tone. Warmer underfoot than concrete or tile, with the durability to suit office and showroom space.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "Rigid-core luxury vinyl plank, 20 mil wear layer"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Sweep and damp-mop; no refinishing required"
+            }
+          ]
+        },
+        {
+          "slug": "acoustic-ceiling-standard-grid",
+          "tier": "Mid-range",
+          "name": "Suspended Acoustic Ceiling — Standard Grid",
+          "category": "Ceiling",
+          "pricePerSqft": "5.20",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "A standard 2×2 suspended grid with acoustic tile, concealing mechanical and electrical runs while damping sound between adjoining suites.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "2×2 mineral-fiber acoustic tile, white grid"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Replace individual tiles as needed"
+            }
+          ]
+        },
+        {
+          "slug": "engineered-hardwood-walnut",
+          "tier": "High-end",
+          "name": "Engineered Hardwood — Wide Plank Walnut",
+          "category": "Flooring",
+          "pricePerSqft": "16.75",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "Wide-plank engineered walnut with a low-sheen finish, for a flagship retail floor, private office, or reception area where the flooring itself is part of the brand.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "Engineered walnut, 7.5\" plank, matte finish"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Sweep and dry-mop; avoid standing water"
+            }
+          ]
+        },
+        {
+          "slug": "glass-storefront-partition",
+          "tier": "High-end",
+          "name": "Glass Storefront Partition System",
+          "category": "Fixtures",
+          "pricePerSqft": "28.00",
+          "thumbnail": "/images/expertise/interiors.webp",
+          "beforeImage": "",
+          "heroImage": "/images/expertise/interiors.webp",
+          "images": [],
+          "description": "A full-height glass partition system with slim aluminum framing, opening a suite's interior to the storefront or common corridor without sacrificing a defined lease line.",
+          "videoUrl": "",
+          "specs": [
+            {
+              "label": "Material",
+              "value": "Tempered glass, anodized aluminum frame"
+            },
+            {
+              "label": "Maintenance",
+              "value": "Standard glass cleaning"
+            }
+          ]
+        }
+      ]
+    },
+    "interiors_gallery": {
+      "heading": "Finished spaces",
+      "entries": []
+    },
+    "franchise_page": {
+      "heroEyebrow": "Franchise",
+      "heading": "Bring your brand to Prime",
+      "paragraph": "Prime Developer welcomes established franchise concepts and first-time operators into its properties — retail, food & beverage, and service-based businesses that fit a high-traffic, mixed-use setting.",
+      "heroImage": "/images/expertise/franchise.webp",
+      "existingFranchisees": [],
+      "openToNew": {
+        "paragraph": "We work with operators at every stage — from a first location to an established regional brand — and support site selection, buildout coordination, and opening.",
+        "footprintRange": "800 – 3,500 sq ft",
+        "whyPartner": [
+          "A portfolio of high-traffic retail and mixed-use developments across Texas",
+          "Hands-on support through site selection, buildout, and opening",
+          "A growing network of complementary tenants and brands"
+        ]
+      }
+    },
+    "franchise_testimonials": {
+      "eyebrow": "Franchisee Testimonials",
+      "heading": "Hear from our franchise partners",
+      "paragraph": "What it actually feels like to open and run a brand inside a Prime Developer property.",
+      "items": []
+    },
+    "collab_testimonials": {
+      "eyebrow": "Partner Testimonials",
+      "heading": "Hear from our operating partners",
+      "paragraph": "What it actually feels like to build and run a business alongside Prime Developer.",
+      "items": []
+    },
+    "collab_page": {
+      "heroEyebrow": "Collab",
+      "heading": "Build it together, own it together",
+      "paragraph": "Collab is not a landlord-tenant relationship. The Prime Developer co-owns and co-operates the business alongside a partner, sharing both the risk and the upside from day one.",
+      "heroImage": "/images/expertise/collaborations.webp",
+      "existingPartnerships": [],
+      "howItWorks": {
+        "contributesUs": "Space, development capital, and delivery expertise — sourcing the site, funding the build-out, and managing construction.",
+        "contributesPartner": "The concept, day-to-day operation, and brand — running the business the partnership is built around.",
+        "equitySplit": "Equity and decision-making are structured deal by deal, weighted to what each side contributes in capital, sweat equity, and ongoing operating responsibility.",
+        "idealPartner": "An operator with a proven concept or track record, a clear stage of growth, and the capital position to share meaningfully in the investment."
+      }
+    },
+    "invest_page": {
+      "heroEyebrow": "Invest",
+      "heading": "Two ways to put capital to work",
+      "paragraph": "Planning-phase equity and stabilized property investment attract different investor profiles and different levels of risk. Each is explained on its own terms below.",
+      "heroImage": "/images/expertise/invest.webp",
+      "planningPhase": {
+        "description": "Entry during a property's planning or pre-development stage, at a lower cost basis, with the upside realized as the project moves through development and stabilizes.",
+        "entryCost": "Lower cost basis than a stabilized asset — capital is deployed ahead of construction.",
+        "timeline": "Multi-year horizon, tracking the project from entitlement through lease-up.",
+        "riskProfile": "Higher risk than a stabilized property, offset by the greater upside of entering before value is built in."
+      },
+      "propertyCap": {
+        "description": "Entry into an already-stabilized, income-producing property, earning landlord-style returns through a triple-net (NNN) lease structure — tenants cover taxes, insurance, and maintenance.",
+        "capRateRange": "Typical cap rates vary by asset and market; current ranges are shared directly with qualified investors.",
+        "leaseStructure": "Triple-net (NNN) — tenants pay their share of property taxes, insurance, and common-area maintenance.",
+        "passiveIncomeNote": "Largely passive: the lease structure keeps day-to-day operating involvement to a minimum."
+      }
+    },
+    "invest_testimonials": {
+      "eyebrow": "Investor Testimonials",
+      "heading": "Hear from our investors",
+      "paragraph": "What it actually feels like to put capital to work alongside Prime Developer.",
+      "items": []
+    },
+    "properties_page": {
+      "heroEyebrow": "",
+      "heroHeading": "Explore Our Properties",
+      "heroParagraph": "Discover a curated collection of premium residential, retail, and commercial spaces across the heart of Texas.",
+      "ctaLabel": "Browse Listings",
+      "ctaHref": "#collection",
+      "ctaSecondaryLabel": "Schedule a Tour",
+      "ctaSecondaryHref": "/contact",
+      "heroSlides": [],
+      "curatedEyebrow": "Featured Projects",
+      "curatedHeading": "The Curated Collection",
+      "curatedParagraph": "Since 2017, Prime Developer has grown into one of Texas's most active real estate developers — owning and operating iconic commercial and residential properties in dynamic, fast-moving markets."
+    },
+    "news_page": {
+      "heroEyebrow": "",
+      "heroHeading": "",
+      "heroParagraph": ""
+    },
+    "property_detail_page": {
+      "notFoundHeading": "Property not found",
+      "notFoundBackLabel": "← Back to all properties",
+      "resourcesLabel": "Resources",
+      "resourcesHeading": "Everything on file",
+      "overviewEnquireLabel": "Enquire",
+      "highlightsEyebrow": "Property Highlights",
+      "establishedSitesLabel": "Established Sites",
+      "extFacadeLabel": "Ext. Facade",
+      "neighborhoodsLabel": "Nearby Areas",
+      "neighborhoodsHeading": "Neighborhoods",
+      "videosLabel": "Video",
+      "videosHeading": "Videos",
+      "faqLabel": "FAQ",
+      "faqHeading": "{name} FAQs",
+      "closingLabel": "Enquire",
+      "closingHeading": "Interested in {name}?",
+      "closingParagraph": "Talk to our team about availability, pricing, and tours. ({soldPct}% currently reserved.)",
+      "closingCtaLabel": "Enquire now"
+    },
+    "property_info_page": {
+      "listingsLabel": "Links",
+      "elsewhereHeading": "Listings and documents",
+      "enquiriesLabel": "Enquiries",
+      "talkToTeamHeading": "Talk to the team",
+      "emailLinkLabel": "Email",
+      "legalDisclaimer": "Figures shown on the summary sheets are as published and are subject to change. Real estate investments carry risk and no return is assured; seek independent legal, tax and financial advice before investing."
+    },
+    "cap_listings": {
+      "eyebrow": "CAP & NNN",
+      "heading": "CAP & NNN property listings",
+      "intro": "Income-producing properties structured for CAP / NNN investment — tenants cover taxes, insurance and maintenance.",
+      "contacts": [
+        {
+          "name": "Malik Gilakattula",
+          "phone": "+1 (512) 761-8025"
+        },
+        {
+          "name": "Raju Padigala",
+          "phone": "+1 (512) 866-3485"
+        }
+      ],
+      "email": "sales@theprimedeveloper.com",
+      "disclaimer": "Real estate investments are subject to risk, and no assurance of returns is made; investors should seek independent legal, tax, and financial advice before investing.",
+      "calculator": {
+        "enabled": true,
+        "rates": [
+          6.5,
+          6.75,
+          7
+        ],
+        "terms": [
+          20,
+          25,
+          30
+        ],
+        "downPayments": [
+          25
+        ],
+        "defaultRate": 6.5,
+        "defaultTerm": 25,
+        "defaultDown": 25,
+        "escalation": 3,
+        "appreciation": 3,
+        "closingCost": 1,
+        "landValue": 20,
+        "depreciationYears": 39,
+        "holdYears": 5
+      },
+      "items": [
+        {
+          "published": true,
+          "tagline": "Retail e-commerce",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "pow-lewisville",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-ns-retail-516",
+          "slug": "ns-retail-e-commerce-unit-516",
+          "status": "listed",
+          "tenant": "N & S",
+          "photo": "%MEDIA%/images/cap/ns-retail-e-commerce/photo.jpg",
+          "address": "2601 State Hwy 121, Lewisville, TX",
+          "units": "516",
+          "sf": 1815,
+          "price": 642231,
+          "capRate": 6.5,
+          "leaseTerm": 3,
+          "rent": 41745,
+          "nnn": 23595
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "centro-plaza",
+          "unitLabel": "101",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-spot-fusion-101",
+          "slug": "spot-fusion-kitchen-unit-101",
+          "status": "listed",
+          "tenant": "SPOT Fusion Kitchen",
+          "address": "14300 Ronald Reagan Blvd, Leander, TX",
+          "units": "101",
+          "sf": 1296,
+          "price": 1267959,
+          "capRate": 5.5,
+          "leaseTerm": 15,
+          "rent": 69737.76,
+          "nnn": 16848
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "reagan-crossing",
+          "unitLabel": "300",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-brass-tap-300",
+          "slug": "the-brass-tap-unit-300",
+          "status": "listed",
+          "tenant": "The Brass Tap",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "300",
+          "sf": 3200,
+          "price": 1973527,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 108544,
+          "nnn": 32000
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "901",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-malabar-901",
+          "slug": "malabar-gold-diamonds-unit-901",
+          "status": "listed",
+          "tenant": "Malabar Gold & Diamonds",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "901",
+          "sf": 4301,
+          "price": 2737000,
+          "capRate": 5.5,
+          "leaseTerm": 15,
+          "rent": 150535,
+          "nnn": 51612
+        },
+        {
+          "published": true,
+          "tagline": "Malabar Gold & Diamonds, Jeremiah's Italian Ice and one vacant unit",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "",
+          "summary": "The whole building in one purchase. Units 901 and 902B are leased for 10 to 15 years; unit 902A is vacant. The 5.5% cap rate applies to the two leased units, and the price includes $701,800 for 902A.",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-reagan-building-9",
+          "slug": "reagan-crossing-building-9",
+          "status": "listed",
+          "tenant": "Reagan Crossing Building 9",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "901, 902A, 902B",
+          "sf": 6796,
+          "price": 4436164,
+          "capRate": 5.5,
+          "rent": 205390,
+          "nnn": 67459
+        },
+        {
+          "published": true,
+          "tagline": "Organic · Artisanal · Premium",
+          "logo": "%MEDIA%/images/cap/ojas-natural-foods/logo.png",
+          "photos": [],
+          "propertySlug": "reagan-crossing",
+          "unitLabel": "102",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-ojas-102",
+          "slug": "ojas-natural-foods-unit-102",
+          "status": "listed",
+          "tenant": "OJAS Natural Foods",
+          "photo": "%MEDIA%/images/cap/ojas-natural-foods/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "102",
+          "sf": 1430,
+          "price": 884000,
+          "capRate": 5.5,
+          "leaseTerm": 15,
+          "rent": 48620,
+          "nnn": 18590
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/jeremiahs-italian-ice/logo.png",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "902B",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-jeremiahs-902b",
+          "slug": "jeremiahs-italian-ice-unit-902-b",
+          "status": "listed",
+          "tenant": "Jeremiah's Italian Ice",
+          "photo": "%MEDIA%/images/cap/jeremiahs-italian-ice/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "902-B",
+          "sf": 1219,
+          "price": 997364,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 54855,
+          "nnn": 15847
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "1108",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-smoke-shop-1108",
+          "slug": "smoke-shop-unit-1108",
+          "status": "listed",
+          "tenant": "Smoke Shop",
+          "photo": "%MEDIA%/images/cap/smoke-shop/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "1108",
+          "sf": 1968,
+          "price": 1049600,
+          "capRate": 6,
+          "leaseTerm": 10,
+          "rent": 62976,
+          "nnn": 25584
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/seven-oaks-coffee/logo.png",
+          "photos": [],
+          "propertySlug": "reagan-crossing",
+          "unitLabel": "702",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-seven-oaks-702",
+          "slug": "seven-oaks-coffee-unit-702",
+          "status": "under-contract",
+          "tenant": "Seven Oaks Coffee",
+          "photo": "%MEDIA%/images/cap/seven-oaks-coffee/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "702",
+          "sf": 1804,
+          "price": 1183091,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 65070,
+          "nnn": 23452
+        },
+        {
+          "published": true,
+          "tagline": "Discover India",
+          "logo": "%MEDIA%/images/cap/srishti/logo.png",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "1201",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-srishti-1201",
+          "slug": "srishti-unit-1201",
+          "status": "listed",
+          "tenant": "Srishti",
+          "photo": "%MEDIA%/images/cap/srishti/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "1201",
+          "sf": 1927,
+          "price": 1124083,
+          "capRate": 6,
+          "leaseTerm": 10,
+          "rent": 67445,
+          "nnn": 25051
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "reagan-crossing-phase-2",
+          "unitLabel": "1101",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-liquor-shop-1101",
+          "slug": "liquor-shop-unit-1101-1102",
+          "status": "listed",
+          "tenant": "Liquor Shop",
+          "photo": "%MEDIA%/images/cap/liquor-shop/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "1101, 1102",
+          "sf": 2834,
+          "price": 1511467,
+          "capRate": 6,
+          "leaseTerm": 10,
+          "rent": 90688,
+          "nnn": 36842
+        },
+        {
+          "published": true,
+          "tagline": "Without mezzanine",
+          "logo": "%MEDIA%/images/cap/harvest-depot/logo.png",
+          "photos": [],
+          "propertySlug": "pow-lewisville",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-harvest-depot-513",
+          "slug": "harvest-depot-unit-513-515",
+          "status": "listed",
+          "tenant": "Harvest Depot",
+          "photo": "%MEDIA%/images/cap/harvest-depot/photo.jpg",
+          "address": "2601 State Hwy 121, Lewisville, TX",
+          "units": "513, 515",
+          "sf": 3150,
+          "price": 1526538,
+          "capRate": 6.5,
+          "leaseTerm": 5,
+          "rent": 99225,
+          "nnn": 40950
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/brickerz-club/logo.png",
+          "photos": [],
+          "propertySlug": "centro-plaza",
+          "unitLabel": "203+204",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-brickerz-203",
+          "slug": "brickerz-club-unit-203-204",
+          "status": "under-contract",
+          "tenant": "BrickerZ Club",
+          "photo": "%MEDIA%/images/cap/brickerz-club/photo.jpg",
+          "address": "14300 Ronald Reagan Blvd, Leander, TX",
+          "units": "203, 204",
+          "sf": 3020,
+          "price": 1702182,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 93620,
+          "nnn": 39260
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/mohey-manyavar/logo.png",
+          "photos": [],
+          "propertySlug": "reagan-crossing",
+          "unitLabel": "700",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-mohey-700",
+          "slug": "mohey-manyavar-unit-700-701",
+          "status": "under-contract",
+          "tenant": "Mohey Manyavar",
+          "photo": "%MEDIA%/images/cap/mohey-manyavar/photo.jpg",
+          "address": "15101 Ronald Reagan Blvd, Leander, TX",
+          "units": "700, 701",
+          "sf": 3050,
+          "price": 1885454,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 103700,
+          "nnn": 39650
+        },
+        {
+          "published": true,
+          "tagline": "Systems & thermostats",
+          "logo": "%MEDIA%/images/cap/braeburn/logo.png",
+          "photos": [],
+          "propertySlug": "pow-lewisville",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-braeburn-501",
+          "slug": "braeburn-unit-501",
+          "status": "listed",
+          "tenant": "Braeburn",
+          "photo": "%MEDIA%/images/cap/braeburn/photo.jpg",
+          "address": "2601 State Hwy 121, Lewisville, TX",
+          "units": "501",
+          "sf": 5530,
+          "price": 2212000,
+          "capRate": 6,
+          "leaseTerm": 15,
+          "rent": 132720,
+          "nnn": 71890
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "",
+          "photos": [],
+          "propertySlug": "centro-plaza",
+          "unitLabel": "605",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-kids-activity-605",
+          "slug": "kids-activity-studio-unit-605",
+          "status": "under-contract",
+          "tenant": "Kids Activity Studio",
+          "photo": "%MEDIA%/images/cap/kids-activity-studio/photo.jpg",
+          "address": "14300 Ronald Reagan Blvd, Leander, TX",
+          "units": "605",
+          "sf": 1057,
+          "price": 510883,
+          "capRate": 6,
+          "leaseTerm": 15,
+          "rent": 30653,
+          "nnn": 13741
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/perfect-posture/logo.png",
+          "photos": [],
+          "propertySlug": "pow-leander",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-perfect-posture-410",
+          "slug": "perfect-posture-unit-410",
+          "status": "under-contract",
+          "tenant": "Perfect Posture",
+          "photo": "%MEDIA%/images/cap/perfect-posture/photo.jpg",
+          "address": "15901 Ronald Reagan Blvd, Leander, TX",
+          "units": "410",
+          "sf": 1650,
+          "price": 715000,
+          "capRate": 6,
+          "leaseTerm": 10,
+          "rent": 42900,
+          "nnn": 11550
+        },
+        {
+          "published": true,
+          "tagline": "South India wedding mall",
+          "logo": "%MEDIA%/images/cap/mugdha-dallas/logo.png",
+          "photos": [],
+          "propertySlug": "centro-plaza",
+          "unitLabel": "103",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-mugdha-103",
+          "slug": "mugdha-dallas-unit-103",
+          "status": "under-contract",
+          "tenant": "Mugdha Dallas",
+          "photo": "%MEDIA%/images/cap/mugdha-dallas/photo.jpg",
+          "address": "14300 Ronald Reagan Blvd, Leander, TX",
+          "units": "103",
+          "sf": 1511,
+          "price": 934073,
+          "capRate": 5.5,
+          "leaseTerm": 15,
+          "rent": 51374,
+          "nnn": 19643
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/three-wheels-strength/logo.png",
+          "photos": [],
+          "propertySlug": "pow-leander",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-three-wheels-335",
+          "slug": "three-wheels-strength-unit-335",
+          "status": "sold",
+          "tenant": "Three Wheels Strength",
+          "photo": "%MEDIA%/images/cap/three-wheels-strength/photo.jpg",
+          "address": "15901 Ronald Reagan Blvd, Leander, TX",
+          "units": "335",
+          "sf": 1650,
+          "price": 715000,
+          "capRate": 6,
+          "leaseTerm": 10,
+          "rent": 42900,
+          "nnn": 35919
+        },
+        {
+          "published": true,
+          "tagline": "Fine wine & liquor",
+          "logo": "%MEDIA%/images/cap/devi-liquor/logo.png",
+          "photos": [],
+          "propertySlug": "centro-plaza",
+          "unitLabel": "",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-devi-liquor-201",
+          "slug": "devi-liquor-unit-201-202",
+          "status": "sold",
+          "tenant": "Devi Liquor",
+          "photo": "%MEDIA%/images/cap/devi-liquor/photo.jpg",
+          "address": "14300 Ronald Reagan Blvd, Leander, TX",
+          "units": "201, 202",
+          "sf": 2763,
+          "price": 1414656,
+          "capRate": 6.25,
+          "leaseTerm": 5,
+          "rent": 88416,
+          "nnn": 35919
+        },
+        {
+          "published": true,
+          "tagline": "",
+          "logo": "%MEDIA%/images/cap/bawarchi-indian-cuisine/logo.png",
+          "photos": [],
+          "propertySlug": "pow-leander",
+          "unitLabel": "510",
+          "summary": "",
+          "highlights": [],
+          "flyerUrl": "",
+          "id": "cap-bawarchi-501",
+          "slug": "bawarchi-indian-cuisine-unit-501",
+          "status": "sold",
+          "tenant": "Bawarchi Indian Cuisine",
+          "photo": "%MEDIA%/images/cap/bawarchi-indian-cuisine/photo.jpg",
+          "address": "15901 Ronald Reagan Blvd, Leander, TX",
+          "units": "510",
+          "sf": 5850,
+          "price": 3217455,
+          "capRate": 5.5,
+          "leaseTerm": 10,
+          "rent": 198900,
+          "nnn": 40950
+        }
+      ]
+    }
+  },
+  "propertyInfo": {
+    "centro-plaza": {
+      "published": true,
+      "kicker": "Mixed Development",
+      "name": "Centro Plaza",
+      "address": "14300 Ronald W Reagan Blvd, Leander, TX 78641",
+      "summary": "Ten buildings of retail, office and flex space on Ronald Reagan Blvd — the full media set: site plan, availability, floor plans building by building, and the development as built.",
+      "heroImage": "https://storage.googleapis.com/bitly-image-upload/Ip27jKDxke6",
+      "facts": [
+        {
+          "value": "10",
+          "label": "Buildings"
+        },
+        {
+          "value": "1,000",
+          "label": "Sq ft minimum"
+        },
+        {
+          "value": "2026",
+          "label": "Year built"
+        },
+        {
+          "value": "NNN",
+          "label": "Lease type"
+        }
+      ],
+      "site": {
+        "tag": "The Site",
+        "heading": "Site plan & availability",
+        "body": "Where each building sits, what is still available, and how the plaza reads against everything already trading on Ronald Reagan Blvd.",
+        "images": [
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Iq78k8Q8iBf",
+            "alt": "Centro Plaza site plan — buildings 1 to 10 shaded by availability",
+            "caption": "Site plan — availability by building"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Iq6phDObC4M",
+            "alt": "Aerial of Centro Plaza with available square footage per building and current tenants labelled",
+            "caption": "Available space & current tenants"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Ipadj1wMhIn",
+            "alt": "Aerial map showing Centro Plaza and surrounding retail along Ronald W Reagan Blvd",
+            "caption": "The surrounding trade area"
+          }
+        ]
+      },
+      "buildings": {
+        "tag": "Floor Plans",
+        "heading": "Building by building",
+        "body": "Every building on the site with its photograph and floor plan — unit numbering, square footage and current status.",
+        "items": [
+          {
+            "label": "Building 1",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-01/LcaVisualStudios.jpg",
+            "photoAlt": "Exterior of Building 1 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6gfbtpQi8",
+            "planAlt": "Building 1 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 2",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-02/LcaVisualStudios-8.jpg",
+            "photoAlt": "Exterior of Building 2 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6jhW2NJWT",
+            "planAlt": "Building 2 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 3",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-03/LcaVisualStudios-7.jpg",
+            "photoAlt": "Exterior of Building 3 at Centro Plaza",
+            "plan": "",
+            "planAlt": "",
+            "note": ""
+          },
+          {
+            "label": "Building 4",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-04/LcaVisualStudios-13.jpg",
+            "photoAlt": "Exterior of Building 4 at Centro Plaza",
+            "plan": "",
+            "planAlt": "",
+            "note": ""
+          },
+          {
+            "label": "Building 6",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-06/LcaVisualStudios-20.jpg",
+            "photoAlt": "Exterior of Building 6 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq8aijPGoAn",
+            "planAlt": "Building 6 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 7",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-07/LcaVisualStudios-21.jpg",
+            "photoAlt": "Exterior of Building 7 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6niD4mEI8",
+            "planAlt": "Building 7 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 8",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-08/LcaVisualStudios-60.jpg",
+            "photoAlt": "Exterior of Building 8 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6pkVy2cPc",
+            "planAlt": "Building 8 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 9",
+            "photo": "%MEDIA%/images/projects/centro-plaza/drive/buildings/building-09/LcaVisualStudios-14.jpg",
+            "photoAlt": "Exterior of Building 9 at Centro Plaza",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6qkbmDeLw",
+            "planAlt": "Building 9 floor plan with unit numbers, square footage and status",
+            "note": ""
+          },
+          {
+            "label": "Building 10",
+            "photo": "",
+            "photoAlt": "",
+            "plan": "https://storage.googleapis.com/bitly-image-upload/Iq6ihfwWE2y",
+            "planAlt": "Building 10 floor plan with unit numbers, square footage and status",
+            "note": ""
+          }
+        ]
+      },
+      "gallery": {
+        "tag": "As Built",
+        "heading": "The development",
+        "body": "Centro Plaza as it stands today — frontages, elevations and the plaza from above.",
+        "images": [
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/IocnjEXMQTn",
+            "alt": "Aerial view of Centro Plaza looking along Ronald W Reagan Blvd",
+            "caption": "The plaza from above"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Ip4ihCi4dvy",
+            "alt": "Building 3 exterior facade with Teapioca signage",
+            "caption": "Building 3 — exterior facade"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Ip27jtqPQob",
+            "alt": "Building 2 frontage with the fine wine and liquor store and smoke shop units",
+            "caption": "Building 2 — frontage"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/IocnjIJjdCx",
+            "alt": "Building 4 with for-lease signage in the storefront glazing",
+            "caption": "Building 4 — available units"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/IocnjhIT3zO",
+            "alt": "Brick and stucco corner unit at Centro Plaza with leased signage",
+            "caption": "Corner unit"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Ip27ju6O0Hh",
+            "alt": "Corner suite 106 at Centro Plaza, leased to an Indian restaurant",
+            "caption": "Suite 106"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Iocnj07ygqr",
+            "alt": "Rear elevation at Centro Plaza showing service doors and access ramps",
+            "caption": "Rear elevation"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/IocnjAIFVYx",
+            "alt": "Rear corner of a Centro Plaza building in brown siding and stone",
+            "caption": "Rear corner"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/IocnjJ9vfP5",
+            "alt": "Side elevation of a Centro Plaza building with stepped access and railings",
+            "caption": "Side elevation"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Ip27jKDxke6",
+            "alt": "Building 1 frontage with The Williamson County Bagel Company signage",
+            "caption": "Building 1 — frontage"
+          }
+        ]
+      },
+      "investment": {
+        "tag": "Investment",
+        "heading": "Leased-unit summaries",
+        "body": "Tenanted units offered with the lease in place. Figures are the ones published on each sheet.",
+        "images": [
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Iq6oh8KoxLc",
+            "alt": "Summary sheet for Centro Building 1 unit 101, leased to Spot Fusion Kitchen",
+            "caption": "Building 1 · Unit 101 — Spot Fusion Kitchen"
+          },
+          {
+            "src": "https://storage.googleapis.com/bitly-image-upload/Iq6qkO0fdGn",
+            "alt": "Summary sheet for Centro Building 6 unit 605, a kids activity studio",
+            "caption": "Building 6 · Unit 605 — Kids Activity Studio"
+          }
+        ]
+      },
+      "links": [
+        {
+          "label": "Crexi listing",
+          "href": "https://theprimedeveloper.info/47sHl7S"
+        },
+        {
+          "label": "LoopNet listing",
+          "href": "https://bit.ly/4sb5fNT"
+        },
+        {
+          "label": "Property flyer",
+          "href": "https://theprimedeveloper.info/4bdwq3D"
+        },
+        {
+          "label": "Floor plans (PDF)",
+          "href": "https://theprimedeveloper.info/4ae1e3Q"
+        },
+        {
+          "label": "Location",
+          "href": "https://bit.ly/4f8VBEG"
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Malik Gilakattula",
+          "phone": "+1 (512) 761-8025"
+        },
+        {
+          "name": "Raju Padigala",
+          "phone": "+1 (512) 866-3485"
+        }
+      ],
+      "email": "sales@theprimedeveloper.com"
+    }
+  }
+}

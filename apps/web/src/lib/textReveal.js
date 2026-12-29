@@ -105,7 +105,9 @@ export function revealText(el) {
     // Puts the original string on the parent as an aria-label and hides the
     // pieces from the accessibility tree. Without it a split heading is read
     // out one fragment at a time, and `chars` is read out letter by letter.
-    aria: 'auto',
+    // Not for `lines`: those are paragraphs, where an aria-label is not allowed and
+    // some screen readers ignore it, leaving nothing to read. Whole lines read fine.
+    aria: spec.type === 'lines' ? 'none' : 'auto',
     wordsClass: 'pd-word',
     linesClass: 'pd-line',
     charsClass: 'pd-char',

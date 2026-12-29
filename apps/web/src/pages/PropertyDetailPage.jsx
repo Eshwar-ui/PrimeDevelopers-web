@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import DataPending from '../components/DataPending'
+import MapEmbed from '../components/MapEmbed'
 import CountUp from '../components/CountUp'
 import { rise, stagger, inViewOnce } from '../lib/motion'
 import { useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
@@ -805,9 +806,9 @@ export default function PropertyDetailPage() {
               )}
               {d.neighborhoods.mapQuery && (
                 <div className={`h-[260px] overflow-hidden rounded-2xl border border-[var(--color-line)] md:h-[380px] ${mapOpen ? '' : 'max-md:hidden'}`}>
-                  <iframe
+                  <MapEmbed
                     title="Location map"
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(d.neighborhoods.mapQuery)}&output=embed`}
+                    query={d.neighborhoods.mapQuery}
                     // Google serves a light map and there is no way to ask it for
                     // a dark one, so the inversion is how this used to match a
                     // dark section. Desaturated only on the light ground, where
@@ -815,8 +816,6 @@ export default function PropertyDetailPage() {
                     // dark mode — a white rectangle there would be the brightest
                     // thing on the page.
                     className="h-full w-full grayscale dark:invert-[0.92]"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
                   />
                 </div>
               )}

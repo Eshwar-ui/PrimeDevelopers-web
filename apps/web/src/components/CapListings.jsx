@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { useProperties, useSection } from '../context/ContentContext'
-import { sized } from '../lib/images'
+import { sized, srcSetFor } from '../lib/images'
 import { capStatus, formatSf, unitLine, withUnitMedia, withUnitStatus } from '../lib/capListings'
 import { CAP_LISTINGS_DEFAULTS } from '../data/capListings'
 import { calculatorSettings, canRunNumbers } from '../lib/capCalculator'
@@ -96,6 +96,8 @@ export function CapListingCard({ listing, className = '' }) {
         {listing.photo && (
           <img
             src={sized(listing.photo, 'card')}
+            srcSet={srcSetFor(listing.photo, 'card')}
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 40vw"
             alt={`${listing.tenant} — ${listing.address}`}
             loading="lazy"
             decoding="async"

@@ -31,6 +31,9 @@ test('every unit is a row under its building, with the size, tenant and page it 
     label: '402 + 404',
     count: 2,
     status: 'available',
+    tag: 'Available',
+    logo: null,
+    logoDark: false,
     size: '2,977 sq ft',
     tenant: null,
     prices: [['Price', 'On request']],
@@ -91,8 +94,8 @@ test('units counted but not listed are said to be so, and a building with none i
 })
 
 test('a status the site does not know is named, and not passed off as available', () => {
-  const { count } = propertyAvailability(withBuildings([{ building: 'A', unitList: [{ label: '1', status: 'under-contract' }, { label: '2' }] }]))
-  assert.deepEqual(numbers(statusCounts(count)), { Available: 1, 'Under contract': 1 })
+  const { count } = propertyAvailability(withBuildings([{ building: 'A', unitList: [{ label: '1', status: 'on-hold' }, { label: '2' }] }]))
+  assert.deepEqual(numbers(statusCounts(count)), { Available: 1, 'On hold': 1 })
 })
 
 /* ── filters ────────────────────────────────────────────────────────── */

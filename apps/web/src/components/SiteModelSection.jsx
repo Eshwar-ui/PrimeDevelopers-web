@@ -76,7 +76,7 @@ const statusOf = (unit) => unit.status || 'available'
  * leaves the address bar alone (the page already is the unit's address), and
  * leaves out the unit list, which that page has in full underneath.
  */
-export default function SiteModelSection({ property, home = null }) {
+export default function SiteModelSection({ property, home = null, onPick }) {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [focusedLabel, setFocusedLabel] = useState(home?.building ?? null)
@@ -593,6 +593,14 @@ export default function SiteModelSection({ property, home = null }) {
     </div>
   )
 
+  const onOwnUnit = Boolean(
+    home && selectedUnit && focusedBuilding && norm(home.building) === norm(focusedBuilding.label) && norm(home.unit) === norm(selectedUnit.label),
+  )
+
+  // A unit's own page names the unit that is lit up, which stops being its own once another is tapped.
+  const picked = selectedUnit?.label ?? null
+  useEffect(() => onPick?.(picked), [onPick, picked])
+
   if (!hasSiteModel(property)) return null
 
   return (
@@ -641,6 +649,8 @@ export default function SiteModelSection({ property, home = null }) {
                   // is mostly road. Zoom-out stays free; zoom-in stops at
                   // whatever frame the camera is resting on.
                   homeIndexes={homeIndexes}
+                  wholeIndexes={home ? focusedBuilding?.indexes : null}
+                  compass={!home}
                   fixedZoom
                   toolbar={
                     <div className={TOOLBAR_IN_VIEWER}>
@@ -698,7 +708,9 @@ export default function SiteModelSection({ property, home = null }) {
           {!(canShow3D && viewer.activated) && <div className={TOOLBAR_OVER_PLAN}>{toolbar}</div>}
         </div>
 
-        <aside className="lg:sticky lg:top-36">
+        {/* On a phone, a unit's own page has just shown this unit's photographs
+            and figures, so its card waits until another unit is tapped. */}
+        <aside className={`lg:sticky lg:top-36 ${onOwnUnit ? 'max-lg:hidden' : ''}`}>
           <UnitDetailCard
             unit={selectedUnit}
             buildingLabel={focusedBuilding?.label ?? ''}
@@ -714,7 +726,7 @@ export default function SiteModelSection({ property, home = null }) {
             offer={property?.detail?.offer}
             height={canShow3D ? PANEL_HEIGHT : ''}
             detailsHref={
-              selectedUnit && focusedBuilding && !(home && norm(home.building) === norm(focusedBuilding.label) && norm(home.unit) === norm(selectedUnit.label))
+              selectedUnit && focusedBuilding && !onOwnUnit
                 ? unitPath(property.slug, focusedBuilding.label, selectedUnit.label)
                 : null
             }

@@ -1,4 +1,4 @@
-// Single source of truth for the four leasing-map unit statuses — shared
+// Single source of truth for the leasing-map unit statuses — shared
 // between the admin editor (status dropdown), the public 2D grid (chip color +
 // legend), the DOM unit list and the 3D viewer's WebGL materials, so none of
 // them can drift apart.
@@ -12,10 +12,15 @@
 // carrying the type, so a column of twenty rows reads as a list with statuses
 // rather than as twenty coloured blocks. Mixed against `transparent` rather than
 // a fixed white so the tint sits correctly on either theme's ground.
+//
+// The colours are the client's choice (28 Dec 2026): green is available, red is
+// sold, and every other status has a colour of its own, so a leased or CAP unit is
+// never read as sold. `short` is the wording for a label over the 3D model.
 export const UNIT_STATUSES = [
   {
     value: 'available',
     label: 'Available',
+    short: 'Available',
     swatch: 'bg-[var(--color-status-available)]',
     chip: 'bg-[var(--color-status-available)] text-void',
     pill: 'bg-[color-mix(in_srgb,var(--color-status-available)_16%,transparent)] text-[var(--color-status-available)]',
@@ -23,31 +28,54 @@ export const UNIT_STATUSES = [
     mutedHex: '#33443c',
   },
   {
-    value: 'leased',
-    label: 'Leased',
-    swatch: 'bg-[var(--color-status-leased)]',
-    chip: 'bg-[var(--color-status-leased)] text-void',
-    pill: 'bg-[color-mix(in_srgb,var(--color-status-leased)_16%,transparent)] text-[var(--color-status-leased)]',
-    hex: '#e2665c',
-    mutedHex: '#4a3634',
+    value: 'for-sale-with-tenant',
+    label: 'For Sale with Tenant',
+    short: 'CAP · For Sale',
+    swatch: 'bg-[var(--color-status-cap)]',
+    chip: 'bg-[var(--color-status-cap)] text-void',
+    pill: 'bg-[color-mix(in_srgb,var(--color-status-cap)_16%,transparent)] text-[var(--color-status-cap)]',
+    hex: '#b98af5',
+    mutedHex: '#40384c',
   },
   {
-    value: 'coming-soon',
-    label: 'Coming Soon',
-    swatch: 'bg-ember',
-    chip: 'bg-ember text-void',
-    pill: 'bg-[color-mix(in_srgb,var(--color-ember)_16%,transparent)] text-ember',
+    value: 'under-contract',
+    label: 'Under Contract',
+    short: 'Under Contract',
+    swatch: 'bg-[var(--color-status-contract)]',
+    chip: 'bg-[var(--color-status-contract)] text-void',
+    pill: 'bg-[color-mix(in_srgb,var(--color-status-contract)_16%,transparent)] text-[var(--color-status-contract)]',
     hex: '#fca42e',
     mutedHex: '#4a3f2d',
   },
   {
+    value: 'leased',
+    label: 'Leased',
+    short: 'Leased',
+    swatch: 'bg-[var(--color-status-leased)]',
+    chip: 'bg-[var(--color-status-leased)] text-void',
+    pill: 'bg-[color-mix(in_srgb,var(--color-status-leased)_16%,transparent)] text-[var(--color-status-leased)]',
+    hex: '#4fb0ea',
+    mutedHex: '#2e3f4a',
+  },
+  {
     value: 'sold',
     label: 'Sold',
-    swatch: 'bg-accent-soft',
-    chip: 'bg-accent-soft text-void',
-    pill: 'bg-[color-mix(in_srgb,var(--color-accent-soft)_16%,transparent)] text-accent-soft',
-    hex: '#3e9bc7',
-    mutedHex: '#2e3f47',
+    short: 'Sold',
+    swatch: 'bg-[var(--color-status-sold)]',
+    chip: 'bg-[var(--color-status-sold)] text-void',
+    pill: 'bg-[color-mix(in_srgb,var(--color-status-sold)_16%,transparent)] text-[var(--color-status-sold)]',
+    hex: '#ee5a52',
+    mutedHex: '#4a3434',
+  },
+  {
+    value: 'coming-soon',
+    label: 'Coming Soon',
+    short: 'Coming Soon',
+    swatch: 'bg-[var(--color-status-soon)]',
+    chip: 'bg-[var(--color-status-soon)] text-void',
+    pill: 'bg-[color-mix(in_srgb,var(--color-status-soon)_16%,transparent)] text-[var(--color-status-soon)]',
+    hex: '#f2df5c',
+    mutedHex: '#4a472f',
   },
 ]
 
@@ -70,18 +98,48 @@ export const BUILDING_HEX = '#d3cec4'
 
 export const unitStatusMeta = (value) => UNIT_STATUSES.find((s) => s.value === value) ?? UNIT_STATUSES[0]
 
+// How an available unit is offered, as the client's units checklist words it.
+// Read only while the unit is available, so a wording left behind on a unit that
+// has since sold can never contradict its status.
+export const UNIT_OFFERS = ['For Lease', 'For Sale', 'For Sale and For Lease', 'For Lease (Restaurant)']
+const SHORT_OFFERS = {
+  'For Sale and For Lease': 'Sale / Lease',
+  'For Lease (Restaurant)': 'For Lease · Restaurant',
+}
+
+/**
+ * The tag a unit carries everywhere it appears: its status's colours, and the
+ * words the client's checklist uses. Use this for one unit; `unitStatusMeta` is
+ * for the status itself, as in a legend or a filter.
+ */
+export function unitTag(unit) {
+  const meta = unitStatusMeta(unit?.status)
+  const offer = meta.value === 'available' ? String(unit?.offer ?? '').trim() : ''
+  return offer ? { ...meta, label: offer, short: SHORT_OFFERS[offer] ?? offer } : meta
+}
+
+/** The smaller tags beside it: what the space is, then the checklist's own ("CAP", "Restaurant"). */
+export const unitExtraTags = (unit) => [
+  ...new Set([unit?.use, ...(Array.isArray(unit?.tags) ? unit.tags : [])].map((t) => String(t ?? '').trim()).filter(Boolean)),
+]
+
 // What a unit card says when the admin wrote no description, by status —
 // shared by the floor-plan detail card and the unit page.
 export const STATUS_COPY = {
-  available: 'Available for lease. Contact our team for pricing and tour availability.',
+  available: 'Available now. Contact our team for pricing and tour availability.',
+  'for-sale-with-tenant': 'For sale with the tenant in place. Contact our team for the price and lease terms.',
+  'under-contract': 'This unit is under contract.',
   leased: 'Currently leased.',
   'coming-soon': 'Coming soon — leasing details available shortly.',
   sold: 'This unit has been sold.',
 }
 
-// A unit nobody can lease today still has to be worth reading. These two
-// statuses put the tenant at the top of the card rather than treating them as
-// a footnote to an availability that no longer exists — for a retail plaza the
-// tenant mix *is* the pitch, and a wall of "Currently leased." says nothing
-// about the place a prospect is deciding to join.
-export const TENANTED = new Set(['leased', 'sold'])
+// Units with somebody in them (or on the way in). They put that business at the
+// top of the card rather than treating it as a footnote to an availability that
+// no longer exists — for a retail plaza the tenant mix *is* the pitch, and a
+// wall of "Currently leased." says nothing about the place a prospect is
+// deciding to join.
+export const TENANTED = new Set(['leased', 'sold', 'under-contract', 'for-sale-with-tenant'])
+
+/** Units nobody can take today. One for sale with its tenant is not among them: a buyer can. */
+export const TAKEN = new Set(['leased', 'sold', 'under-contract'])

@@ -1,4 +1,4 @@
-import { unitStatusMeta } from '../lib/unitStatus'
+import { TAKEN, unitExtraTags, unitTag } from '../lib/unitStatus'
 import { formatArea, formatClearHeight, formatUnitLabel, unitPrices } from '../lib/units'
 
 // The specs a visitor actually chooses between. Description is deliberately
@@ -16,7 +16,8 @@ const SPECS = [
   // FloorPlanSection. Comparing aspect is one of the few rows where every unit
   // reliably has a value, which makes it unusually useful here.
   ['Aspect', (unit, aspectOf) => aspectOf?.(unit.index) ?? null],
-  ['Tenant', (unit) => (unit.status === 'leased' ? unit.tenant : null)],
+  ['Business', (unit) => unit.tenant],
+  ['Type', (unit) => unitExtraTags(unit).join(', ')],
 ]
 
 /**
@@ -42,7 +43,7 @@ export default function UnitComparePanel({ units, aspectOf, onRemove, onClear, o
     ([, values]) => values.some((value) => value != null && String(value).trim() !== ''),
   )
 
-  const canEnquire = (unit) => onEnquire && unit.status !== 'leased' && unit.status !== 'sold'
+  const canEnquire = (unit) => onEnquire && !TAKEN.has(unit.status)
 
   return (
     <section
@@ -82,7 +83,7 @@ export default function UnitComparePanel({ units, aspectOf, onRemove, onClear, o
                 <span className="sr-only">Specification</span>
               </th>
               {units.map((unit) => {
-                const meta = unitStatusMeta(unit.status)
+                const meta = unitTag(unit)
                 return (
                   <th key={unit.index} scope="col" className="min-w-[10rem] px-5 py-4 align-bottom">
                     <span className="flex flex-col items-start gap-2">

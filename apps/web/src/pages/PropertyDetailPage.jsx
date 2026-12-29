@@ -146,12 +146,12 @@ export default function PropertyDetailPage() {
   const storefronts = [...new Set(storefrontUnits.map((u) => u.images[0]))]
   const establishedImages = (storefronts.length >= 4 ? storefronts : unseen).slice(0, 4)
   // These cards are photographs only, so the alt is all that says whose shop
-  // it is. A leased unit's `tenant` is the business trading there; a sold
-  // unit's is its owner — often a private person — so that one is never shown
-  // and the card falls back to the unit label.
+  // it is. The API sends `tenant` only for a business the client
+  // publishes, never a private owner; without one the card falls back to the
+  // unit label.
   const establishedAlt = (src) => {
     const unit = storefrontUnits.find((u) => u.images[0] === src)
-    if (unit?.status === 'leased') return `${unit.tenant} at ${property.name}`
+    if (unit?.tenant) return `${unit.tenant} at ${property.name}`
     return (
       imageAlt(property, src) ||
       `Storefront at ${property.name}${unit?.label ? `, unit ${unit.label}` : ''}`

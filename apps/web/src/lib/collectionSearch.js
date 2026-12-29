@@ -47,6 +47,8 @@ const STATUS_WORDS = {
   leased: 'leased let rented occupied taken',
   'coming-soon': 'coming soon upcoming soon pending',
   sold: 'sold gone',
+  'under-contract': 'under contract pending',
+  'for-sale-with-tenant': 'for sale with tenant cap nnn investment',
 }
 
 /**
@@ -122,6 +124,7 @@ export function unitFields({ property, building, unit, sf }) {
     field(`${unit.size ?? ''} ${formatArea(unit.size) ?? ''} ${tierNameFor(sf) ?? ''}`, 1),
     field(STATUS_WORDS[unit.status] ?? unitStatusMeta(unit.status).label, 1),
     field(`${unit.floor ?? ''} ${unit.frontage ?? ''} ${unit.facingRoad ?? ''}`, 1),
+    field(`${unit.offer ?? ''} ${unit.use ?? ''} ${(unit.tags ?? []).join(' ')}`, 1),
     field(unit.description, 0.5),
   ]
 }

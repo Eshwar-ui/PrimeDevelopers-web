@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { unitStatusMeta } from '../lib/unitStatus'
+import { TenantMark, UnitExtraTags, UnitTag } from './UnitTags'
 import { formatArea, formatUnitLabel } from '../lib/units'
 import { countBuilding } from '../lib/unitTotals'
 
@@ -81,7 +81,6 @@ export default function UnitList({ units, selection = [], onSelect, statusFilter
 
       <ul id={panelId} hidden={!open} ref={listRef} className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {units.map((unit, position) => {
-          const meta = unitStatusMeta(unit.status)
           const area = formatArea(unit.size)
           const isSelected = selected.has(unit.index)
           const isFiltered = statusFilter && unit.status !== statusFilter
@@ -121,15 +120,15 @@ export default function UnitList({ units, selection = [], onSelect, statusFilter
                       {formatUnitLabel(unit.label) || `Unit ${position + 1}`}
                     </span>
                   </span>
-                  {area && <span className="font-body text-xs text-content/70">{area}</span>}
+                  {(area || unit.tenant) && (
+                    <span className="break-words font-body text-xs text-content/70">{[area, unit.tenant].filter(Boolean).join(' · ')}</span>
+                  )}
+                  <UnitExtraTags unit={unit} className="mt-0.5" />
                 </span>
-                {/* Status is carried by the text, not the colour — the swatch
-                    is reinforcement, never the only signal. */}
-                <span className="flex shrink-0 items-center gap-2">
-                  <span aria-hidden className={`size-2 rounded-sm ${meta.swatch}`} />
-                  <span className="font-body text-[11px] font-bold uppercase tracking-[0.1em] text-content/70">
-                    {meta.label}
-                  </span>
+                {/* Status is carried by the tag's words, not only its colour. */}
+                <span className="flex max-w-[45%] shrink-0 flex-col items-end gap-1.5">
+                  <UnitTag unit={unit} />
+                  <TenantMark unit={unit} className="h-8 w-16 p-1" />
                 </span>
               </button>
             </li>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import { useProperties, useSection } from '../context/ContentContext'
 import { sized } from '../lib/images'
-import { capStatus, formatSf, unitLine, withUnitStatus } from '../lib/capListings'
+import { capStatus, formatSf, unitLine, withUnitMedia, withUnitStatus } from '../lib/capListings'
 import { CAP_LISTINGS_DEFAULTS } from '../data/capListings'
 import { calculatorSettings, canRunNumbers } from '../lib/capCalculator'
 import ArrowRight from './ArrowRight'
@@ -34,16 +34,16 @@ export function useCapListings() {
     () =>
       (section.items ?? [])
         .filter((l) => l?.published !== false && l?.slug)
-        .map((l) => withUnitStatus(l, properties))
+        .map((l) => withUnitMedia(withUnitStatus(l, properties), properties))
         .sort((a, b) => (a.status === 'sold') - (b.status === 'sold')),
     [section, properties],
   )
 }
 
 const BADGE_TONES = {
-  available: 'bg-[var(--color-status-available)] text-void',
+  cap: 'bg-[var(--color-status-cap)] text-void',
   ember: 'bg-ember text-void',
-  sold: 'bg-[var(--color-status-leased)] text-void',
+  sold: 'bg-[var(--color-status-sold)] text-void',
 }
 
 /** Just listed / Under contract / Sold — the corner ribbon on the client's sheets, as a pill. */
@@ -63,10 +63,10 @@ export function CapStatusBadge({ status, className = '' }) {
  * transparent ground (Seven Oaks, Harvest Depot) and vanish on the dark theme;
  * the white panel is what the partner wall does for the same reason.
  */
-export function TenantLogo({ src, alt, className = '' }) {
+export function TenantLogo({ src, alt, dark = false, className = '' }) {
   if (!src) return null
   return (
-    <span className={`flex items-center justify-center rounded-xl bg-white p-2 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] ${className}`}>
+    <span className={`flex items-center justify-center rounded-xl ${dark ? 'bg-[#1d2a33]' : 'bg-white'} p-2 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] ${className}`}>
       <img src={sized(src, 'logo')} alt={alt} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
     </span>
   )
@@ -103,7 +103,7 @@ export function CapListingCard({ listing, className = '' }) {
           />
         )}
         <CapStatusBadge status={listing.status} className="absolute left-2 top-2 max-md:px-2 max-md:py-1 max-md:text-[9px] md:left-4 md:top-4" />
-        <TenantLogo src={listing.logo} alt={`${listing.tenant} logo`} className="absolute bottom-2 left-2 h-9 w-[4.5rem] max-md:rounded-lg max-md:p-1.5 md:bottom-4 md:left-4 md:h-14 md:w-28" />
+        <TenantLogo src={listing.logo} dark={listing.logoDark} alt={`${listing.tenant} logo`} className="absolute bottom-2 left-2 h-9 w-[4.5rem] max-md:rounded-lg max-md:p-1.5 md:bottom-4 md:left-4 md:h-14 md:w-28" />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col px-3.5 py-3 md:p-6">

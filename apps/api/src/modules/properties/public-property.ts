@@ -75,6 +75,10 @@ export const PUBLIC_UNIT_FIELDS = [
   'x',
   'y',
   'logo',
+  'logoDark',
+  'offer',
+  'use',
+  'tags',
   'images',
   'facingRoad',
 ] as const;
@@ -109,7 +113,10 @@ const TENANT_FIELDS = ['tenant', 'tenantUrl', 'tenantCategory'] as const;
 // A sold unit's tenant is its owner, often a private person; a leased unit's
 // is the business trading there. A rate is published only while it is still
 // an offer: what a let or sold space went for is commercially sensitive.
-const TENANT_PUBLIC = new Set(['', 'available', 'coming-soon', 'leased']);
+//
+// A unit for sale with its tenant is let, and the tenant is what is being sold.
+// One under contract is not listed: its `tenant` may be the buyer.
+const TENANT_PUBLIC = new Set(['', 'available', 'coming-soon', 'leased', 'for-sale-with-tenant']);
 const RATE_PUBLIC = new Set(['', 'available', 'coming-soon']);
 
 /**
@@ -124,9 +131,15 @@ const RATE_PUBLIC = new Set(['', 'available', 'coming-soon']);
  * this file does not know has no price at all.
  */
 const OFFER = new Set(['', 'available', 'coming-soon']);
+const OFFERED = {
+  leasePrice: OFFER,
+  // Sold with its lease in place: the asking price is the offer, the rent is not.
+  salePrice: new Set([...OFFER, 'for-sale-with-tenant']),
+  soldPrice: new Set<string>(),
+} as const;
 const PRICE_STATUSES = {
-  leasePrice: new Set(['', 'available', 'coming-soon', 'leased']),
-  salePrice: new Set(['', 'available', 'coming-soon']),
+  leasePrice: new Set(['', 'available', 'coming-soon', 'leased', 'for-sale-with-tenant']),
+  salePrice: new Set(['', 'available', 'coming-soon', 'for-sale-with-tenant']),
   soldPrice: new Set(['sold']),
 } as const;
 
@@ -147,7 +160,7 @@ export function toPublicUnit(unit: unknown): Row {
   }
   if (!RATE_PUBLIC.has(status) && !optedIn) delete out.rate;
   for (const [field, statuses] of Object.entries(PRICE_STATUSES)) {
-    if (!statuses.has(status) || (!OFFER.has(status) && !optedIn)) delete out[field];
+    if (!statuses.has(status) || (!OFFERED[field as keyof typeof OFFERED].has(status) && !optedIn)) delete out[field];
   }
   return out;
 }

@@ -462,3 +462,18 @@ test('only the site’s own sections are saved, in the shape their page reads', 
   assert.throws(() => assertKnownSection('constructor', {}), /no "constructor" section/);
   assert.throws(() => assertKnownSection('hero', { slides: 'text' }), /"slides" in the hero section should be a list/);
 });
+
+test('the statuses and tags of 28 December survive an editor’s save, and stay private where they should', () => {
+  const page = (over: object) => ({
+    floorPlans: { buildings: [{ building: 'Building 1', unitList: [
+      unit('101', { status: 'for-sale-with-tenant', tenant: 'Spot', logo: '/media/spot.png', logoDark: true, tags: ['CAP'], use: 'Retail', leasePrice: '69738', salePrice: '1267959' }),
+      unit('103', { status: 'under-contract', tenant: 'A Buyer', logo: '/media/m.png', ...over }),
+    ] }] },
+  });
+  const sent = toEditorDetail(page({}));
+  const [cap, contract] = sent.floorPlans.buildings[0].unitList;
+  assert.deepEqual([cap.tenant, cap.salePrice, cap.leasePrice, cap.logoDark, cap.tags], ['Spot', '1267959', undefined, true, ['CAP']]);
+  assert.deepEqual([contract.tenant, contract.withheld.fields], [undefined, { tenant: 'saved' }]);
+  assert.deepEqual(fromEditorDetail(sent, page({})), page({}));
+  assert.deepEqual(newlyPublic(page({}), page({ publishTenant: true })), ['Building 1, unit 103 (owner)']);
+});

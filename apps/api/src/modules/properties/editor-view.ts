@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { toPublicUnit } from './public-property';
+import { OPT_IN, toPublicUnit } from './public-property';
 import { TRACKED_FIELDS } from '../tracker-sync/tracker-merge';
 
 /**
@@ -341,11 +341,11 @@ export function newlyPublic(before: unknown, after: unknown): string[] {
     const found = new Set<string>();
     mapUnits(isObject(detail) ? detail : {}, (unit, building) => {
       const shown = toPublicUnit(unit);
-      const status = norm(unit.status);
+      // An asking price or a sitting tenant is public by its status alone. What counts is
+      // what shows only because someone ticked "show it", whichever status that is.
+      const byStatus = toPublicUnit({ ...unit, [OPT_IN.tenant]: false, [OPT_IN.rate]: false });
       for (const field of PRIVATE_FIELDS) {
-        // An asking price or a sitting tenant is public by its status alone.
-        const optedIn = status === 'sold' || (status === 'leased' && !field.startsWith('tenant'));
-        if (optedIn && filled(shown[field])) found.add(`${String(building.building ?? '').trim()}, unit ${String(unit.label ?? '').trim()} (${FIELD_NAMES[field]})`);
+        if (filled(shown[field]) && !filled(byStatus[field])) found.add(`${String(building.building ?? '').trim()}, unit ${String(unit.label ?? '').trim()} (${FIELD_NAMES[field]})`);
       }
       return unit;
     });

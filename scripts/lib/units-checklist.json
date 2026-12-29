@@ -100,7 +100,7 @@
   },
   "pow-leander": {
     "Building 1": [
-      {"label": "101+112", "status": "sold", "use": "Office flex"}
+      {"label": "101+112", "status": "sold", "use": "Office flex", "size": "23,856"}
     ],
     "Building 2": [
       {"label": "200", "status": "available", "offer": "For Sale and For Lease", "use": "Retail", "tags": ["Office flex"], "size": "2,369"},
@@ -346,7 +346,7 @@
       {"label": "519", "status": "sold", "business": "Pediatric Dentist", "use": "Office", "tags": ["Medical"]}
     ],
     "Building 6": [
-      {"label": "601", "status": "sold", "business": "The Learning Experience", "logo": "the-learning-experience", "use": "Office", "tags": ["Education"], "size": "15,000"}
+      {"label": "600", "from": "601", "status": "sold", "business": "The Learning Experience", "logo": "the-learning-experience", "use": "Office", "tags": ["Education"], "size": "15,000"}
     ],
     "Building 7": [
       {"label": "700", "status": "leased", "business": "Manyavar & Mohey", "logo": "manyavar-mohey", "use": "Retail", "tags": ["CAP"]},

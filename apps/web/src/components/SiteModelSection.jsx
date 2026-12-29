@@ -427,7 +427,7 @@ export default function SiteModelSection({ property, home = null, onPick }) {
   // Each option has a full label for the menu and a short `triggerLabel` for
   // the closed control, which has a third of a phone's width to itself.
   const statusOptions = [
-    { value: ALL, label: 'All units', triggerLabel: shortOnPhone('All', 'All units') },
+    { value: ALL, label: 'All units', triggerLabel: shortOnPhone('All', 'All units'), name: 'All units' },
     ...filterOptions.map((s) => ({
       value: s.value,
       triggerLabel: s.label,
@@ -448,7 +448,7 @@ export default function SiteModelSection({ property, home = null, onPick }) {
     .filter(Boolean)
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
   const buildingOptions = [
-    { value: SITE, label: 'Site overview', triggerLabel: shortOnPhone('Site', 'Site overview') },
+    { value: SITE, label: 'Site overview', triggerLabel: shortOnPhone('Site', 'Site overview'), name: 'Site overview' },
     ...pickable.map((b) => {
       const { total, byStatus } = countBuilding(b.building)
       // Follows the filter: available by default, otherwise the status being
@@ -456,7 +456,7 @@ export default function SiteModelSection({ property, home = null, onPick }) {
       const matching = byStatus[filterMeta.value] ?? 0
       return {
         value: b.label,
-        triggerLabel: shortOnPhone(b.label.replace(/^Building\s+/i, 'Bldg '), b.label),
+        triggerLabel: shortOnPhone(b.label.replace(/^Building\s+/i, 'Bldg '), b.label), name: b.label,
         label: (
           <span className="inline-flex items-center gap-2">
             {b.label}
@@ -477,7 +477,7 @@ export default function SiteModelSection({ property, home = null, onPick }) {
   ]
 
   const unitOptions = [
-    { value: ALL, label: 'All units', triggerLabel: shortOnPhone('All', 'All units') },
+    { value: ALL, label: 'All units', triggerLabel: shortOnPhone('All', 'All units'), name: 'All units' },
     ...railUnits.map((u) => {
       const meta = unitStatusMeta(u.status)
       return {

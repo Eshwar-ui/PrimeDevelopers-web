@@ -40,7 +40,7 @@ export default function UnitFilterBar({ filters, onChange, counts, total, shown 
           <MagnifyingGlass
             aria-hidden
             weight="bold"
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-content/50"
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-content/60"
           />
           <input
             id={searchId}

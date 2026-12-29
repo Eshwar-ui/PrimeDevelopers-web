@@ -116,7 +116,7 @@ export default function LegalPage({ title, summary, updated, headings = [], chil
             </p>
           )}
           {updated && (
-            <p className="mt-3 font-body text-xs md:mt-7 font-bold uppercase tracking-[0.14em] text-content/40">
+            <p className="mt-3 font-body text-xs md:mt-7 font-bold uppercase tracking-[0.14em] text-content/60">
               Last updated {updated}
             </p>
           )}

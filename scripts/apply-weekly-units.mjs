@@ -61,7 +61,7 @@ async function login() {
   const email = process.env.PRIME_ADMIN_EMAIL
   const password = process.env.PRIME_ADMIN_PASSWORD
   if (!email || !password) throw new Error('--commit needs PRIME_ADMIN_EMAIL and PRIME_ADMIN_PASSWORD (an admin login for the site)')
-  return (await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password }) })).accessToken
+  return (await call('/auth/login', { method: 'POST', headers: json, body: JSON.stringify({ email, password, code: process.env.PRIME_ADMIN_CODE }) })).accessToken
 }
 if (COMMIT) token = await login()
 

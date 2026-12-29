@@ -13,6 +13,9 @@ import primeLogo from '../assets/prime-logo.svg'
  * ground fades away, and only then is the real logo revealed beneath it. The
  * handoff is the same image on the same pixels, so it reads as one object.
  *
+ * Just over a second in all. It used to hold the page back for nearly three, on
+ * every first visit, including one that opened a shared unit link.
+ *
  * Once per tab session — a returning click through the site should land on
  * the page, not on the intro again — and never for reduced motion.
  */
@@ -76,11 +79,11 @@ export default function SplashIntro() {
 
       // 1. Arrive: the lockup rises out of a mask while a hairline draws under it.
       await Promise.all([
-        run(logo, { opacity: [0, 1], y: [18, 0], clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: 0.9, ease: EASE_OUT }),
-        run(line, { scaleX: [0, 1], opacity: [0, 1] }, { duration: 1.1, ease: EASE_IN_OUT, delay: 0.15 }),
+        run(logo, { opacity: [0, 1], y: [18, 0], clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: 0.45, ease: EASE_OUT }),
+        run(line, { scaleX: [0, 1], opacity: [0, 1] }, { duration: 0.45, ease: EASE_IN_OUT }),
       ])
       if (cancelled) return
-      await run(line, { opacity: 0 }, { duration: 0.35, delay: 0.25 })
+      await run(line, { opacity: 0 }, { duration: 0.12 })
       if (cancelled) return
 
       // 2. Fly: measure both boxes now, after the header's own entrance has
@@ -95,12 +98,12 @@ export default function SplashIntro() {
         const dy = to.top + to.height / 2 - (from.top + from.height / 2)
         ground.style.pointerEvents = 'none'
         await Promise.all([
-          run(logo, { x: dx, y: dy, scale }, { duration: 1.05, ease: EASE_IN_OUT }),
-          run(ground, { opacity: 0 }, { duration: 0.75, delay: 0.35, ease: 'easeInOut' }),
+          run(logo, { x: dx, y: dy, scale }, { duration: 0.6, ease: EASE_IN_OUT }),
+          run(ground, { opacity: 0 }, { duration: 0.4, delay: 0.1, ease: 'easeInOut' }),
         ])
       } else {
         // No nav logo to land on (shouldn't happen) — just fade out.
-        await run(ground, { opacity: 0 }, { duration: 0.5 })
+        await run(ground, { opacity: 0 }, { duration: 0.3 })
       }
       if (cancelled) return
 
@@ -108,7 +111,7 @@ export default function SplashIntro() {
       document.documentElement.removeAttribute('data-splash')
       document.documentElement.style.overflow = ''
       lenis.current?.start()
-      await run(logo, { opacity: 0 }, { duration: 0.35, delay: 0.15 })
+      await run(logo, { opacity: 0 }, { duration: 0.2 })
       if (!cancelled) setActive(false)
     }
 

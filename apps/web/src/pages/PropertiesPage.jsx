@@ -6,7 +6,7 @@ import { useSection, useListings, useProperties, usePropertiesLoaded, useCategor
 import { storedName } from '../lib/phases'
 import DataPending from '../components/DataPending'
 import { renderEmphasis } from '../lib/emphasis'
-import { sized } from '../lib/images'
+import { sized, srcSetFor } from '../lib/images'
 import { lenis } from '../hooks/useSmoothScroll'
 import MaskedHeading from '../components/MaskedHeading'
 import { rise, stagger, inViewOnce, cardRise } from '../lib/motion'
@@ -327,6 +327,8 @@ function Card({ p, index, shared, onOpen }) {
             <img
               key={src}
               src={sized(src, 'card')}
+              srcSet={srcSetFor(src, 'card')}
+              sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 40vw"
               style={shown ? { viewTransitionName: `property-image-${p.slug}` } : undefined}
               alt={shown ? p.name : ''}
               aria-hidden={!shown}
@@ -834,7 +836,7 @@ export default function PropertiesPage() {
                     className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-[var(--color-line)] px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-content/75 transition-colors duration-300 hover:border-accent/60 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
                   >
                     Show more units
-                    <span className="numeral text-content/50">{units.length - unitsShown} left</span>
+                    <span className="numeral text-content/60">{units.length - unitsShown} left</span>
                   </button>
                 </div>
               )}

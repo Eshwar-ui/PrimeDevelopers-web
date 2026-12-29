@@ -26,3 +26,10 @@ overrides:
   'proxy-addr@>=2.0.0 <2.0.8': ^2.0.8
   'js-yaml@>=4.0.0 <4.3.0': ^4.3.2
   'lodash@<4.18.0': ^4.18.1
+  # 29 Dec 2026, security review. cross-spawn is Windows-only and reaches the web
+  # app through a build helper; qs 6.x and semver 7.x are API request and token
+  # parsing. Same major versions throughout.
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'qs@>=6.0.0 <6.16.1': ^6.17.2
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
+  'terser@>=5.0.0 <5.51.3': ^5.51.4

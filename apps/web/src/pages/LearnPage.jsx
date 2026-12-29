@@ -76,7 +76,7 @@ export default function LearnPage() {
                     <span className="numeral text-sm text-content/35">{String(index + 1).padStart(2, '0')}</span>
                     <strong className="font-display text-[1.1rem] font-semibold leading-tight md:text-[clamp(1.35rem,2vw,2rem)]">{term.term}</strong>
                     <span className="font-body text-[14px] leading-normal text-content/60 max-md:col-start-2 max-md:line-clamp-2 md:text-[15px] md:leading-relaxed">{term.shortDefinition}</span>
-                    <span className="font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/45 max-md:hidden">{term.category}</span>
+                    <span className="font-body text-[12px] font-bold uppercase tracking-[0.12em] text-content/60 max-md:hidden">{term.category}</span>
                     <ArrowRight className="size-5 max-md:hidden transition-transform duration-300 ease-brand group-hover:translate-x-1.5" />
                   </Link>
                 </li>

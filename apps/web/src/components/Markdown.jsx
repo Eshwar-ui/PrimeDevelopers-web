@@ -249,7 +249,7 @@ function Block({ block, index, lead }) {
             decoding="async"
             className="w-full rounded-panel border border-line object-cover"
           />
-          {block.caption && <figcaption className="mt-3 text-[13px] leading-relaxed text-content/50">{block.caption}</figcaption>}
+          {block.caption && <figcaption className="mt-3 text-[13px] leading-relaxed text-content/60">{block.caption}</figcaption>}
         </figure>
       )
     case 'rule':

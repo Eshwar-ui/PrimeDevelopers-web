@@ -1,12 +1,15 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useSection } from '../context/ContentContext'
 import ArrowRight from '../components/ArrowRight'
+import { useHead } from '../hooks/useHead'
+import { brandedTitle } from '../lib/seo'
 import { relatedSlugs, youtubeEmbedUrl } from '../lib/academy'
 
 export default function LearnTermPage() {
   const { slug } = useParams()
   const { terms = [] } = useSection('academy')
   const term = terms.find((item) => item.slug === slug)
+  useHead(term && { path: `/learn/${term.slug}`, title: brandedTitle(term.term), description: term.shortDefinition })
 
   if (!term) return <Navigate to="/learn" replace />
 
@@ -57,7 +60,7 @@ export default function LearnTermPage() {
             </div>
             {term.example && (
               <div className="border-l-2 border-accent pl-4 md:pl-10">
-                <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Practical example</p>
+                <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Practical example</p>
                 <p className="mt-1.5 max-w-[58ch] font-display text-[1.1rem] leading-normal md:mt-4 md:text-[clamp(1.35rem,2.5vw,2rem)] md:leading-relaxed">{term.example}</p>
               </div>
             )}
@@ -77,7 +80,7 @@ export default function LearnTermPage() {
 
         {related.length > 0 && (
           <div className="mx-auto mt-6 max-w-[1200px] border-t border-line pt-5 md:mt-20 md:pt-10">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/40">Continue learning</p>
+            <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Continue learning</p>
             <div className="mt-3 flex flex-wrap gap-2 md:mt-5 md:gap-3">
               {related.map((item) => <Link key={item.slug} to={`/learn/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-content/20 px-5 font-body text-sm font-semibold transition-colors hover:border-accent hover:text-accent">{item.term}</Link>)}
             </div>

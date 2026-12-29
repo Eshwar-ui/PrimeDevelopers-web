@@ -166,6 +166,20 @@ test('a unit row carries only the allowlisted fields', () => {
   assert.deepEqual(out, { label: '700', status: 'available' });
 });
 
+test('a unit for sale with its tenant names the tenant and the asking price, but not the rent', () => {
+  const unit = { label: '101', status: 'for-sale-with-tenant', tenant: 'Spot', salePrice: '900000', leasePrice: '30', offer: '', tags: ['CAP'], use: 'Retail', logoDark: true };
+  const out = toPublicUnit(unit);
+  assert.deepEqual([out.tenant, out.salePrice, out.tags, out.use, out.logoDark], ['Spot', '900000', ['CAP'], 'Retail', true]);
+  assert.equal('leasePrice' in out, false);
+});
+
+test('a unit under contract names nobody and no price without an opt-in', () => {
+  const unit = { label: '103', status: 'under-contract', tenant: 'A Buyer', salePrice: '900000', rate: '30' };
+  const out = toPublicUnit(unit);
+  for (const field of ['tenant', 'salePrice', 'rate']) assert.equal(field in out, false, field);
+  assert.equal(toPublicUnit({ ...unit, publishTenant: true }).tenant, 'A Buyer');
+});
+
 test("a sold unit's owner — name, website and category — is withheld; its description, photos, size and pin stay", () => {
   const [sold] = unitsOf(toPublicProperty(row()));
   assert.equal('tenant' in sold, false);

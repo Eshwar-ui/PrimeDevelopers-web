@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { CheckboxField, SelectField, TextAreaField, TextField } from './Field'
 import ImageUploader, { ImageFormatHint } from './ImageUploader'
 import RepeatableList from './RepeatableList'
-import { UNIT_STATUSES, unitStatusMeta } from '../../lib/unitStatus'
+import { UNIT_OFFERS, UNIT_STATUSES, unitStatusMeta } from '../../lib/unitStatus'
 import { formatArea, formatLeasePrice, formatTotalPrice } from '../../lib/units'
 import { STATUS_WORDS } from '../completeness'
 import { resolveNext } from '../adminUtils'
@@ -224,6 +224,28 @@ export default function UnitFields({ unit, onChange, folder }) {
         />
       )}
 
+      {/* The unit's tags. The offer is asked only while there is one: the public
+          site ignores it on any other status (unitTag in lib/unitStatus.js). */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {(unit.status || 'available') === 'available' && (
+          <SelectField
+            label="Offered as"
+            value={unit.offer ?? ''}
+            onChange={set('offer')}
+            options={[{ value: '', label: 'Available' }, ...UNIT_OFFERS.map((o) => ({ value: o, label: o }))]}
+          />
+        )}
+        <TextField label="Type of space" placeholder="Retail, Office or Office flex" value={unit.use} onChange={set('use')} />
+        <TextField
+          label="Tags"
+          placeholder="CAP, Restaurant"
+          // Kept as typed until it is split, so a comma can be typed at all.
+          value={(unit.tags ?? []).join(',')}
+          onChange={(text) => set('tags')(text === '' ? [] : text.split(',').map((t) => t.replace(/^\s+/, ' ')))}
+          hint="Separate with commas."
+        />
+      </div>
+
       {/* Stored as `hidden`, the other way round, so a unit written before
           this existed — which has no such field — reads as shown. The public
           API drops a hidden unit whole; the tracker sync leaves the flag be. */}
@@ -236,12 +258,12 @@ export default function UnitFields({ unit, onChange, folder }) {
       {/* The public API leaves these out unless ticked — see
           apps/api/src/modules/properties/public-property.ts. Asked only
           where there is something to withhold. */}
-      {unit.status === 'sold' && String(unit.tenant ?? '').trim() && (
+      {['sold', 'under-contract'].includes(unit.status) && String(unit.tenant ?? '').trim() && (
         <CheckboxField
-          label="Show the owner on the website"
+          label="Show this name on the website"
           value={unit.publishTenant === true}
           onChange={set('publishTenant')}
-          hint="A sold unit's owner, website and category are kept off the public site unless this is ticked. Tick it for a business that owns its unit, never for a private buyer."
+          hint="On a sold or under-contract unit the name, website and category are kept off the public site unless this is ticked. Tick it for the business trading there, never for a private buyer."
         />
       )}
       {(unit.status === 'leased' || unit.status === 'sold') &&
@@ -274,9 +296,11 @@ export default function UnitFields({ unit, onChange, folder }) {
 
       <ImageUploader label="Tenant logo" value={unit.logo} onChange={set('logo')} folder={`${folder}/unit-logos`} />
       <p className="-mt-2 text-xs text-bone-3">
-        Shown on this unit in the 3D model instead of its number — for a unit that is
-        leased or sold and you want the tenant's mark on the plan.
+        Shown on this unit in the 3D model, the plans, the lists and its page.
       </p>
+      {String(unit.logo ?? '').trim() && (
+        <CheckboxField label="Pale logo: show it on a dark panel" value={unit.logoDark === true} onChange={set('logoDark')} />
+      )}
 
       {/* Its own repeater rather than a multi-file uploader: the
           order is what picks the thumbnail, and a list the admin

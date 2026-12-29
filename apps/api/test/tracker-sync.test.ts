@@ -74,6 +74,34 @@ test('units let together as one deal become one row; mixed-status deals do not',
   );
 });
 
+test('a row the website keeps apart leaves its deal, and what is left of the deal stays together', () => {
+  const units = ['101', '102', '103', '104'].map((n) => unit(`u${n}`, n, 'SOLD', { dealRef: 'SALE:X' }));
+  assert.deepEqual(toRows(units, ['101']).map((r) => r.label), ['101', '102+103+104']);
+  assert.deepEqual(toRows(units, ['101', '103+104']).map((r) => r.label), ['101', '102', '103+104']);
+
+  const stored = {
+    buildings: [{
+      building: 'Building 1',
+      trackerBuildingId: 'b1',
+      unitList: [
+        { label: '101', status: 'for-sale-with-tenant', trackerOverrides: ['status', 'tenant'], tenant: 'Spot', logo: 'spot.png', trackerSplit: true, trackerUnitIds: ['u101'] },
+        { label: '102', status: 'sold', logo: 'farm.png', trackerSplit: true, trackerUnitIds: ['u102'] },
+        { label: '103+104', status: 'sold', logo: 'sangam.png', trackerSplit: true, trackerUnitIds: ['u103', 'u104'] },
+      ],
+    }],
+  };
+  const first = mergeSnapshot(stored, ZERO, snapshot([{ id: 'b1', name: 'Building 1', units }]));
+  assert.equal(first.report.refused, null);
+  assert.deepEqual(labels(first.floorPlans), ['101', '102', '103+104']);
+  assert.deepEqual(first.floorPlans.buildings[0].unitList.map((u: any) => [u.status, u.logo]), [
+    ['for-sale-with-tenant', 'spot.png'],
+    ['sold', 'farm.png'],
+    ['sold', 'sangam.png'],
+  ]);
+  const again = mergeSnapshot(first.floorPlans, first.totals, snapshot([{ id: 'b1', name: 'Building 1', units }]), { trackerCounts: first.trackerCounts });
+  assert.equal(again.report.changed, false);
+});
+
 test('a single record named with plus signs is one row and one unit', () => {
   const { report } = mergeSnapshot(
     { buildings: [{ building: 'Building 2', unitList: [] }] },
@@ -588,7 +616,7 @@ test('a 402/404 split keeps the photographs on both halves, and the pin on the f
     assert.deepEqual(report.buildings[0].removed, []);
     assert.deepEqual(report.buildings[0].relabelled, [{ from: '402+404', to: '402' }]);
     assert.deepEqual(report.buildings[0].carried, [{ label: '404', from: ['402+404'] }]);
-    assert.equal(row(next, 0, '404').status, 'sold');
+    assert.equal(row(next, 0, '404').status, 'under-contract');
   }
 });
 

@@ -118,7 +118,7 @@ export default function CapListingPage() {
             </div>
 
             <div className="flex flex-col lg:col-span-7">
-              <TenantLogo src={listing.logo} alt={`${listing.tenant} logo`} className="h-12 w-28 md:h-20 md:w-44" />
+              <TenantLogo src={listing.logo} dark={listing.logoDark} alt={`${listing.tenant} logo`} className="h-12 w-28 md:h-20 md:w-44" />
               <p className={`eyebrow font-body text-[13px] text-ember ${listing.logo ? 'mt-3 md:mt-8' : ''}`}>CAP / NNN investment · {status.label}</p>
               <h1 className="mt-1.5 md:mt-3 text-balance font-display font-bold leading-[1.05] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.4rem)]">
                 {listing.tenant}

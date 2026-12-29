@@ -69,7 +69,7 @@ export default function LotsModelCanvas({ url, height }) {
   return (
     <div
       className={`relative isolate overflow-hidden rounded-2xl border border-line bg-surface-alt ${height}`}
-      style={{ touchAction: 'pan-y', overscrollBehavior: 'contain' }}
+      style={{ touchAction: 'pan-y' }}
     >
       <Canvas
         frameloop="demand"

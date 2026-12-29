@@ -200,7 +200,7 @@ test('a facet count does respect every other control', () => {
 test('only statuses the portfolio actually uses are offered', () => {
   assert.deepEqual(
     statusOptions(units).map((s) => s.value),
-    ['available', 'leased', 'coming-soon', 'sold'],
+    ['available', 'leased', 'sold', 'coming-soon'],
   )
   const justOne = units.filter((r) => r.unit.status === 'available')
   assert.deepEqual(statusOptions(justOne).map((s) => s.value), ['available'])

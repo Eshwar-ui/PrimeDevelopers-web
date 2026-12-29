@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import ArrowRight from './ArrowRight'
-import { UnitGallery } from './UnitDetailCard'
+import UnitPhotos from './UnitPhotos'
 import { coverImage } from '../lib/covers'
 import { sized, srcSetFor } from '../lib/images'
 import { rise, stagger } from '../lib/motion'
 import { unitNoun } from '../lib/unitPage'
 import { unitLabelParts } from '../lib/units'
-import { unitStatusMeta } from '../lib/unitStatus'
+import { UnitExtraTags, UnitTag } from './UnitTags'
 
 // The property hero's title scale, stepped down as a combined suite's label
 // grows: "Units 101 + 102 + 103 + 106" at the size of "Unit 700" is four lines.
@@ -22,7 +22,7 @@ const titleSize = (label) => {
 /**
  * The unit page's opening screen: the property hero's frame — full-bleed
  * photograph, breadcrumb, title low on the left, figures on glass to the right
- * — with the unit's own photographs framed over it.
+ * — with the unit's own photographs set over it.
  *
  * The photograph behind is the property's, not the unit's. Unit photographs
  * are mostly portrait phone shots of one doorway; stretched across a desktop
@@ -32,7 +32,6 @@ const titleSize = (label) => {
  */
 export default function UnitHero({ property, building, unit, title, images, figures, crumbs, summary, children }) {
   const reduced = useReducedMotion()
-  const meta = unitStatusMeta(unit.status)
   const parts = unitLabelParts(unit.label)
   const backdrop = coverImage(property, images.length ? 'detailHero' : 'unitFallback')
 
@@ -78,7 +77,7 @@ export default function UnitHero({ property, building, unit, title, images, figu
           variants={stagger}
           initial={reduced ? false : 'hidden'}
           animate="show"
-          className="mt-3 grid grid-cols-1 items-end gap-5 md:mt-8 md:gap-10 lg:mt-auto lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)] lg:gap-16 lg:pt-10"
+          className="mt-3 grid grid-cols-1 items-end gap-5 md:mt-8 md:gap-10 lg:mt-auto lg:grid-cols-[minmax(0,1fr)_minmax(24rem,38rem)] lg:gap-16 lg:pt-10"
         >
           <div className="min-w-0">
             <motion.p variants={rise} className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-white/70 sm:text-[12px] sm:tracking-[0.2em]">
@@ -97,7 +96,8 @@ export default function UnitHero({ property, building, unit, title, images, figu
                   </span>
                 ))}
               </h1>
-              <span className={`rounded-full px-3 py-1 font-body text-[12px] font-bold md:px-4 md:py-2 md:text-[13px] ${meta.chip}`}>{meta.label}</span>
+              <UnitTag unit={unit} className="px-3 text-[12px] md:px-4 md:py-2 md:text-[13px]" />
+              <UnitExtraTags unit={unit} inverse />
             </motion.div>
 
             <motion.p variants={rise} className="mt-3 max-w-[40rem] whitespace-pre-line text-pretty font-body text-[15px] leading-[1.55] md:mt-7 md:leading-[1.75] text-white/80 md:text-[18px]">
@@ -111,7 +111,7 @@ export default function UnitHero({ property, building, unit, title, images, figu
 
           <motion.div variants={rise} className="min-w-0">
             {images.length > 0 ? (
-              <UnitGallery images={images} label={unit.label} frameClassName="aspect-[3/2] w-full" />
+              <UnitPhotos images={images} title={title} />
             ) : (
               backdrop && (
                 <p className="font-body text-[13px] leading-relaxed text-white/75">

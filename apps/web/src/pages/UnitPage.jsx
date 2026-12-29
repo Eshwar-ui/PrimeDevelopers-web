@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowSquareOut } from '@phosphor-icons/react'
@@ -11,7 +11,8 @@ import { capStatus } from '../lib/capListings'
 import { inViewOnce, rise, stagger } from '../lib/motion'
 import { phaseTrail } from '../lib/phases'
 import { hasSiteModel } from '../lib/siteModel'
-import { STATUS_COPY, TENANTED, unitStatusMeta } from '../lib/unitStatus'
+import { STATUS_COPY, TAKEN, TENANTED } from '../lib/unitStatus'
+import { TenantMark, UnitTag } from '../components/UnitTags'
 import { findUnitBySlugs, formatArea, getUnitImages, getUnits, unitPath } from '../lib/units'
 import { otherAvailable, unitFactGroups, unitHeadline, unitInvestment, unitPlanKind, unitTitle } from '../lib/unitPage'
 import DataPending from '../components/DataPending'
@@ -105,7 +106,7 @@ export default function UnitPage() {
   const offer = isTenanted ? '' : String(d.offer ?? '').trim()
   const investment = unitInvestment(property, building, unit)
   const status = investment ? 'Leased, and for sale with the tenant in place.' : (STATUS_COPY[unit.status] ?? STATUS_COPY.available)
-  const summary = unit.description || (tenant && !isTenanted ? tenant : status)
+  const summary = unit.description || status
   const nearby = otherAvailable(property, building, unit).slice(0, NEARBY_LIMIT)
   const capDeal = capListings.find(
     (l) => l.propertySlug === property.slug && String(l.unitLabel ?? '').trim().toLowerCase() === String(unit.label ?? '').trim().toLowerCase(),
@@ -115,7 +116,7 @@ export default function UnitPage() {
   // lease, and that deal is still open. A sold one never has: the page would say
   // "This unit has been sold" beside a button to ask about it.
   const deal = capDeal && capStatus(capDeal.status)
-  const canEnquire = !isTenanted || (unit.status !== 'sold' && (deal ? deal.value === 'listed' : Boolean(investment)))
+  const canEnquire = !TAKEN.has(unit.status) || (unit.status === 'leased' && (deal ? deal.value === 'listed' : Boolean(investment)))
 
   const planHref = `${propertyHref}?${new URLSearchParams({ building: building.building ?? '', unit: unit.label ?? '' })}`
   const enquireHref = `/contact?${new URLSearchParams({
@@ -192,9 +193,9 @@ export default function UnitPage() {
                 {property.address ? `, ${property.address}` : ''}
               </p>
 
-              {isTenanted && tenant && (
+              {tenant && (
                 <div className="mt-2 max-w-md [&>*]:bg-surface">
-                  <TenantBlock name={tenant} logo={unit.logo} url={unit.tenantUrl} category={unit.tenantCategory} status={unit.status} />
+                  <TenantBlock name={tenant} logo={unit.logo} logoDark={unit.logoDark} url={unit.tenantUrl} category={unit.tenantCategory} status={unit.status} />
                 </div>
               )}
 
@@ -359,6 +360,7 @@ function BuildingSection({ property, building, unit, title }) {
   const home = useMemo(() => ({ building: building.building, unit: unit.label }), [building, unit])
   const units = getUnits(building)
   const rows = usePhoneLimit(units.length, 6, 'units')
+  const [picked, setPicked] = useState(null)
   if (!kind && units.length < 2) return null
 
   const marked = kind === 'unit' || (kind === 'sheet' && unit.x != null && unit.y != null)
@@ -368,14 +370,14 @@ function BuildingSection({ property, building, unit, title }) {
     <section id="floor-plans" data-band="light" className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-24">
       <div className="mx-auto max-w-[1560px]">
         <SectionTag>{building.building}</SectionTag>
-        <h2 className={`mt-2 md:mt-6 max-w-[24ch] ${H2}`}>{marked ? `Where ${title} sits` : `Inside ${building.building}`}</h2>
+        <h2 className={`mt-2 md:mt-6 max-w-[24ch] ${H2}`}>{marked ? `Where ${kind !== 'sheet' && picked ? unitTitle(picked) : title} sits` : `Inside ${building.building}`}</h2>
 
         {kind && (
           <div className="mt-4 md:mt-10">
             {kind === 'sheet' ? (
               <FloorPlanSection key={key} building={building} propertyId={property.id} offer={property.detail?.offer} home={unit.label} />
             ) : (
-              <SiteModelSection key={key} property={property} home={home} />
+              <SiteModelSection key={key} property={property} home={home} onPick={setPicked} />
             )}
             <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
               {!marked && <p className="font-body text-[14px] text-content/65">{title} is not marked on this plan yet.</p>}
@@ -408,7 +410,6 @@ function BuildingSection({ property, building, unit, title }) {
 }
 
 function UnitRow({ unit, href, current, className = '' }) {
-  const meta = unitStatusMeta(unit.status)
   const area = formatArea(unit.size)
   const body = (
     <>
@@ -419,7 +420,8 @@ function UnitRow({ unit, href, current, className = '' }) {
       </span>
       <span className="flex shrink-0 items-center gap-3">
         {area && <span className="tabular-nums text-content/60">{area}</span>}
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${meta.pill}`}>{meta.label}</span>
+        <TenantMark unit={unit} className="h-8 w-16 p-1 max-sm:hidden" />
+        <UnitTag unit={unit} />
       </span>
     </>
   )

@@ -12,13 +12,13 @@
 import { countBuilding, countBuildings } from './unitTotals.js'
 import { unitArea, unitPricing } from './unitPage.js'
 import { formatUnitLabel, getBuildings, getUnits, labelSlug, unitLabelParts, unitPath } from './units.js'
-import { UNIT_STATUSES } from './unitStatus.js'
+import { UNIT_STATUSES, unitTag } from './unitStatus.js'
 
 const text = (value) => String(value ?? '').trim()
 const statusOf = (row) => row?.status || 'available'
 
 /** The order the statuses are read in: what can be taken, then what is gone, then what is on its way. */
-const STATUS_ORDER = ['available', 'leased', 'sold', 'coming-soon']
+const STATUS_ORDER = ['available', 'for-sale-with-tenant', 'under-contract', 'leased', 'sold', 'coming-soon']
 
 /**
  * Label and swatch for a status. Unlike unitStatusMeta(), one the site does not
@@ -60,6 +60,9 @@ function unitRow(property, building, unit) {
     label: formatUnitLabel(unit.label),
     count: Math.max(1, unitLabelParts(unit.label).length),
     status: statusOf(unit),
+    tag: unitTag(unit).label,
+    logo: text(unit.logo) || null,
+    logoDark: unit.logoDark === true,
     size: unitArea(property, building, unit),
     tenant: text(unit.tenant) || null,
     prices: unitPricing(property, building, unit).filter(([term]) => PRICE_TERMS.has(term)),

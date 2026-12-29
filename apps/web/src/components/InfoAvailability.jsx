@@ -2,6 +2,7 @@ import { Fragment, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CaretDown, CaretRight, X } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
+import { TenantMark } from './UnitTags'
 import { NO_FILTERS, filterAvailability, filterOptions, statusCounts, statusMeta } from '../lib/infoAvailability'
 import { PHONE } from '../lib/readingMode'
 import { unitTitle } from '../lib/unitPage'
@@ -180,12 +181,12 @@ const None = () => (
 )
 
 /** Status is carried by the word; the dot only repeats it. */
-function Status({ value }) {
+function Status({ value, label }) {
   const meta = statusMeta(value)
   return (
     <span className="flex items-start gap-2">
       <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${meta.swatch}`} />
-      {meta.label}
+      {label ?? meta.label}
     </span>
   )
 }
@@ -288,7 +289,7 @@ function Building({ group, has, noun, open, onToggle }) {
                   </th>
                   <td className={CELL}>{row.size ?? <None />}</td>
                   <td className={CELL}>
-                    <Status value={row.status} />
+                    <Status value={row.status} label={row.tag} />
                     <span className="block text-[13px] leading-5 text-content/70 md:hidden">
                       {row.tenant && (
                         <span className="block break-words">
@@ -299,7 +300,16 @@ function Building({ group, has, noun, open, onToggle }) {
                       {has.price && <Prices rows={row.prices} />}
                     </span>
                   </td>
-                  {has.tenant && <td className={`${CELL} hidden break-words md:table-cell`}>{row.tenant ?? <None />}</td>}
+                  {has.tenant && <td className={`${CELL} hidden break-words md:table-cell`}>
+                    {row.tenant || row.logo ? (
+                      <span className="flex items-center gap-3">
+                        <TenantMark unit={row} className="h-9 w-[4.5rem] p-1" />
+                        {row.tenant}
+                      </span>
+                    ) : (
+                      <None />
+                    )}
+                  </td>}
                   {has.price && (
                     <td className={`${CELL} hidden md:table-cell`}>{row.prices.length ? <Prices rows={row.prices} /> : <None />}</td>
                   )}

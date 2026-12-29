@@ -350,11 +350,15 @@ html[data-splash] [data-nav-logo] { opacity: 0; }
   --color-ember: #fca42e; /* deep saffron — stats, energy, data */
   --color-ember-soft: #fdbe66;
 
-  /* Unit-status semantics (leasing map) — real-estate convention overrides
-     brand-only palette; available/leased need dedicated green/red, while
-     coming-soon and sold reuse existing brand accents. */
+  /* Unit-status semantics (leasing map), chosen by the client: green available,
+     red sold, and a colour of its own for each other status. Kept in step with
+     the hex values in lib/unitStatus.js, which the 3D view reads. */
   --color-status-available: #3ecf7e;
-  --color-status-leased: #e2665c;
+  --color-status-cap: #b98af5;
+  --color-status-contract: #fca42e;
+  --color-status-leased: #4fb0ea;
+  --color-status-sold: #ee5a52;
+  --color-status-soon: #f2df5c;
 
   /* Text tones */
   --color-muted: #4a4f66; /* independence slate — secondary text on bone */

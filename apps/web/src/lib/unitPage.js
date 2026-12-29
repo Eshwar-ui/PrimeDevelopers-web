@@ -23,7 +23,7 @@ import {
   rankNearbyAvailable,
   unitLabelParts,
 } from './units.js'
-import { unitStatusMeta } from './unitStatus.js'
+import { unitExtraTags, unitTag } from './unitStatus.js'
 
 const text = (value) => String(value ?? '').trim()
 const norm = (value) => text(value).toLowerCase()
@@ -95,7 +95,7 @@ export function unitSheetRow(property, building, unit) {
  * property page's table uses; otherwise only their trade is given.
  */
 export function unitInvestment(property, building, unit) {
-  if (text(unit?.status) !== 'leased') return null
+  if (!['leased', 'for-sale-with-tenant'].includes(text(unit?.status))) return null
   const table = property?.detail?.pricing?.capRate
   const row = sheetRow(table, property, building, unit)
   if (!row) return null
@@ -190,7 +190,8 @@ export function unitFactGroups(property, building, unit) {
       title: 'The space',
       rows: present([
         [parts.length > 1 ? 'Units combined' : 'Unit', formatUnitLabel(unit?.label)],
-        ['Status', unitStatusMeta(text(unit?.status) || 'available').label],
+        ['Status', unitTag(unit).label],
+        ['Type', unitExtraTags(unit).join(', ')],
         ['Size', unitArea(property, building, unit)],
         ['Clear height', formatClearHeight(unit?.clearHeight)],
         ['Frontage', /^[\d.,\s]+$/.test(frontage) ? `${frontage} ft` : frontage],

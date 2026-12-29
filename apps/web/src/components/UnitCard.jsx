@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowsVertical, Buildings, Camera, MapPin, Ruler, Tag } from '@phosphor-icons/react'
 import { formatArea, formatClearHeight, formatUnitLabel, getUnitImages, unitPath, unitPrices } from '../lib/units'
-import { unitStatusMeta } from '../lib/unitStatus'
+import { unitTag } from '../lib/unitStatus'
+import { TenantMark, UnitExtraTags } from './UnitTags'
 import { hasInfoPhotos } from '../lib/infoSets'
 import { sized } from '../lib/images'
 import { coverImage } from '../lib/covers'
@@ -87,7 +88,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
     ['Sale price', prices.sale],
     ['Sold price', prices.sold],
   ].filter(([, value]) => value)
-  const meta = unitStatusMeta(unit.status)
+  const meta = unitTag(unit)
   // The unit's own photograph wins over the property's. A card for unit 605
   // showing the plaza from the road is the same picture as the three cards
   // beside it; the storefront is what tells them apart.
@@ -139,8 +140,10 @@ export default function UnitCard({ property, building, unit, className = '' }) {
               it was the only status that reached it. With every status here
               the chip says the status and nothing more — "Leased now" would be
               nonsense. */}
-          {unit.status === 'available' ? `${meta.label} now` : meta.label}
+          {meta.label === 'Available' ? 'Available now' : meta.label}
         </PhotoChip>
+
+        <TenantMark unit={unit} className="absolute bottom-2 left-2 h-9 w-16 p-1.5 md:bottom-3 md:left-3 md:h-12 md:w-24" />
 
         {hasPhotos && (
           <PhotoChip
@@ -186,6 +189,8 @@ export default function UnitCard({ property, building, unit, className = '' }) {
             </p>
           )}
         </div>
+
+        <UnitExtraTags unit={unit} />
 
         {property.address && (
           <p className="flex items-start gap-1.5 font-body text-[13px] leading-normal text-content/70 md:leading-relaxed">

@@ -163,8 +163,9 @@ export default function CustomSelect({
         ref={triggerRef}
         type="button"
         // With the current choice in it: a label replaces the button's own text, so
-        // "Building" alone never told a screen reader which building was picked.
-        aria-label={label ? `${label}: ${selectedOption?.triggerLabel ?? selectedOption?.label ?? placeholder}` : undefined}
+        // "Building" alone never told a screen reader which building was picked. An
+        // option drawn as an element says it in words with `name`.
+        aria-label={label ? `${label}: ${[selectedOption?.name, selectedOption?.triggerLabel, selectedOption?.label].find((text) => typeof text === 'string') ?? placeholder}` : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}

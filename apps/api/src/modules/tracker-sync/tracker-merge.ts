@@ -39,14 +39,16 @@ export type TrackerUnitStatus = (typeof TRACKER_UNIT_STATUSES)[number];
 /** Snapshot versions this file merges. Versions 2 and 3 only add optional fields. */
 export const SNAPSHOT_VERSIONS = [1, 2, 3] as const;
 
-export type WebsiteUnitStatus = 'available' | 'leased' | 'coming-soon' | 'sold';
+export type WebsiteUnitStatus = 'available' | 'leased' | 'coming-soon' | 'sold' | 'under-contract';
 
 /**
- * Seven tracker states onto the website's four (apps/web/src/lib/unitStatus.js).
+ * Seven tracker states onto the website's (apps/web/src/lib/unitStatus.js). The
+ * website's sixth, "for sale with tenant", has no tracker state: an editor sets it.
  *
  * The two pending states show as taken: a unit with a signed LOI or a lease out
  * for signature is spoken for, and advertising it invites an enquiry the team
- * has to turn away. Both are awaiting the client's confirmation.
+ * has to turn away. "Under contract" is the client's own wording for the first
+ * (units checklist, 25 Dec 2026).
  */
 export const STATUS_MAP: Record<TrackerUnitStatus, WebsiteUnitStatus> = {
   AVAILABLE: 'available',
@@ -55,7 +57,7 @@ export const STATUS_MAP: Record<TrackerUnitStatus, WebsiteUnitStatus> = {
   OCCUPIED: 'leased',
   LEASE_PENDING: 'leased',
   SOLD: 'sold',
-  UNDER_CONTRACT: 'sold',
+  UNDER_CONTRACT: 'under-contract',
 };
 
 /**
@@ -179,6 +181,12 @@ export type WebsiteUnit = Record<string, any> & {
   trackerSync?: boolean;
   /** Fed fields the editor changed away from the tracker's value. */
   trackerOverrides?: string[];
+  /**
+   * This row holds part of a deal and stays a row of its own. Units bought
+   * together share a row by default, but Centro 101–106 is one sale and four
+   * businesses, each with its own tag and logo.
+   */
+  trackerSplit?: boolean;
   /**
    * Added in the website's admin to a tracker-linked building, for a unit the
    * tracker does not list. The sync keeps it as it is and never removes it. If
@@ -459,6 +467,10 @@ const blankUnit = (label: string): WebsiteUnit => ({
   x: null,
   y: null,
   logo: '',
+  logoDark: false,
+  offer: '',
+  use: '',
+  tags: [],
   images: [],
   tenantUrl: '',
   tenantCategory: '',
@@ -487,8 +499,14 @@ export interface TrackerRow {
  * carry one status, and showing a vacant unit as leased because its neighbour
  * is would be worse than showing two rows. A unit whose status is unknown is
  * never grouped, for the same reason.
+ *
+ * `split` holds the labels of the website rows that keep to themselves
+ * (`trackerSplit`): their units leave the deal's row for one of their own, and
+ * whatever is left of the deal stays together.
  */
-export function toRows(units: SnapshotUnit[]): TrackerRow[] {
+export function toRows(units: SnapshotUnit[], split: unknown[] = []): TrackerRow[] {
+  const ownRow = new Map<string, string>();
+  for (const label of split) for (const part of labelParts(label)) ownRow.set(norm(part), partsKey(label));
   const byDeal = new Map<string, SnapshotUnit[]>();
   const singles: SnapshotUnit[][] = [];
 
@@ -497,9 +515,10 @@ export function toRows(units: SnapshotUnit[]): TrackerRow[] {
       singles.push([unit]);
       continue;
     }
-    const members = byDeal.get(unit.dealRef) ?? [];
+    const key = JSON.stringify([unit.dealRef, ownRow.get(norm(normaliseLabel(unit.unitNumber))) ?? '']);
+    const members = byDeal.get(key) ?? [];
     members.push(unit);
-    byDeal.set(unit.dealRef, members);
+    byDeal.set(key, members);
   }
 
   const groups: SnapshotUnit[][] = [];
@@ -1079,7 +1098,10 @@ export function mergeSnapshot(
   const syncedAt = snapshot.generatedAt;
 
   const rowsByBuilding = new Map<number, TrackerRow[]>();
-  for (const [b, pair] of pairs) rowsByBuilding.set(b, toRows(pair.tracker.units));
+  for (const [b, pair] of pairs) {
+    const split = (websiteBuildings[b].unitList ?? []).filter((u) => u?.trackerSplit === true).map((u) => u.label);
+    rowsByBuilding.set(b, toRows(pair.tracker.units, split));
+  }
   const snapshotIds = snapshot.buildings.flatMap((b) => b.units.map((u) => u.id));
   const { priors, slots, primaryOf, continuedBy, donorsOf } = pairRows(websiteBuildings, rowsByBuilding, snapshotIds);
 

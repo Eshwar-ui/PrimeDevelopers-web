@@ -16,8 +16,10 @@ const TONES = {
   ok: 'bg-status-available/15 text-status-available',
   'status-available': 'bg-status-available/15 text-status-available',
   'status-leased': 'bg-status-leased/15 text-status-leased',
-  'status-sold': 'bg-accent-soft/15 text-accent-soft',
-  'status-coming-soon': 'bg-ember/15 text-ember',
+  'status-sold': 'bg-status-sold/15 text-status-sold',
+  'status-for-sale-with-tenant': 'bg-status-cap/15 text-status-cap',
+  'status-under-contract': 'bg-status-contract/15 text-status-contract',
+  'status-coming-soon': 'bg-status-soon/15 text-status-soon',
   neutral: 'bg-white/10 text-bone-2',
 }
 

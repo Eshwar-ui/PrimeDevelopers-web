@@ -5,7 +5,8 @@ import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../l
 import { buildingKey } from '../lib/propertyInfo'
 import { planSelection } from '../lib/buildingPlan'
 import { floorName, layoutPlan, labelMode, splitFloors } from '../lib/planGeometry'
-import { BUILDING_HEX, unitStatusMeta } from '../lib/unitStatus'
+import { BUILDING_HEX, unitStatusMeta, unitTag } from '../lib/unitStatus'
+import { logoGround } from './UnitTags'
 import { sized } from '../lib/images'
 
 /**
@@ -271,7 +272,8 @@ function BoxLabel({ shape, plan, children, className = '' }) {
 
 function UnitLabel({ shape, unit, scale, plan }) {
   const boxHeight = shape.box.h * scale
-  const mode = labelMode(shape.box.w * scale, boxHeight)
+  const boxWidth = shape.box.w * scale
+  const mode = labelMode(boxWidth, boxHeight)
   const area = formatArea(unit.size)
   const tenantName = String(unit.tenant ?? '').trim()
   const logo = String(unit.logo ?? '').trim()
@@ -283,11 +285,18 @@ function UnitLabel({ shape, unit, scale, plan }) {
       alt=""
       // A short box (a 1,000 sq ft bay is ~45px tall on a laptop) has room for a
       // 14px mark under its number and size; a taller one gets a readable 20px.
-      className={`${boxHeight < 56 ? 'h-3.5 py-px' : 'h-5 py-0.5'} w-auto max-w-[85%] rounded-sm bg-white object-contain px-1`}
+      className={`${boxHeight < 56 ? 'h-3.5 py-px' : 'h-5 py-0.5'} w-auto max-w-[85%] rounded-sm object-contain px-1 ${logoGround(unit)}`}
     />
   ) : tenantName ? (
     <span className="max-w-full truncate font-body text-[10px] font-semibold leading-tight text-[#0d1418]/80">{tenantName}</span>
   ) : null
+
+  // The tag in words where the box has room for a line more; its colour is the box itself.
+  const tag = (
+    <span className="max-w-full truncate rounded-sm bg-[#0d1418]/85 px-1.5 py-0.5 font-body text-[9px] font-bold leading-none text-white">
+      {unitTag(unit).short}
+    </span>
+  )
 
   const number = (
     <span className="font-display text-[13px] font-bold leading-none tabular-nums text-[#0d1418]">
@@ -305,6 +314,7 @@ function UnitLabel({ shape, unit, scale, plan }) {
       <BoxLabel shape={shape} plan={plan} className="px-2">
         <span className="flex w-full items-center gap-2">
           {number}
+          {boxWidth >= 190 && tag}
           <span className="flex min-w-0 flex-1 justify-center">{tenant}</span>
           {size}
         </span>
@@ -316,6 +326,7 @@ function UnitLabel({ shape, unit, scale, plan }) {
       {mode === 'full' && tenant}
       {number}
       {(mode === 'full' || mode === 'compact') && size}
+      {boxWidth >= 56 && boxHeight >= (mode === 'full' && tenant ? 66 : 48) && tag}
     </BoxLabel>
   )
 }

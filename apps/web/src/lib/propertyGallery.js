@@ -29,10 +29,9 @@ export function collectGroups(property) {
 
   for (const building of getBuildings(property)) {
     const images = getUnits(building).flatMap((unit) => {
-      // A sold unit's tenant may be a private owner (see PropertyDetailPage's
-      // establishedAlt), so only a leased unit names its business.
+      // The API sends a sold unit's business only where the client publishes it.
       const unitName = `Unit ${formatUnitLabel(unit.label)}`
-      const tenant = unit.status === 'leased' && String(unit.tenant ?? '').trim()
+      const tenant = String(unit.tenant ?? '').trim()
       const caption = [building.building, unitName, tenant].filter(Boolean).join(' · ')
       return getUnitImages(unit)
         .filter(take)

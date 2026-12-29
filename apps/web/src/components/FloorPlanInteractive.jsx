@@ -1,4 +1,4 @@
-import { unitStatusMeta } from '../lib/unitStatus'
+import { unitTag } from '../lib/unitStatus'
 
 // Tier 2: the real floor plan image *is* the interactive surface — each unit
 // with a placed position renders as a clickable pin directly on the image.
@@ -32,7 +32,7 @@ export default function FloorPlanInteractive({ image, units, selection = [], onS
         Select a unit to view details
       </div>
       {placed.map((unit) => {
-        const meta = unitStatusMeta(unit.status)
+        const meta = unitTag(unit)
         const isSelected = selected.has(unit.index)
         const isExcluded = statusFilter && unit.status !== statusFilter
         return (

@@ -12,7 +12,8 @@ import { countIn, propertyAvailability, statusCounts } from '../lib/infoAvailabi
 import { countBuilding } from '../lib/unitTotals'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { formatArea, formatUnitLabel, getBuildings, getUnits, unitPath } from '../lib/units'
-import { unitStatusMeta } from '../lib/unitStatus'
+import { unitTag } from '../lib/unitStatus'
+import { TenantMark } from '../components/UnitTags'
 import DataPending from '../components/DataPending'
 import BuildingPlan2D from '../components/BuildingPlan2D'
 import InfoAvailability from '../components/InfoAvailability'
@@ -620,7 +621,7 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
               {units.length > 0 ? (
                 <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:mt-4 md:gap-2">
                   {units.map((u) => {
-                    const meta = unitStatusMeta(u.status)
+                    const meta = unitTag(u)
                     const on = u.index === selectedUnit?.index
                     const tenant = String(u.tenant ?? '').trim()
                     const area = formatArea(u.size)
@@ -640,7 +641,13 @@ function BuildingExplorer({ items, unitsFor, indexOf, onOpen, property }) {
                             <span className="sr-only">, {meta.label}</span>
                             {area && <span className="ml-auto font-body text-xs tabular-nums text-bone-2">{area}</span>}
                           </span>
-                          <span className="w-full truncate font-body text-xs text-bone-2">{tenant || meta.label}</span>
+                          <span className={`max-w-full truncate rounded-full px-2 py-0.5 font-body text-[11px] font-bold ${meta.chip}`}>{meta.label}</span>
+                          {(tenant || u.logo) && (
+                            <span className="mt-1 flex w-full items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-1">
+                              <TenantMark unit={u} className="h-7 w-14 p-1" />
+                              <span className="min-w-0 break-words font-body text-xs text-bone-2">{tenant}</span>
+                            </span>
+                          )}
                         </button>
                       </li>
                     )

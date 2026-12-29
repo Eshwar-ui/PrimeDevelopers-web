@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowSquareOut, CaretLeft, CaretRight } from '@phosphor-icons/react'
-import { STATUS_COPY, TENANTED, UNIT_STATUSES, unitStatusMeta } from '../lib/unitStatus'
+import { STATUS_COPY, TAKEN, TENANTED, UNIT_STATUSES } from '../lib/unitStatus'
+import { UnitExtraTags, UnitTag, logoGround } from './UnitTags'
 import { countByStatus, formatArea, formatClearHeight, formatUnitLabel, getUnitImages, unitLabelParts, unitPrices } from '../lib/units'
 import { sized } from '../lib/images'
 
@@ -69,7 +70,6 @@ export default function UnitDetailCard({
 }) {
   if (!unit) return <EmptyPanel units={units} totals={totals} breakdown={breakdown} height={height} hint={emptyHint} />
 
-  const meta = unitStatusMeta(unit.status)
   const area = formatArea(unit.size)
   const images = getUnitImages(unit)
   const tenant = String(unit.tenant ?? '').trim()
@@ -103,7 +103,7 @@ export default function UnitDetailCard({
     ['Fronts', unit.facingRoad],
   ].filter((row) => row && row[1])
 
-  const canEnquire = onEnquire && !isTenanted
+  const canEnquire = onEnquire && !TAKEN.has(unit.status)
   const offerText = String(offer ?? '').trim()
 
   // Somewhere to go from a unit nobody can take. The caller can hand over a
@@ -120,19 +120,19 @@ export default function UnitDetailCard({
   //
   // The fallback is kept for a unit with no tenant named, where it is the
   // only thing on the card that says what is going on.
-  const showsTenant = isTenanted && Boolean(tenant)
+  const showsTenant = Boolean(tenant)
   const body =
     unit.description ||
-    (tenant && !isTenanted ? tenant : '') ||
-    (showsTenant ? '' : STATUS_COPY[unit.status] ?? STATUS_COPY.available)
+    (showsTenant && isTenanted ? '' : STATUS_COPY[unit.status] ?? STATUS_COPY.available)
 
   return (
     <div className={`flex flex-col overflow-hidden rounded-2xl border border-[var(--color-line)] bg-surface ${height}`}>
       <div className="shrink-0 px-5 pb-3 pt-5">
         <div className="flex items-start justify-between gap-3">
           <UnitLabel label={unit.label} compact />
-          <span className={`mt-0.5 shrink-0 rounded-full px-3 py-1.5 font-body text-[11px] font-bold ${meta.chip}`}>{meta.label}</span>
+          <UnitTag unit={unit} className="mt-0.5 max-w-[60%] shrink-0 px-3 py-1.5" />
         </div>
+        <UnitExtraTags unit={unit} className="mt-2" />
 
         {/* The way through to the unit's own page — the full gallery, the plan
             and the whole description — sits on the building line, where it
@@ -167,16 +167,31 @@ export default function UnitDetailCard({
           block keeps its natural height; the description takes what is left
           and fades out when it runs longer. Scrolling is only the last resort,
           for the shortest windows where even the fixed blocks do not fit —
-          and `data-lenis-prevent` is what lets that scroll happen at all,
+          and only beside the plan (`lg`), where the card's height is fixed: on a
+          phone it would hold the swipe and stop the page. `data-lenis-prevent` is what lets that scroll happen at all,
           since Lenis otherwise turns every wheel event here into page scroll. */}
-      <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-4">
+      <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col px-5 pb-4 lg:overflow-y-auto lg:overscroll-contain">
         {/* The band's height is fixed, but it is the second thing to give way
             (after the description) on a short laptop window: it may shrink to
             its floor rather than push the figures under a scrollbar. */}
         {images.length > 0 && (
-          <div className={`shrink ${GALLERY_FRAME}`}>
-            <UnitGallery images={images} label={unit.label} frameClassName="h-full" />
-          </div>
+          <>
+            {/* Under the plan on a phone: every photograph at its own shape, to swipe. */}
+            <div key={images[0]} className="-mx-5 flex h-56 snap-x gap-2 overflow-x-auto px-5 [scroll-padding-inline:1.25rem] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
+              {images.map((src, i) => (
+                <img
+                  key={src}
+                  src={sized(src, 'card')}
+                  alt={`Unit ${unit.label}, photograph ${i + 1} of ${images.length}`}
+                  loading="lazy"
+                  className={`h-full snap-start rounded-xl bg-surface-alt object-cover ${images.length === 1 ? 'w-full' : 'w-auto min-w-24 max-w-[85%] shrink-0'}`}
+                />
+              ))}
+            </div>
+            <div className={`shrink max-lg:hidden ${GALLERY_FRAME}`}>
+              <UnitGallery images={images} label={unit.label} frameClassName="h-full" />
+            </div>
+          </>
         )}
 
         {/* Directly under the photograph, and above the tenant block and the
@@ -204,11 +219,12 @@ export default function UnitDetailCard({
           </dl>
         )}
 
-        {isTenanted && tenant && (
+        {tenant && (
           <div className="shrink-0">
             <TenantBlock
               name={tenant}
               logo={unit.logo}
+              logoDark={unit.logoDark}
               url={unit.tenantUrl}
               category={unit.tenantCategory}
               status={unit.status}
@@ -290,7 +306,7 @@ function Description({ text, href }) {
       <div
         ref={boxRef}
         data-lenis-prevent
-        className={`min-h-[2.9rem] flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`min-h-[2.9rem] flex-1 lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           clipped ? '[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_1.4rem),transparent)]' : ''
         }`}
       >
@@ -636,7 +652,7 @@ function GalleryArrow({ side, onClick }) {
  *
  * `compact` trims the insets and the logo for the fixed-height detail card.
  */
-export function TenantBlock({ name, logo, url, category, status, compact = false }) {
+export function TenantBlock({ name, logo, logoDark, url, category, status, compact = false }) {
   const href = externalHref(url)
   const Wrapper = href ? 'a' : 'div'
   const linkProps = href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {}
@@ -653,12 +669,12 @@ export function TenantBlock({ name, logo, url, category, status, compact = false
           src={sized(logo, 'thumb')}
           alt=""
           loading="lazy"
-          className={`shrink-0 rounded-lg bg-white object-contain p-1.5 ${compact ? 'size-10' : 'size-11'}`}
+          className={`shrink-0 rounded-lg object-contain p-1.5 ${logoGround({ logoDark })} ${compact ? 'h-11 w-20' : 'h-14 w-24'}`}
         />
       )}
       <div className="min-w-0 flex-1">
         <span className="block font-body text-[10px] font-bold uppercase tracking-[0.16em] text-content/45">
-          {status === 'sold' ? 'Owner' : 'Tenant'}
+          {status === 'leased' || status === 'for-sale-with-tenant' ? 'Tenant' : 'Business'}
         </span>
         <span className="mt-0.5 block truncate font-display text-[16px] font-bold tracking-[-0.02em] text-content">{name}</span>
         {category && <span className="mt-0.5 block truncate font-body text-[13px] text-content/60">{category}</span>}
@@ -681,7 +697,10 @@ export function TenantBlock({ name, logo, url, category, status, compact = false
 function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint = '' }) {
   const total = totals?.total ?? units.length
   const available = totals?.available ?? units.filter((unit) => unit.status === 'available').length
-  const comingSoon = totals?.byStatus?.['coming-soon'] ?? units.filter((unit) => unit.status === 'coming-soon').length
+  const counted = (status) => totals?.byStatus?.[status] ?? units.filter((unit) => unit.status === status).length
+  const comingSoon = counted('coming-soon')
+  const withTenant = counted('for-sale-with-tenant')
+  const pending = counted('under-contract')
 
   let rows = breakdown
   if (!rows) {
@@ -692,7 +711,7 @@ function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint 
   return (
     <div
       data-lenis-prevent
-      className={`flex flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--color-line)] bg-surface px-4 py-4 md:min-h-[18rem] md:gap-4 md:px-5 md:py-6 ${height}`}
+      className={`flex flex-col gap-3 rounded-2xl lg:overflow-y-auto lg:overscroll-contain border border-[var(--color-line)] bg-surface px-4 py-4 md:min-h-[18rem] md:gap-4 md:px-5 md:py-6 ${height}`}
     >
       <span className="eyebrow text-content/55">Unit details</span>
 
@@ -707,8 +726,14 @@ function EmptyPanel({ units, totals = null, breakdown = null, height = '', hint 
             <>
               <span className="text-accent">{comingSoon}</span> of {total} {total === 1 ? 'unit' : 'units'} coming soon
             </>
+          ) : withTenant > 0 ? (
+            <>
+              <span className="text-accent">{withTenant}</span> of {total} {total === 1 ? 'unit' : 'units'} for sale with tenant
+            </>
           ) : (
-            <>{total === 1 ? 'This unit is' : `All ${total} units are`} sold or leased</>
+            <>
+              {total === 1 ? 'This unit is' : `All ${total} units are`} sold{pending > 0 ? ', leased or under contract' : ' or leased'}
+            </>
           )}
         </p>
       )}

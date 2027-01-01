@@ -110,7 +110,7 @@ export const STATIC_ROUTES = [
   },
   {
     path: '/enterprise/invest',
-    title: 'Invest — Planning Equity and CAP / NNN',
+    title: 'CAP/Invest — Planning Equity and NNN Property',
     description:
       'Two ways to put capital to work: planning-phase equity in new development, and stabilized CAP / NNN property that is already producing income.',
     priority: '0.7',

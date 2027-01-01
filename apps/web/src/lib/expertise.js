@@ -27,8 +27,10 @@ export const slugify = (value = '') =>
 export const SERVICE_IMAGES = {
   interiors: '/images/expertise/interiors.webp',
   collaborations: '/images/expertise/collaborations.webp',
-  franchise: '/images/expertise/franchise.webp',
-  invest: '/images/expertise/invest.webp',
+  franchise: '/images/expertise/franchise-bawarchi-leander.webp',
+  invest: '/images/expertise/invest-reagan-crossing.webp',
+  // The same service under the name it carries since 30 Dec: "CAP/Invest".
+  'cap-invest': '/images/expertise/invest-reagan-crossing.webp',
 }
 
 /**

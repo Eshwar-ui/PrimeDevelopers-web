@@ -162,7 +162,7 @@ export default function InteriorsPage() {
                     <h3 className="font-display text-[15px] font-bold leading-tight text-content md:text-lg">{option.name}</h3>
                     {option.pricePerSqft && (
                       <p className="font-body text-[13px] text-content/70">
-                        <span className="font-bold text-content">${option.pricePerSqft}</span> / sq ft
+                        <span className="font-bold text-content">${option.pricePerSqft}</span> / SF
                       </p>
                     )}
                   </div>

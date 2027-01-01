@@ -1,3 +1,4 @@
+import PropertyPlaceholder from '../components/PropertyPlaceholder'
 import { useEffect, useMemo, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useProperty, usePropertiesLoaded } from '../context/ContentContext'
@@ -104,6 +105,7 @@ export default function CapListingPage() {
           <div className="mt-2 grid gap-4 md:mt-8 md:gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <div className="relative aspect-[16/10] overflow-hidden md:aspect-[4/5] rounded-frame border border-[var(--color-line-inv)] bg-white/5">
+                {!listing.photo && <PropertyPlaceholder label="Photos coming soon" />}
                 {listing.photo && (
                   <img
                     src={sized(listing.photo, 'card')}

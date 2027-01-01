@@ -1,3 +1,4 @@
+import PropertyPlaceholder from './PropertyPlaceholder'
 import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
@@ -93,6 +94,7 @@ export function CapListingCard({ listing, className = '' }) {
       className={`group relative flex overflow-hidden rounded-panel border border-line bg-surface md:flex-col transition-[border-color,box-shadow] duration-500 ease-brand hover:border-ember/60 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] ${className}`}
     >
       <div className="relative w-[36%] shrink-0 overflow-hidden bg-surface-alt md:aspect-[4/3] md:w-auto">
+        {!listing.photo && <PropertyPlaceholder label="Photos coming soon" />}
         {listing.photo && (
           <img
             src={sized(listing.photo, 'card')}

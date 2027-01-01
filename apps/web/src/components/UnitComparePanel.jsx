@@ -1,3 +1,4 @@
+import { CapTag } from './UnitTags'
 import { TAKEN, unitExtraTags, unitTag } from '../lib/unitStatus'
 import { formatArea, formatClearHeight, formatUnitLabel, unitPrices } from '../lib/units'
 
@@ -105,6 +106,7 @@ export default function UnitComparePanel({ units, aspectOf, onRemove, onClear, o
                       >
                         {meta.label}
                       </span>
+                      <CapTag unit={unit} />
                     </span>
                   </th>
                 )

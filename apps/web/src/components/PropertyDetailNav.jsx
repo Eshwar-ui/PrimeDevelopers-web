@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lenis } from '../hooks/useSmoothScroll'
 import { anchorFor } from '../lib/readingMode'
 
@@ -62,6 +62,19 @@ export default function PropertyDetailNav({ property, sections = SECTIONS, label
   }, [property, sections])
 
   const [activeId, setActiveId] = useState('')
+  const rail = useRef(null)
+
+  // On a phone the rail is wider than the screen, so the lit tab is brought to
+  // the middle of it. The rail's own scroll only: `scrollIntoView` would move
+  // the page as well, under a visitor who is scrolling it.
+  useEffect(() => {
+    const box = rail.current
+    const tab = box?.querySelector('[aria-current]')
+    if (!tab || box.scrollWidth <= box.clientWidth) return
+    const left = tab.offsetLeft - box.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    box.scrollTo({ left, behavior: calm ? 'auto' : 'smooth' })
+  }, [activeId])
 
   useEffect(() => {
     if (!items.length) return undefined
@@ -128,7 +141,7 @@ export default function PropertyDetailNav({ property, sections = SECTIONS, label
             margin cancels the padding the focus ring needs: an overflow-x box
             resolves overflow-y to auto, which would otherwise clip the ring top
             and bottom. */}
-        <div className="-my-2 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2">
+        <div ref={rail} className="-my-2 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2">
           {items.map((item) => (
             <a
               key={item.id}
@@ -137,7 +150,7 @@ export default function PropertyDetailNav({ property, sections = SECTIONS, label
               aria-current={activeId === item.id ? 'location' : undefined}
               className={`flex min-h-11 shrink-0 items-center rounded-full px-4 font-body text-[12px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 activeId === item.id
-                  ? 'bg-prime-soft text-accent'
+                  ? 'bg-[#0073a4] text-white shadow-[0_8px_18px_-10px_rgba(0,115,164,0.9)]'
                   : 'text-content/60 hover:bg-content/5 hover:text-content'
               }`}
             >

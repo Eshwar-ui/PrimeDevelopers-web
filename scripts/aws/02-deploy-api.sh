@@ -71,6 +71,9 @@ DB_HOST=\$(echo "\$TRACKER_URL" | sed -E 's#^[a-z]+://[^@]+@([^:/?]+).*#\1#')
 unset TRACKER_URL
 [[ "\$DB_HOST" =~ ^[A-Za-z0-9.-]+\$ ]] || { echo "could not read the RDS host from /prime-tracker/DATABASE_URL" >&2; exit 1; }
 DB_URL="postgresql://prime_website:\$(param DB_PASSWORD)@\${DB_HOST}:5432/prime_website?sslmode=require"
+# Who is emailed about each enquiry, comma-separated. In SSM because this repo is public.
+# Empty or missing means the API's own default, the sales inbox.
+NOTIFY_TO=\$(param LEADS_NOTIFY_TO 2>/dev/null || true)
 umask 077
 cat > \$APP/shared/.env <<ENV
 NODE_ENV=production
@@ -89,6 +92,7 @@ S3_BUCKET=$WEBSITE_BUCKET
 MEDIA_PUBLIC_BASE=$SITE
 AWS_REGION=$AWS_REGION
 MAIL_FROM=brochures@theprimedeveloper.com
+LEADS_NOTIFY_TO=\$NOTIFY_TO
 TRACKER_SYNC_SECRET=\$(param TRACKER_SYNC_SECRET)
 TRACKER_API_URL=http://127.0.0.1:3001
 ENV

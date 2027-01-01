@@ -1,4 +1,4 @@
-import { unitExtraTags, unitTag } from '../lib/unitStatus'
+import { CAP_TAG, isCapUnit, tagChip, unitExtraTags, unitTag } from '../lib/unitStatus'
 import { sized } from '../lib/images'
 
 /** What a unit is on offer as ("For Sale and For Lease", "Sold"), as a solid block of its status's colour. */
@@ -11,8 +11,26 @@ export function UnitTag({ unit, className = '' }) {
   )
 }
 
-/** The smaller tags: Retail, Restaurant, Medical… "CAP" is set in the CAP colour, because it is the one investors look for. */
-export function UnitExtraTags({ unit, className = '', inverse = false }) {
+/** The star that marks a CAP deal, here and on the Properties page's tab. */
+export const CapStar = ({ className = 'size-3' }) => (
+  <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={`shrink-0 ${className}`}>
+    <path d="m12 2 3.1 6.4 7 .9-5.1 4.9 1.3 7L12 17.8l-6.3 3.4 1.3-7L1.9 9.3l7-.9z" />
+  </svg>
+)
+
+/** CAP on its own, for a place with no room for the other tags: a photograph, a plan, a table row. */
+export function CapTag({ unit, className = '' }) {
+  if (unit && !isCapUnit(unit)) return null
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-body text-[11px] font-bold leading-tight ${tagChip(CAP_TAG)} ${className}`}>
+      <CapStar />
+      {CAP_TAG}
+    </span>
+  )
+}
+
+/** The other tags: CAP, Retail, Restaurant, Medical… each a solid block of its own colour. `large` on a unit's own page. */
+export function UnitExtraTags({ unit, className = '', large = false }) {
   const tags = unitExtraTags(unit)
   if (!tags.length) return null
   return (
@@ -20,14 +38,11 @@ export function UnitExtraTags({ unit, className = '', inverse = false }) {
       {tags.map((tag) => (
         <li
           key={tag}
-          className={`rounded-full border px-2 py-0.5 font-body text-[11px] font-semibold leading-snug ${
-            tag === 'CAP'
-              ? 'border-transparent bg-[var(--color-status-cap)] text-void'
-              : inverse
-                ? 'border-white/35 text-white/90'
-                : 'border-content/20 text-content/75'
-          }`}
+          className={`inline-flex items-center gap-1 rounded-full font-body font-bold leading-tight ${
+            large ? 'px-3 py-1 text-[12px] md:px-4 md:py-2 md:text-[13px]' : 'px-2.5 py-1 text-[11px]'
+          } ${tagChip(tag)}`}
         >
+          {tag === CAP_TAG && <CapStar />}
           {tag}
         </li>
       ))}

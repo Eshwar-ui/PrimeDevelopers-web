@@ -2,7 +2,7 @@ import { Fragment, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CaretDown, CaretRight, X } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
-import { TenantMark } from './UnitTags'
+import { CapTag, TenantMark } from './UnitTags'
 import { NO_FILTERS, filterAvailability, filterOptions, statusCounts, statusMeta } from '../lib/infoAvailability'
 import { PHONE } from '../lib/readingMode'
 import { unitTitle } from '../lib/unitPage'
@@ -52,14 +52,20 @@ export default function InfoAvailability({ data }) {
 
   return (
     <div className="mt-4 md:mt-10">
-      <dl className="flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--color-line)] pt-3 md:gap-x-14 md:gap-y-6 md:pt-8">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-wrap md:gap-3">
         {totals.map((t) => (
-          <div key={t.value} className="flex flex-col-reverse">
-            <dt className="flex items-center gap-1.5 font-body text-[12px] text-content/70 md:mt-2 md:gap-2 md:text-[13px]">
-              {t.swatch && <span aria-hidden className={`size-2 rounded-full ${t.swatch}`} />}
-              {t.label}
-            </dt>
-            <dd className="numeral font-display text-[1.35rem] font-bold text-content md:[font-size:clamp(1.6rem,2.2vw,2.25rem)]">{t.count}</dd>
+          <div
+            key={t.value}
+            className={`flex flex-col-reverse justify-end rounded-2xl border px-4 py-3 md:min-w-36 md:px-5 md:py-4 ${
+              t.value === 'available' && t.count > 0 ? 'border-[var(--color-status-available)] bg-[color-mix(in_srgb,var(--color-status-available)_14%,transparent)]' : 'border-[var(--color-line)] bg-surface'
+            }`}
+          >
+            <dt className="mt-1 font-body text-[13px] font-semibold leading-snug text-content/75 md:mt-1.5 md:text-[14px]">{t.label}</dt>
+            <dd className="numeral flex items-center gap-2.5 font-display text-[1.9rem] font-bold leading-none text-content md:[font-size:clamp(2rem,2.6vw,2.6rem)]">
+              {/* Beside the number rather than over it: the two are read together. */}
+              {t.swatch && <span aria-hidden className={`size-3 shrink-0 rounded-full ${t.swatch}`} />}
+              {t.count}
+            </dd>
           </div>
         ))}
       </dl>
@@ -290,6 +296,7 @@ function Building({ group, has, noun, open, onToggle }) {
                   <td className={CELL}>{row.size ?? <None />}</td>
                   <td className={CELL}>
                     <Status value={row.status} label={row.tag} />
+                    {row.cap && <CapTag className="mb-1.5 md:mb-0" />}
                     <span className="block text-[13px] leading-5 text-content/70 md:hidden">
                       {row.tenant && (
                         <span className="block break-words">

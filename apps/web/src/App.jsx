@@ -233,12 +233,15 @@ const PAGE = {
 // saved position when it mounts — images and lazy sections have yet to
 // reserve their height — so the jump is re-issued for a short window until
 // the document is tall enough to hold it, and abandoned the moment the reader
-// touches, wheels or presses a key.
+// touches, wheels, clicks or presses a key.
 //
 // `force: true` because a scroll lock (an open menu or dialog) stops Lenis,
 // and a stopped Lenis ignores scrollTo — the route would then open wherever
 // the last page was left.
+// Counted from the last time the page grew, so a refresh on a slow connection is
+// still waiting when its list arrives.
 const RESTORE_MS = 1500
+const RESTORE_MAX_MS = 8000
 
 function scrollToNow(y) {
   if (lenis.current) lenis.current.scrollTo(y, { immediate: true, force: true })
@@ -260,16 +263,24 @@ function ScrollTop() {
 
     let timer
     const started = performance.now()
+    let grew = started
+    let height = 0
     const stop = () => {
       clearTimeout(timer)
-      for (const type of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(type, stop)
+      for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.removeEventListener(type, stop)
     }
     const settle = () => {
-      if (Math.abs(window.scrollY - saved) <= 4 || performance.now() - started > RESTORE_MS) return stop()
+      const now = performance.now()
+      const { scrollHeight } = document.documentElement
+      if (scrollHeight !== height) grew = now
+      height = scrollHeight
+      // Before the content is in there is one short page that is not growing yet.
+      const waiting = height < saved + window.innerHeight && now - started < RESTORE_MAX_MS
+      if (Math.abs(window.scrollY - saved) <= 4 || (now - grew > RESTORE_MS && !waiting)) return stop()
       scrollToNow(saved)
       timer = setTimeout(settle, 120)
     }
-    for (const type of ['wheel', 'touchstart', 'keydown']) window.addEventListener(type, stop, { passive: true })
+    for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.addEventListener(type, stop, { passive: true })
     timer = setTimeout(settle, 120)
 
     return () => {

@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { layoutChanged } from '../lib/layoutChanged'
+import { useRemembered } from './useRemembered'
 
 /**
  * Shows the first `limit` items of a long list on a phone, with a button for
@@ -14,7 +14,7 @@ import { layoutChanged } from '../lib/layoutChanged'
  *   {list.button}
  */
 export function usePhoneLimit(total, limit, noun = '') {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useRemembered(`open:${noun}:${limit}`, false)
   // One leftover is shown rather than hidden: the button would be as tall.
   const long = total > limit + 1
   const toggle = () => {

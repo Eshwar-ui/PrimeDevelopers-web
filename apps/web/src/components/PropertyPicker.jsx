@@ -1,3 +1,4 @@
+import PropertyPlaceholder from './PropertyPlaceholder'
 import { sized } from '../lib/images'
 import { coverImage } from '../lib/covers'
 
@@ -35,7 +36,8 @@ export default function PropertyPicker({ properties, value, onChange }) {
             value === p.slug ? 'border-accent bg-accent/10' : 'border-content/15 hover:border-content/35'
           }`}
         >
-          <span className="block h-full w-14 shrink-0 overflow-hidden bg-surface-alt">
+          <span className="relative block h-full w-14 shrink-0 overflow-hidden bg-surface-alt">
+            {!coverImage(p, 'thumbnail') && <PropertyPlaceholder variant="thumb" />}
             {coverImage(p, 'thumbnail') && (
               <img src={sized(coverImage(p, 'thumbnail'), 'thumb')} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
             )}

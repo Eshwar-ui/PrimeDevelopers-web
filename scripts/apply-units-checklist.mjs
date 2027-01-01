@@ -11,13 +11,11 @@
 //
 // Each record is saved to .aws-stage/units-checklist/before/ first and written with
 // `expectedUpdatedAt`, so an edit made meanwhile is refused, not overwritten.
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { join, parse } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadLogos } from './lib/tenant-logos.mjs'
 import { CHECKLIST, applyChecklist } from './lib/units-checklist.mjs'
 
-const sharp = createRequire(new URL('../apps/api/package.json', import.meta.url))('sharp')
 const argv = process.argv.slice(2)
 const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null)
 const COMMIT = argv.includes('--commit')
@@ -44,34 +42,14 @@ if (COMMIT) {
 }
 
 const slugs = Object.keys(CHECKLIST).filter((s) => !ONLY || s === ONLY)
-const files = new Map(
-  readdirSync(LOGOS, { recursive: true })
-    .map(String)
-    .filter((f) => /\.(svg|png|jpe?g|webp|gif)$/i.test(f) && !f.includes('to-confirm'))
-    .map((f) => [parse(f).name, join(LOGOS, f)]),
-)
 mkdirSync(join(DIR, 'before'), { recursive: true })
-const SENT = join(DIR, 'uploaded.json')
-const sent = existsSync(SENT) ? JSON.parse(readFileSync(SENT, 'utf8')) : {}
-const logos = {}
-for (const name of new Set(slugs.flatMap((s) => Object.values(CHECKLIST[s]).flat()).map((r) => r.logo).filter(Boolean))) {
-  if (!files.has(name)) throw new Error(`no file for the logo ${name} in ${LOGOS}`)
-  // Trimmed, so a mark fills its panel, and one format whatever the source is.
-  const bytes = await sharp(files.get(name), { density: 300 }).trim().resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
-  if (!COMMIT) {
-    logos[name] = `(${name})`
-    continue
-  }
-  const key = `${API} ${createHash('sha256').update(bytes).digest('hex')}`
-  if (!sent[key]) {
-    const form = new FormData()
-    form.append('folder', 'tenant-logos')
-    form.append('file', new Blob([bytes], { type: 'image/png' }), `${name}.png`)
-    sent[key] = (await call('/uploads/image', { token, method: 'POST', body: form })).url
-    writeFileSync(SENT, JSON.stringify(sent, null, 2))
-  }
-  logos[name] = sent[key]
-}
+const logos = await loadLogos({
+  dir: LOGOS,
+  names: slugs.flatMap((s) => Object.values(CHECKLIST[s]).flat()).map((r) => r.logo).filter(Boolean),
+  api: API,
+  sentFile: join(DIR, 'uploaded.json'),
+  upload: COMMIT && ((form) => call('/uploads/image', { token, method: 'POST', body: form })),
+})
 console.log(`${Object.keys(logos).length} logos`)
 
 const totals = (p) => `${p.buildings} units, ${p.available} available`

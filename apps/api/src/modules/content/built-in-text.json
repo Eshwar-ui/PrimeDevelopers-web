@@ -100,7 +100,7 @@
           "href": "/enterprise/franchise"
         },
         {
-          "title": "Invest",
+          "title": "CAP/Invest",
           "image": "",
           "href": "/enterprise/invest"
         }
@@ -623,13 +623,13 @@
         },
         {
           "title": "Franchise",
-          "image": "/images/expertise/franchise.webp",
+          "image": "/images/expertise/franchise-bawarchi-leander.webp",
           "body": "Operate under the Prime name in your own market. Partners take on our processes, supplier network and brand system with hands-on onboarding, held to the standards that earned the name in the first place.",
           "href": "/enterprise/franchise"
         },
         {
-          "title": "Invest",
-          "image": "/images/expertise/invest.webp",
+          "title": "CAP/Invest",
+          "image": "/images/expertise/invest-reagan-crossing.webp",
           "body": "Participate in our commercial and residential pipeline. Opportunities are presented with the whole picture — hold period, exit assumptions, and the risks set out beside the returns — so you can weigh them on the same terms we do.",
           "href": "/enterprise/invest"
         }
@@ -791,11 +791,11 @@
       "heroEyebrow": "Franchise",
       "heading": "Bring your brand to Prime",
       "paragraph": "Prime Developer welcomes established franchise concepts and first-time operators into its properties — retail, food & beverage, and service-based businesses that fit a high-traffic, mixed-use setting.",
-      "heroImage": "/images/expertise/franchise.webp",
+      "heroImage": "/images/expertise/franchise-bawarchi-leander.webp",
       "existingFranchisees": [],
       "openToNew": {
         "paragraph": "We work with operators at every stage — from a first location to an established regional brand — and support site selection, buildout coordination, and opening.",
-        "footprintRange": "800 – 3,500 sq ft",
+        "footprintRange": "800 – 3,500 SF",
         "whyPartner": [
           "A portfolio of high-traffic retail and mixed-use developments across Texas",
           "Hands-on support through site selection, buildout, and opening",
@@ -817,7 +817,7 @@
     },
     "collab_page": {
       "heroEyebrow": "Collab",
-      "heading": "Build it together, own it together",
+      "heading": "Own it together",
       "paragraph": "Collab is not a landlord-tenant relationship. The Prime Developer co-owns and co-operates the business alongside a partner, sharing both the risk and the upside from day one.",
       "heroImage": "/images/expertise/collaborations.webp",
       "existingPartnerships": [],
@@ -829,10 +829,10 @@
       }
     },
     "invest_page": {
-      "heroEyebrow": "Invest",
+      "heroEyebrow": "CAP/Invest",
       "heading": "Two ways to put capital to work",
       "paragraph": "Planning-phase equity and stabilized property investment attract different investor profiles and different levels of risk. Each is explained on its own terms below.",
-      "heroImage": "/images/expertise/invest.webp",
+      "heroImage": "/images/expertise/invest-reagan-crossing.webp",
       "planningPhase": {
         "description": "Entry during a property's planning or pre-development stage, at a lower cost basis, with the upside realized as the project moves through development and stabilizes.",
         "entryCost": "Lower cost basis than a stabilized asset — capital is deployed ahead of construction.",
@@ -875,6 +875,7 @@
       "notFoundBackLabel": "← Back to all properties",
       "resourcesLabel": "Resources",
       "resourcesHeading": "Everything on file",
+      "overviewSiteLabel": "View site overview",
       "overviewEnquireLabel": "Enquire",
       "highlightsEyebrow": "Property Highlights",
       "establishedSitesLabel": "Established Sites",
@@ -1308,7 +1309,7 @@
           "id": "cap-kids-activity-605",
           "slug": "kids-activity-studio-unit-605",
           "status": "under-contract",
-          "tenant": "Kids Activity Studio",
+          "tenant": "Fluff Studio",
           "photo": "%MEDIA%/images/cap/kids-activity-studio/photo.jpg",
           "address": "14300 Ronald Reagan Blvd, Leander, TX",
           "units": "605",
@@ -1457,7 +1458,7 @@
         },
         {
           "value": "1,000",
-          "label": "Sq ft minimum"
+          "label": "SF minimum"
         },
         {
           "value": "2026",
@@ -1639,7 +1640,7 @@
           {
             "src": "https://storage.googleapis.com/bitly-image-upload/Iq6qkO0fdGn",
             "alt": "Summary sheet for Centro Building 6 unit 605, a kids activity studio",
-            "caption": "Building 6 · Unit 605 — Kids Activity Studio"
+            "caption": "Building 6 · Unit 605 — Fluff Studio"
           }
         ]
       },

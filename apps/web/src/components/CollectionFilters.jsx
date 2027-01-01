@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
+import { CapStar } from './UnitTags'
 import { SIZE_TIERS } from '../lib/unitTiers'
 import { PROPERTY_SORTS, UNIT_SORTS } from '../lib/collectionSearch'
 
@@ -188,6 +189,9 @@ export default function CollectionFilters({
 }) {
   const set = (patch) => onChange({ ...filters, ...patch })
   const units = view === 'units'
+  // The CAP deals come in the order the team set, open ones first, so that view
+  // has the search and the switch and nothing else.
+  const cap = view === 'cap'
   const sorts = units ? UNIT_SORTS : PROPERTY_SORTS
   const defaultSort = sorts[0].id
   // Relevance is the order a search produces, and it is only offered while
@@ -217,7 +221,7 @@ export default function CollectionFilters({
       ? set({ status: onlyAvailable ? 'any' : 'available' })
       : set({ availableOnly: !onlyAvailable })
 
-  const hasCategories = categories.length > 2
+  const hasCategories = !cap && categories.length > 2
 
   return (
     <div>
@@ -231,7 +235,7 @@ export default function CollectionFilters({
         <div
           role="group"
           aria-label="Browse the collection by"
-          className="mb-3 flex gap-8 border-b border-[var(--color-line)] md:mb-8 md:gap-12"
+          className="mb-3 flex justify-between gap-2 border-b border-[var(--color-line)] sm:justify-start sm:gap-8 md:mb-8 md:gap-12"
         >
           {views.map((v) => {
             const active = v.id === view
@@ -241,13 +245,14 @@ export default function CollectionFilters({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onView(v.id)}
-                className={`relative -mb-px inline-flex min-h-11 items-center gap-2 pb-2 pt-1 font-display text-[1.2rem] md:min-h-14 md:gap-3 md:pb-4 md:pt-2 md:text-[1.5rem] font-bold tracking-[-0.02em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-[2rem] ${
+                className={`relative -mb-px inline-flex min-h-11 items-center gap-1 whitespace-nowrap pb-2 pt-1 font-display text-[0.9rem] sm:gap-2 sm:text-[1.2rem] md:min-h-14 md:gap-3 md:pb-4 md:pt-2 md:text-[1.5rem] font-bold tracking-[-0.02em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-[2rem] ${
                   active ? 'text-content' : 'text-content/60 hover:text-content'
                 }`}
               >
+                {v.star && <CapStar className="size-3.5 text-[var(--color-status-cap)] md:size-6" />}
                 {v.label}
                 <span
-                  className={`rounded-full px-2.5 py-1 font-body text-[13px] font-semibold tabular-nums leading-none transition-colors duration-300 ${
+                  className={`rounded-full px-1.5 py-0.5 font-body text-[10px] sm:py-1 sm:px-2.5 sm:text-[13px] font-semibold tabular-nums leading-none transition-colors duration-300 ${
                     active ? 'bg-accent text-white dark:text-void' : 'bg-content/8 text-content/70'
                   }`}
                 >
@@ -276,7 +281,7 @@ export default function CollectionFilters({
           <SearchField
             value={filters.q}
             onChange={(q) => set({ q })}
-            placeholder={units ? 'Search units, tenants, sizes…' : 'Search properties, areas, tenants…'}
+            placeholder={cap ? 'Search CAP deals, tenants, units…' : units ? 'Search units, tenants, sizes…' : 'Search properties, areas, tenants…'}
             resultLabel={summary}
           />
 
@@ -441,7 +446,7 @@ export default function CollectionFilters({
           </button>
         )}
 
-        <div className="ml-auto w-[14.5rem] shrink-0">
+        {!cap && <div className="ml-auto w-[14.5rem] shrink-0">
           <CustomSelect
             label="Sort"
             value={sortValue}
@@ -449,7 +454,7 @@ export default function CollectionFilters({
             options={sortOptions.map((o) => ({ ...o, triggerLabel: `Sort: ${o.label}` }))}
             align="right"
           />
-        </div>
+        </div>}
       </div>
     </div>
   )

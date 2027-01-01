@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { TenantMark, UnitExtraTags, UnitTag } from './UnitTags'
 import { formatArea, formatUnitLabel } from '../lib/units'
 import { countBuilding } from '../lib/unitTotals'
+import { useRemembered } from '../hooks/useRemembered'
 
 // The DOM unit list does four jobs at once, which is why it is a visible part
 // of the interface rather than a hidden accessibility shim:
@@ -19,7 +20,7 @@ import { countBuilding } from '../lib/unitTotals'
 export default function UnitList({ units, selection = [], onSelect, statusFilter, defaultOpen = true }) {
   const listRef = useRef(null)
   const panelId = useId()
-  const [open, setOpen] = useState(defaultOpen)
+  const [open, setOpen] = useRemembered('unit-list', defaultOpen)
 
   const selected = new Set(selection)
   // The most recent pick drives scrolling and the live region, matching the

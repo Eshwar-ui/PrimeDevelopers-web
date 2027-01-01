@@ -6,7 +6,8 @@
  * picture that failed, or a photograph of some other building.
  *
  * Fills its nearest positioned ancestor. `variant="hero"` keeps to the right-hand
- * side, clear of the property's name; `card` puts the words over the drawing.
+ * side, clear of the property's name; `card` puts the words over the drawing;
+ * `thumb` is the drawing alone, for a spot too small to read words in.
  */
 const LEFT = 90
 const BAY = 128
@@ -56,8 +57,8 @@ export default function PropertyPlaceholder({ variant = 'card', label = 'Coming 
       </svg>
       {hero ? (
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,21,27,0.96)_0%,rgba(12,21,27,0.72)_34%,transparent_70%),linear-gradient(0deg,rgba(12,21,27,0.8)_0%,transparent_42%)]" />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center bg-void/35 px-6 text-center font-display text-[clamp(1.5rem,2.4vw,2.1rem)] font-bold leading-tight tracking-[-0.02em] text-white">
+      ) : variant === 'thumb' ? null : (
+        <span className="absolute inset-0 grid place-items-center bg-void/35 px-3 text-center font-display text-[1.05rem] md:px-6 md:text-[clamp(1.5rem,2.4vw,2.1rem)] font-bold leading-tight tracking-[-0.02em] text-white">
           {label}
         </span>
       )}

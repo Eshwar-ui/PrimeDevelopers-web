@@ -1,3 +1,4 @@
+import PropertyPlaceholder from './PropertyPlaceholder'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
@@ -166,26 +167,26 @@ export default function Properties() {
               // colour.
               className="group relative flex min-w-0 flex-col basis-[85%] shrink-0 snap-start overflow-hidden rounded-panel md:basis-auto border border-accent/45 bg-surface transition-[border-color,box-shadow,translate] duration-500 ease-brand hover:-translate-y-0.5 hover:border-accent/75 motion-reduce:translate-none hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] focus-within:border-accent/75"
             >
-              {coverImage(p, 'homeTeaser') && (
-                // A block in the flow on a phone, lifted out of it from `md` up.
-                // That switch is what lets one element be a stacked banner at
-                // one size and a bled-in backdrop at another: absolute here
-                // would leave the card with no height on mobile, and static
-                // there would push the detail panel below the photograph
-                // instead of onto it.
-                <div
-                  // A ratio rather than `h-56`, because the stacked card is the
-                  // one layout whose width is not fixed. A height in rem holds
-                  // while the card grows from 327px on a phone to 672 on a
-                  // tablet, so the same photograph goes from a 4:3 frame to a
-                  // 2.3:1 letterbox on the way — the crop tightens exactly as
-                  // the screen gets *more* room for it. From `lg` the frame is
-                  // bled in behind the copy and takes its height from the card,
-                  // so the ratio steps aside there.
-                  className={`relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-alt lg:absolute lg:inset-y-0 lg:aspect-auto lg:h-full lg:w-[68%] ${
-                    flip ? 'lg:right-0 card-photo-fade-flip' : 'lg:left-0 card-photo-fade'
-                  }`}
-                >
+              {/* A block in the flow on a phone, lifted out of it from `md` up.
+                  That switch is what lets one element be a stacked banner at
+                  one size and a bled-in backdrop at another: absolute here
+                  would leave the card with no height on mobile, and static
+                  there would push the detail panel below the photograph
+                  instead of onto it. */}
+              <div
+                // A ratio rather than `h-56`, because the stacked card is the
+                // one layout whose width is not fixed. A height in rem holds
+                // while the card grows from 327px on a phone to 672 on a
+                // tablet, so the same photograph goes from a 4:3 frame to a
+                // 2.3:1 letterbox on the way — the crop tightens exactly as
+                // the screen gets *more* room for it. From `lg` the frame is
+                // bled in behind the copy and takes its height from the card,
+                // so the ratio steps aside there.
+                className={`relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-alt lg:absolute lg:inset-y-0 lg:aspect-auto lg:h-full lg:w-[68%] ${
+                  flip ? 'lg:right-0 card-photo-fade-flip' : 'lg:left-0 card-photo-fade'
+                }`}
+              >
+                {coverImage(p, 'homeTeaser') ? (
                   <img
                     src={sized(coverImage(p, 'homeTeaser'), 'card')}
                     // Empty on purpose: the card's <h3> names the property, and
@@ -201,18 +202,20 @@ export default function Properties() {
                     data-unveil
                     className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.04]"
                   />
-                  {/* The stacked card's answer to `card-photo-fade`, turned a
-                      quarter: from `lg` the photograph dissolves sideways into
-                      the panel beside it, and below that it dissolves downward
-                      into the panel underneath. Without it the two meet on a
-                      hard horizontal seam and the card reads as a picture with
-                      a black box stuck to it rather than as one object. */}
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface via-surface/70 to-transparent lg:hidden"
-                  />
-                </div>
-              )}
+                ) : (
+                  <PropertyPlaceholder />
+                )}
+                {/* The stacked card's answer to `card-photo-fade`, turned a
+                    quarter: from `lg` the photograph dissolves sideways into
+                    the panel beside it, and below that it dissolves downward
+                    into the panel underneath. Without it the two meet on a
+                    hard horizontal seam and the card reads as a picture with
+                    a black box stuck to it rather than as one object. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface via-surface/70 to-transparent lg:hidden"
+                />
+              </div>
 
               {/* 38%, starting at 62% — exactly where the photograph ends, with
                   no overlap at all. `relative` lifts it over the absolute

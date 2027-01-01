@@ -669,14 +669,14 @@ export function TenantBlock({ name, logo, logoDark, url, category, status, compa
           src={sized(logo, 'thumb')}
           alt=""
           loading="lazy"
-          className={`shrink-0 rounded-lg object-contain p-1.5 ${logoGround({ logoDark })} ${compact ? 'h-11 w-20' : 'h-14 w-24'}`}
+          className={`shrink-0 rounded-lg object-contain p-1.5 ${logoGround({ logoDark })} ${compact ? 'h-11 w-20' : 'h-14 w-24 sm:h-16 sm:w-32'}`}
         />
       )}
       <div className="min-w-0 flex-1">
         <span className="block font-body text-[10px] font-bold uppercase tracking-[0.16em] text-content/60">
           {status === 'leased' || status === 'for-sale-with-tenant' ? 'Tenant' : 'Business'}
         </span>
-        <span className="mt-0.5 block truncate font-display text-[16px] font-bold tracking-[-0.02em] text-content">{name}</span>
+        <span className="mt-0.5 line-clamp-2 font-display text-[16px] font-bold leading-tight tracking-[-0.02em] text-content">{name}</span>
         {category && <span className="mt-0.5 block truncate font-body text-[13px] text-content/60">{category}</span>}
       </div>
       {href && <ArrowSquareOut aria-hidden className="size-4 shrink-0 text-content/45" />}

@@ -48,7 +48,7 @@ export const CENTRO_PLAZA_INFO = {
 
   facts: [
     { value: '10', label: 'Buildings' },
-    { value: '1,000', label: 'Sq ft minimum' },
+    { value: '1,000', label: 'SF minimum' },
     { value: '2026', label: 'Year built' },
     { value: 'NNN', label: 'Lease type' },
   ],
@@ -108,7 +108,7 @@ export const CENTRO_PLAZA_INFO = {
     body: 'Tenanted units offered with the lease in place. Figures are the ones published on each sheet.',
     images: [
       { src: BUCKET + 'Iq6oh8KoxLc', alt: 'Summary sheet for Centro Building 1 unit 101, leased to Spot Fusion Kitchen', caption: 'Building 1 · Unit 101 — Spot Fusion Kitchen' },
-      { src: BUCKET + 'Iq6qkO0fdGn', alt: 'Summary sheet for Centro Building 6 unit 605, a kids activity studio', caption: 'Building 6 · Unit 605 — Kids Activity Studio' },
+      { src: BUCKET + 'Iq6qkO0fdGn', alt: 'Summary sheet for Centro Building 6 unit 605, a kids activity studio', caption: 'Building 6 · Unit 605 — Fluff Studio' },
     ],
   },
 

@@ -171,7 +171,7 @@ const DEFAULTS = {
       { title: 'Interiors', image: '', href: '/enterprise/interiors' },
       { title: 'Collaborations', image: '', href: '/enterprise/collab' },
       { title: 'Franchise', image: '', href: '/enterprise/franchise' },
-      { title: 'Invest', image: '', href: '/enterprise/invest' },
+      { title: 'CAP/Invest', image: '', href: '/enterprise/invest' },
     ],
   },
   academy: {
@@ -633,13 +633,13 @@ const DEFAULTS = {
       },
       {
         title: 'Franchise',
-        image: '/images/expertise/franchise.webp',
+        image: '/images/expertise/franchise-bawarchi-leander.webp',
         body: 'Operate under the Prime name in your own market. Partners take on our processes, supplier network and brand system with hands-on onboarding, held to the standards that earned the name in the first place.',
         href: '/enterprise/franchise',
       },
       {
-        title: 'Invest',
-        image: '/images/expertise/invest.webp',
+        title: 'CAP/Invest',
+        image: '/images/expertise/invest-reagan-crossing.webp',
         body: 'Participate in our commercial and residential pipeline. Opportunities are presented with the whole picture — hold period, exit assumptions, and the risks set out beside the returns — so you can weigh them on the same terms we do.',
         href: '/enterprise/invest',
       },
@@ -785,7 +785,7 @@ const DEFAULTS = {
       'Prime Developer welcomes established franchise concepts and first-time operators into its properties — retail, food & beverage, and service-based businesses that fit a high-traffic, mixed-use setting.',
     // Falls back to the same photograph the hub's own Franchise tile uses —
     // see `enterprise_page.capabilities` above — rather than an empty hero.
-    heroImage: '/images/expertise/franchise.webp',
+    heroImage: '/images/expertise/franchise-bawarchi-leander.webp',
     // Ships empty for the same reason `enterprise_page.stats` does — a listed
     // brand and property pairing is a factual claim only the business can
     // make. The admin adds real franchisees here as they sign.
@@ -793,7 +793,7 @@ const DEFAULTS = {
     openToNew: {
       paragraph:
         'We work with operators at every stage — from a first location to an established regional brand — and support site selection, buildout coordination, and opening.',
-      footprintRange: '800 – 3,500 sq ft',
+      footprintRange: '800 – 3,500 SF',
       whyPartner: [
         'A portfolio of high-traffic retail and mixed-use developments across Texas',
         'Hands-on support through site selection, buildout, and opening',
@@ -825,7 +825,7 @@ const DEFAULTS = {
   },
   collab_page: {
     heroEyebrow: 'Collab',
-    heading: 'Build it together, own it together',
+    heading: 'Own it together',
     paragraph:
       'Collab is not a landlord-tenant relationship. The Prime Developer co-owns and co-operates the business alongside a partner, sharing both the risk and the upside from day one.',
     heroImage: '/images/expertise/collaborations.webp',
@@ -840,11 +840,11 @@ const DEFAULTS = {
     },
   },
   invest_page: {
-    heroEyebrow: 'Invest',
+    heroEyebrow: 'CAP/Invest',
     heading: 'Two ways to put capital to work',
     paragraph:
       'Planning-phase equity and stabilized property investment attract different investor profiles and different levels of risk. Each is explained on its own terms below.',
-    heroImage: '/images/expertise/invest.webp',
+    heroImage: '/images/expertise/invest-reagan-crossing.webp',
     planningPhase: {
       description:
         "Entry during a property's planning or pre-development stage, at a lower cost basis, with the upside realized as the project moves through development and stabilizes.",
@@ -900,6 +900,9 @@ const DEFAULTS = {
     notFoundBackLabel: '← Back to all properties',
     resourcesLabel: 'Resources',
     resourcesHeading: 'Everything on file',
+    // The overview's button goes down the page to the site overview. A property
+    // without one yet keeps the enquiry button instead.
+    overviewSiteLabel: 'View site overview',
     overviewEnquireLabel: 'Enquire',
     highlightsEyebrow: 'Property Highlights',
     establishedSitesLabel: 'Established Sites',

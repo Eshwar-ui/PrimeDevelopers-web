@@ -1,3 +1,4 @@
+import PropertyPlaceholder from './PropertyPlaceholder'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import ArrowRight from './ArrowRight'
@@ -37,6 +38,7 @@ export default function UnitHero({ property, building, unit, title, images, figu
 
   return (
     <section className="relative overflow-hidden bg-void text-white">
+      {!backdrop && <PropertyPlaceholder variant="hero" />}
       {backdrop && (
         <div className="bleed-fill overflow-hidden">
           <img
@@ -97,7 +99,7 @@ export default function UnitHero({ property, building, unit, title, images, figu
                 ))}
               </h1>
               <UnitTag unit={unit} className="px-3 text-[12px] md:px-4 md:py-2 md:text-[13px]" />
-              <UnitExtraTags unit={unit} inverse />
+              <UnitExtraTags unit={unit} large />
             </motion.div>
 
             <motion.p variants={rise} className="mt-3 max-w-[40rem] whitespace-pre-line text-pretty font-body text-[15px] leading-[1.55] md:mt-7 md:leading-[1.75] text-white/80 md:text-[18px]">
@@ -113,11 +115,9 @@ export default function UnitHero({ property, building, unit, title, images, figu
             {images.length > 0 ? (
               <UnitPhotos images={images} title={title} />
             ) : (
-              backdrop && (
-                <p className="font-body text-[13px] leading-relaxed text-white/75">
-                  Photographs of this unit are on the way. Pictured: {property.name}.
-                </p>
-              )
+              <p className="font-body text-[13px] leading-relaxed text-white/75">
+                Photographs of this unit are coming soon.{backdrop ? ` Pictured: ${property.name}.` : ''}
+              </p>
             )}
             {figures.length > 0 && (
               // The hero panel of the property page, wrapping rather than fixed

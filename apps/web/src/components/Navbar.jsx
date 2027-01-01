@@ -24,7 +24,7 @@ const NAV = [
       { label: 'Interiors', to: '/enterprise/interiors' },
       { label: 'Franchise', to: '/enterprise/franchise' },
       { label: 'Collab', to: '/enterprise/collab' },
-      { label: 'Invest', to: '/enterprise/invest' },
+      { label: 'CAP/Invest', to: '/enterprise/invest' },
     ],
   },
   { label: 'News', to: '/news' },

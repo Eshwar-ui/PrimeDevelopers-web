@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useInView } from 'motion/react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import CustomSelect from './CustomSelect'
@@ -14,6 +14,8 @@ import { loadViewer, useViewerState } from './floorplan/useViewerState'
 import { bearingLabel, formatUnitLabel, getBuildings, getUnits, rankNearbyAvailable, unitPath } from '../lib/units'
 import { countBuilding, countBuildings } from '../lib/unitTotals'
 import { UNIT_STATUSES, unitStatusMeta } from '../lib/unitStatus'
+import { CapTag } from './UnitTags'
+import { savedScroll } from '../lib/scrollMemory'
 import { floorName } from '../lib/planGeometry'
 import { getSiteModel, hasSiteModel, reconcileSite, toViewerEntries } from '../lib/siteModel'
 import { sized } from '../lib/images'
@@ -94,8 +96,11 @@ export default function SiteModelSection({ property, home = null, onPick }) {
   const [resetToken, setResetToken] = useState(0)
   const rootRef = useRef(null)
   // A deep link should bring the plan to the visitor; a click inside it
-  // should not move the page under their hands. Only the first sync scrolls.
-  const hasScrolled = useRef(false)
+  // should not move the page under their hands. Only the first sync scrolls,
+  // and none does on Back or a refresh, which restore the reader's own place.
+  const { key } = useLocation()
+  const [returning] = useState(() => savedScroll(key) != null)
+  const hasScrolled = useRef(returning)
   const cancelScroll = useRef(null)
 
   // Unmount-only, so an in-flight arrival scroll cannot outlive this section.
@@ -110,9 +115,9 @@ export default function SiteModelSection({ property, home = null, onPick }) {
     () => () => {
       cancelScroll.current?.()
       cancelScroll.current = null
-      hasScrolled.current = false
+      hasScrolled.current = returning
     },
-    [],
+    [returning],
   )
 
   const buildings = useMemo(() => getBuildings(property), [property])
@@ -487,6 +492,7 @@ export default function SiteModelSection({ property, home = null, onPick }) {
           <span className="inline-flex items-center gap-2">
             <span aria-hidden className={`size-2 rounded-full ${meta.swatch}`} />
             {formatUnitLabel(u.label) || '—'}
+            <CapTag unit={u} className="px-2 py-0.5" />
           </span>
         ),
       }

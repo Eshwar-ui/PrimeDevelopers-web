@@ -251,6 +251,36 @@ export default function InvestPage() {
         </div>
       </section>
 
+      {/* The deals come first: they are what most visitors open this page for. */}
+      <section data-band="light" data-reveal className="px-gutter py-section md:py-28">
+        <div className="mx-auto max-w-[1360px]">
+          <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Structured for CAP / NNN investment</p>
+          <CapListingGrid
+            items={loaded ? capListings : []}
+            limit={6}
+            phoneLimit={3}
+            phoneMore={capListings.length <= 6}
+            className="mt-4 md:mt-6"
+            emptyState={!loaded ? <DataPending of="properties" className="mt-6 min-h-[28rem]" /> : (
+              <div className="mt-6 rounded-panel border border-dashed border-content/20 px-5 py-8 text-center sm:px-8 sm:py-10">
+                <p className="font-display text-lg font-bold text-content">CAP / NNN listings are still being structured</p>
+                <p className="mx-auto mt-2 max-w-md font-body text-[14px] leading-relaxed text-content/60">
+                  Stabilized properties will be shown here once they're set up for CAP / NNN investment.
+                </p>
+              </div>
+            )}
+          />
+          {capListings.length > 6 && (
+            <Link
+              to="/cap-properties"
+              className="mt-3 inline-flex min-h-11 items-center gap-2.5 max-md:w-full max-md:justify-center md:mt-10 md:min-h-12 rounded-full border border-[var(--color-line)] px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-content/75 transition-colors duration-300 hover:border-ember/60 hover:text-ember focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+            >
+              See all {capListings.length} listings →
+            </Link>
+          )}
+        </div>
+      </section>
+
       {/* The two tracks sit side by side from `lg` so they read as a choice
           between alternatives rather than as two chapters, and stack below it.
           Each keeps its own `id` — `#property-cap` is what the properties
@@ -285,35 +315,6 @@ export default function InvestPage() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section data-band="light" data-reveal className="px-gutter py-section md:py-28">
-        <div className="mx-auto max-w-[1360px]">
-          <p className="font-body text-xs font-bold uppercase tracking-[0.14em] text-content/60">Structured for CAP / NNN investment</p>
-          <CapListingGrid
-            items={loaded ? capListings : []}
-            limit={6}
-            phoneLimit={3}
-            phoneMore={capListings.length <= 6}
-            className="mt-4 md:mt-6"
-            emptyState={!loaded ? <DataPending of="properties" className="mt-6 min-h-[28rem]" /> : (
-              <div className="mt-6 rounded-panel border border-dashed border-content/20 px-5 py-8 text-center sm:px-8 sm:py-10">
-                <p className="font-display text-lg font-bold text-content">CAP / NNN listings are still being structured</p>
-                <p className="mx-auto mt-2 max-w-md font-body text-[14px] leading-relaxed text-content/60">
-                  Stabilized properties will be shown here once they're set up for CAP / NNN investment.
-                </p>
-              </div>
-            )}
-          />
-          {capListings.length > 6 && (
-            <Link
-              to="/cap-properties"
-              className="mt-3 inline-flex min-h-11 items-center gap-2.5 max-md:w-full max-md:justify-center md:mt-10 md:min-h-12 rounded-full border border-[var(--color-line)] px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-content/75 transition-colors duration-300 hover:border-ember/60 hover:text-ember focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
-            >
-              See all {capListings.length} listings →
-            </Link>
-          )}
         </div>
       </section>
 

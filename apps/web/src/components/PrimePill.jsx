@@ -24,6 +24,9 @@ const LOZENGE =
  * second of a pair, where two arrow discs side by side would read as two
  * primary actions rather than a choice between them.
  *
+ * `down` points the solid pill's arrow down, for one that scrolls the page it is
+ * on rather than leaving it.
+ *
  * `invert` is the charcoal lozenge the homepage hero draws, for a CTA standing
  * on photography rather than on a page ground. Every colour in it is a pigment
  * — charcoal, white — never a role token: a photograph does not change with the
@@ -38,6 +41,7 @@ export default function PrimePill({
   children,
   className = '',
   variant = 'solid',
+  down = false,
 }) {
   if (variant === 'outline') {
     return (
@@ -82,7 +86,11 @@ export default function PrimePill({
           — under dark mode `--color-content` lifts to near-white and the arrow
           all but vanishes into the disc. */}
       <span className="flex size-11 items-center justify-center rounded-full bg-white text-charcoal transition-transform duration-200 ease-brand group-hover:translate-x-0.5 group-active:scale-95 motion-reduce:transform-none">
-        <ArrowRight className="size-4 -rotate-45 transition-transform duration-200 ease-brand group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:translate-x-0 motion-reduce:transform-none" />
+        <ArrowRight
+          className={`size-4 transition-transform duration-200 ease-brand motion-reduce:transform-none ${
+            down ? 'rotate-90 group-hover:translate-y-0.5' : '-rotate-45 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:translate-x-0'
+          }`}
+        />
       </span>
     </a>
   )

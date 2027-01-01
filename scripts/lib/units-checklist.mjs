@@ -10,7 +10,7 @@ import { withCountedTotals } from '../../apps/web/src/lib/unitTotals.js'
 export const CHECKLIST = JSON.parse(readFileSync(new URL('./units-checklist.json', import.meta.url), 'utf8'))
 
 /** Pale artwork, shown on a dark panel. */
-export const PALE_LOGOS = new Set(['spot-fusion-kitchen', 'luxyn', 'house-of-chettinad', 'mango-mango-stacked-white'])
+export const PALE_LOGOS = new Set(['spot-fusion-kitchen', 'luxyn', 'house-of-chettinad', 'mango-mango-stacked-white', 'reagan-100_maha-beauty-studio'])
 
 // Which of a shared row's photographs, in order, belongs to which business: read
 // off the shop signs. A unit left out has no photograph of its own.
@@ -68,6 +68,26 @@ function keptFromTracker(unit, isSplit) {
   const own = ['status', 'size', 'tenant'].filter((f) => (values ? f in values && !sameTrackedValue(f, unit[f], values[f]) : f !== 'size' || unit.size))
   const kept = (unit.trackerOverrides ?? []).filter((f) => TRACKED_FIELDS.includes(f) && !['status', 'size', 'tenant'].includes(f))
   return { ...unit, trackerSync: true, trackerOverrides: [...new Set([...kept, ...own])] }
+}
+
+/** Only the business and its logo from the sheet's row, for the units in `labels`; everything else on the unit stays. */
+export function applyBusinesses(property, labels, logos) {
+  const changes = []
+  const buildings = property.detail.floorPlans.buildings.map((building) => {
+    const rows = CHECKLIST[property.slug]?.[building.building] ?? []
+    const unitList = building.unitList.map((unit) => {
+      const row = labels.includes(unit.label) && rows.find((r) => r.label === unit.label)
+      if (!row) return unit
+      const logo = logos[row.logo]
+      if (!logo) throw new Error(`no picture for the logo ${row.logo}`)
+      const logoDark = PALE_LOGOS.has(row.logo)
+      if (unit.tenant === row.business && unit.logo === logo && (unit.logoDark === true) === logoDark) return unit
+      changes.push([`unit ${unit.label} business`, `${unit.tenant || '(none)'}, ${unit.logo ? 'with' : 'no'} logo`, `${row.business}, logo ${row.logo}`])
+      return keptFromTracker({ ...unit, tenant: row.business, publishTenant: true, logo, logoDark }, unit.trackerSplit === true)
+    })
+    return { ...building, unitList }
+  })
+  return { next: { ...property, detail: { ...property.detail, floorPlans: { ...property.detail.floorPlans, buildings } } }, changes }
 }
 
 export function applyChecklist(property, logos) {

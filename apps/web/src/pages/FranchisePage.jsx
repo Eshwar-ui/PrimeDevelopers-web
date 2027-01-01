@@ -25,7 +25,7 @@ export default function FranchisePage() {
 
   const extraFields = useMemo(
     () => [
-      { name: 'squareFootage', label: 'Square footage needed', type: 'text', placeholder: 'e.g. 1,200 sq ft' },
+      { name: 'squareFootage', label: 'Square footage needed', type: 'text', placeholder: 'e.g. 1,200 SF' },
       { name: 'timeline', label: 'Target timeline', type: 'text', placeholder: 'e.g. Next 6 months' },
     ],
     []

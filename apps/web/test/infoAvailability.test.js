@@ -32,9 +32,10 @@ test('every unit is a row under its building, with the size, tenant and page it 
     count: 2,
     status: 'available',
     tag: 'Available',
+    cap: false,
     logo: null,
     logoDark: false,
-    size: '2,977 sq ft',
+    size: '2,977 SF',
     tenant: null,
     prices: [['Price', 'On request']],
     href: '/properties/plaza/units/building-4/402-404',
@@ -137,7 +138,7 @@ const land = {
 test('land lists its lots with acres, square feet and status', () => {
   const data = propertyAvailability(land)
   assert.equal(data.kind, 'lots')
-  assert.deepEqual(data.has.figures.map((f) => f.label), ['Acres', 'Square feet'])
+  assert.deepEqual(data.has.figures.map((f) => f.label), ['Acres', 'SF'])
   assert.deepEqual(data.groups[0].rows.map(({ label, status, figures }) => [label, status, figures.acres, figures.landSf]), [
     ['A3', 'available', '2.35', '102,366'],
     ['10', 'sold', null, null],
@@ -149,7 +150,7 @@ test('land lists its lots with acres, square feet and status', () => {
 test('a lot price shows only where the record carries one', () => {
   const priced = { detail: { lots: { rows: [{ lot: 'A', acres: 1, landSf: 43560, price: 550000 }, { lot: 'B', acres: 1, landSf: 43560 }] } } }
   const { has, groups } = propertyAvailability(priced)
-  assert.deepEqual(has.figures.map((f) => f.label), ['Acres', 'Square feet', 'Price'])
+  assert.deepEqual(has.figures.map((f) => f.label), ['Acres', 'SF', 'Price'])
   assert.deepEqual(groups[0].rows.map((row) => row.figures.price), ['$550,000', null])
 })
 

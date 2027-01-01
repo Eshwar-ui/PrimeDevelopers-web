@@ -4,6 +4,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BrochureRequestDto, CreateLeadDto, ListLeadsQueryDto, SpamSignalsDto } from './dto/lead.dto';
 import { MailService } from '../mail/mail.service';
+import { EnquiryProperty, enquiryAbout } from './enquiry-about';
+import { enquiryEmail, staffEnquiryEmail } from './enquiry-email';
 import { LeadForwarder } from './lead-forwarder';
 import { fetchPublicPdf } from './safe-fetch';
 
@@ -18,10 +20,21 @@ export const BROCHURE_EMAILS_PER_ADDRESS_PER_DAY = 3;
  * traffic is a few a day. Override with BROCHURE_DAILY_CAP.
  */
 export const DEFAULT_BROCHURE_DAILY_CAP = 200;
+/**
+ * Confirmation emails one address gets in 24 hours. The form is public and will
+ * mail whatever address is typed into it, so without this it could be used to
+ * flood a stranger. The enquiry is always saved and the team always told.
+ */
+export const CONFIRMATIONS_PER_ADDRESS_PER_DAY = 3;
 const BROCHURE_MAX_BYTES = 8 * 1024 * 1024;
 
 /** Where staff notifications go unless LEADS_NOTIFY_TO says otherwise. */
 export const DEFAULT_LEADS_NOTIFY_TO = 'sales@theprimedeveloper.com';
+
+/** Shown in the customer's email when the site's own contact details are missing. */
+const DEFAULT_PHONE = '+1 (469) 353-0643';
+
+const PROPERTY_FOR_EMAIL = { slug: true, name: true, address: true, image: true, detail: true, published: true } as const;
 
 /**
  * Faster than this from the form appearing to it being sent is a script. Kept
@@ -58,6 +71,20 @@ const field = (label: string, value: unknown): string[] => {
   const text = value == null ? '' : String(value).trim();
   return text ? [`${label}: ${text}`] : [];
 };
+
+const contextOf = (context: unknown): Record<string, unknown> =>
+  context && typeof context === 'object' && !Array.isArray(context) ? (context as Record<string, unknown>) : {};
+
+const FORM_NAMES: Record<string, string> = {
+  contact: 'Contact page',
+  interiors: 'Interiors page',
+  franchise: 'Franchise page',
+  collab: 'Collaborations page',
+  invest: 'CAP/Invest page',
+};
+
+/** Plain names for what the forms send; anything else is shown under its own name. */
+const CONTEXT_LABELS: Record<string, string> = { sourcePath: 'Sent from page', interiorOptions: 'Interior options' };
 
 // A visitor-typed name goes into the subject; SES encodes it, but a line
 // break still has no business in a header.
@@ -119,6 +146,8 @@ export class LeadsService {
 
   private readonly notifyTo: string[];
   private readonly adminUrl: string | null;
+  /** The live site, or null on a local copy, whose links nobody else can open. */
+  private readonly siteUrl: string | null;
   private readonly brochureDailyCap: number;
 
   constructor(
@@ -138,6 +167,7 @@ export class LeadsService {
     const base = (key: string) => String(config.get(key) ?? '').replace(/\/+$/, '');
     const links = [`${base('TRACKER_URL')}/website/leads`, `${base('FRONTEND_URL')}/admin/leads`];
     this.adminUrl = links.find((link) => /^https:\/\//.test(link)) ?? null;
+    this.siteUrl = /^https:\/\//.test(base('FRONTEND_URL')) ? base('FRONTEND_URL') : null;
     // A value that is not a positive whole number keeps the default rather than
     // switching the ceiling off.
     const cap = Number(config.get('BROCHURE_DAILY_CAP'));
@@ -158,7 +188,7 @@ export class LeadsService {
   async requestBrochure(dto: BrochureRequestDto) {
     const property = await this.prisma.property.findUnique({
       where: { id: dto.propertyId },
-      select: { id: true, name: true, slug: true, address: true, detail: true, published: true },
+      select: { id: true, ...PROPERTY_FOR_EMAIL },
     });
     // An unpublished property answers exactly like a missing one: the endpoint must
     // not confirm a draft exists, let alone mail out its brochure.
@@ -235,7 +265,7 @@ export class LeadsService {
     this.inBackground(() =>
       this.notifyStaff(
         { id: lead.id, name: dto.name, email: dto.email, phone: dto.phone },
-        { property: property.name, brochure: outcome, hasBrochure: Boolean(flyerUrl) },
+        { property: property.name, brochure: outcome, hasBrochure: Boolean(flyerUrl), record: property },
       ),
     );
     this.inBackground(async () => this.forwarder?.sendWaiting());
@@ -327,7 +357,7 @@ export class LeadsService {
       unitLabel?: string | null;
       buildingLabel?: string | null;
     },
-    extra: { property?: string | null; brochure?: BrochureOutcome; hasBrochure?: boolean } = {},
+    extra: { property?: string | null; brochure?: BrochureOutcome; hasBrochure?: boolean; record?: EnquiryProperty | null } = {},
   ): Promise<void> {
     const brochure = extra.brochure;
     const unit = lead.unitLabel
@@ -339,10 +369,7 @@ export class LeadsService {
         : `New enquiry from ${lead.name}${unit ? ` — ${unit}` : ''}`,
     );
 
-    const context =
-      lead.context && typeof lead.context === 'object' && !Array.isArray(lead.context)
-        ? Object.entries(lead.context as Record<string, unknown>).flatMap(([key, value]) => field(key, value))
-        : [];
+    const context = Object.entries(contextOf(lead.context)).flatMap(([key, value]) => field(key, value));
 
     const lines = [
       brochure ? 'Someone asked for a brochure on the website.' : 'A new enquiry came in through the website.',
@@ -362,8 +389,25 @@ export class LeadsService {
     ];
 
     const text = lines.join('\n');
+    const html = this.siteUrl
+      ? staffEnquiryEmail({
+          siteUrl: this.siteUrl,
+          subject,
+          kind: brochure ? 'Brochure request' : 'New enquiry',
+          lead,
+          about: enquiryAbout(extra.record ?? null, lead, this.siteUrl),
+          details: [
+            ...(brochure || !lead.source ? [] : [['Form', FORM_NAMES[lead.source] ?? lead.source]]),
+            ...(unit ? [['Unit', unit]] : extra.property ? [['Property', extra.property]] : []),
+            ...Object.entries(contextOf(lead.context)).map(([key, value]) => [CONTEXT_LABELS[key] ?? key, String(value ?? '').trim()]),
+          ].filter((row): row is [string, string] => Boolean(row[1])),
+          note: brochure ? this.brochureLine(brochure, extra.hasBrochure) : undefined,
+          adminLink: this.adminUrl && `${this.adminUrl}#lead-${lead.id}`,
+          text,
+        }).html
+      : undefined;
     const results = await Promise.allSettled(
-      this.notifyTo.map((to) => this.mail.send({ to, subject, text, replyTo: lead.email })),
+      this.notifyTo.map((to) => this.mail.send({ to, subject, text, html, replyTo: lead.email })),
     );
     results.forEach((result, i) => {
       if (result.status === 'rejected') {
@@ -371,6 +415,70 @@ export class LeadsService {
         this.logger.error(`Lead notification for ${lead.id} to ${this.notifyTo[i]} failed: ${reason}`);
       }
     });
+  }
+
+  /**
+   * The property behind an enquiry: the one it names, or else the one whose page
+   * it was sent from. A page address is typed by whoever sends the form, so it is
+   * only ever used to look a property up.
+   */
+  private async propertyAskedAbout(propertyId: string | undefined, context: unknown): Promise<EnquiryProperty | null> {
+    const slug = String(contextOf(context).sourcePath ?? '').match(/^\/properties\/([a-z0-9-]+)(?:[/?#]|$)/)?.[1];
+    if (!propertyId && !slug) return null;
+    return this.prisma.property.findUnique({
+      where: propertyId ? { id: propertyId } : { slug: slug! },
+      select: PROPERTY_FOR_EMAIL,
+    });
+  }
+
+  /**
+   * Tells the customer their enquiry arrived. Never throws, for the same reason
+   * notifyStaff does not.
+   */
+  private async confirmToCustomer(
+    lead: { id: string; name: string; email: string },
+    asked: { unitLabel?: string; buildingLabel?: string },
+    property: EnquiryProperty | null,
+  ): Promise<void> {
+    if (!this.siteUrl) return;
+    try {
+      // This enquiry is already saved, so it is counted too. The site-wide ceiling
+      // is the brochure emails' one: both spend the same sending reputation.
+      const recent = { createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, spam: false };
+      const [toSameAddress, siteWide] = await Promise.all([
+        this.prisma.websiteLead.count({ where: { ...recent, email: { equals: lead.email, mode: 'insensitive' } } }),
+        this.prisma.websiteLead.count({ where: recent }),
+      ]);
+      if (toSameAddress > CONFIRMATIONS_PER_ADDRESS_PER_DAY || siteWide > this.brochureDailyCap) {
+        this.logger.warn(`Confirmation email for lead ${lead.id} withheld: daily limit reached.`);
+        return;
+      }
+
+      const sections = await this.prisma.content.findMany({ where: { section: { in: ['contact_page', 'footer'] } } });
+      const saved = (section: string) => (sections.find((row) => row.section === section)?.data ?? {}) as Record<string, any>;
+      const [contactPage, footer] = [saved('contact_page'), saved('footer')];
+      const socials = (Array.isArray(contactPage.socials) ? contactPage.socials : [])
+        .map((s: any) => ({ label: String(s?.label ?? '').trim(), href: httpsUrl(s?.href) }))
+        .filter((s: any): s is { label: string; href: string } => Boolean(s.label && s.href));
+      const isWhatsapp = (s: { href: string }) => /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(s.href);
+      const contact = {
+        phone: String(contactPage.phone || footer.phone || DEFAULT_PHONE),
+        email: String(contactPage.email || footer.email || DEFAULT_LEADS_NOTIFY_TO),
+        whatsapp: socials.find(isWhatsapp)?.href,
+      };
+
+      const message = enquiryEmail({
+        name: lead.name,
+        siteUrl: this.siteUrl,
+        about: enquiryAbout(property, asked, this.siteUrl),
+        contact,
+        socials: socials.filter((s: { href: string }) => !isWhatsapp(s)),
+      });
+      await this.mail.send({ to: lead.email, ...message, replyTo: contact.email });
+    } catch (err) {
+      // The lead id, not the address: logs outlive leads (security audit L6).
+      this.logger.error(`Confirmation email for lead ${lead.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   // Said plainly. When the brochure did not go, the visitor was told the team
@@ -442,17 +550,17 @@ export class LeadsService {
       return publicLead(created);
     }
 
-    // After the response. The property's name makes the email readable at a
-    // glance; a failed lookup only costs that line.
+    // After the response: the team's email and the customer's, each on its own,
+    // so neither waits for the other. A failed property lookup only costs the
+    // emails their card.
     const saved = created;
+    const asked = { unitLabel, buildingLabel };
+    const record = this.propertyAskedAbout(propertyId, lead.context).catch(() => null);
     this.inBackground(async () => {
-      const property = wantsAttribution
-        ? await this.prisma.property
-            .findUnique({ where: { id: propertyId! }, select: { name: true } })
-            .catch(() => null)
-        : null;
-      await this.notifyStaff({ ...saved, unitLabel, buildingLabel }, { property: property?.name ?? null });
+      const property = await record;
+      await this.notifyStaff({ ...saved, ...asked }, { property: property?.name ?? null, record: property });
     });
+    this.inBackground(async () => this.confirmToCustomer(saved, asked, await record));
     this.inBackground(async () => this.forwarder?.sendWaiting());
     return publicLead(created);
   }

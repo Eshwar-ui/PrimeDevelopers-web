@@ -18,7 +18,7 @@ test('a unit page names its own address, never the home page', () => {
   const head = unitHead(p, building, building.unitList[0])
   assert.equal(head.path, '/properties/pow-leander/units/building-1/101-112')
   assert.equal(head.title, 'Units 101 + 112, Building 1 at POW Leander | The Prime Developer')
-  assert.match(head.description, /POW Leander, Leander, TX: 1,200 sq ft/)
+  assert.match(head.description, /POW Leander, Leander, TX: 1,200 SF/)
   assert.equal(head.image, photo)
 })
 

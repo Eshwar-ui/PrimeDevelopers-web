@@ -233,6 +233,7 @@ function leadsWith(
       ],
     },
     property: { findUnique: async () => options.property ?? null },
+    content: { findMany: async () => [] },
   };
   const mail: any = {
     send: (m: MailFake) => {
@@ -263,9 +264,9 @@ test('every new lead emails the sales inbox, with a reply-to and a link to it', 
   const lead: any = await service.create(enquiry({ propertyId: ID, unitLabel: '204', buildingLabel: 'Building 2' }));
   assert.equal(lead.id, 'lead-1');
   await settle();
-  assert.equal(calls.mail.length, 1);
-  const [sent] = calls.mail;
-  assert.equal(sent.to, DEFAULT_LEADS_NOTIFY_TO);
+  const toSales = calls.mail.filter((m) => m.to === DEFAULT_LEADS_NOTIFY_TO);
+  assert.equal(toSales.length, 1);
+  const [sent] = toSales;
   assert.equal(sent.replyTo, 'ada@example.com');
   assert.match(sent.subject, /Ada Lovelace — Unit 204 · Building 2 · Centro Plaza/);
   assert.match(sent.text, /Is 204 still free\?/);

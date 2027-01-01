@@ -1,3 +1,4 @@
+import PropertyPlaceholder from './PropertyPlaceholder'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { citiesFor } from '../lib/texas'
@@ -345,7 +346,8 @@ export default function PropertiesMapHero({ properties, onOpen, children }) {
                   {isActive ? (
                     <CountPin count={c.properties.length} up={card?.tailUp ?? false} />
                   ) : (
-                    <span className="block size-13 overflow-hidden rounded-full border-2 border-surface bg-surface-alt shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55)] md:size-15">
+                    <span className="relative block size-13 overflow-hidden rounded-full border-2 border-surface bg-surface-alt shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55)] md:size-15">
+                      {!photo && <PropertyPlaceholder variant="thumb" />}
                       {photo && (
                         <img
                           src={sized(photo, 'thumb')}

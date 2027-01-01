@@ -54,7 +54,7 @@ test('a unit takes its own line from the price list, with the figures that go wi
     ['NNN', '$6 / SF / yr'],
     ['Yearly rent with NNN', '$111,375'],
   ])
-  assert.equal(rowsOf(unitFactGroups(phase2, b6, unit604), 'The space').Mezzanine, 'Up to 1,125 sq ft')
+  assert.equal(rowsOf(unitFactGroups(phase2, b6, unit604), 'The space').Mezzanine, 'Up to 1,125 SF')
 })
 
 test('the old free-text rate is never called a lease price', () => {
@@ -113,9 +113,9 @@ test('an investment unit shows its return, names units sold with it, and holds b
   const single = unitInvestment(property, buildings[0], u516)
   assert.deepEqual(single.soldWith, [])
   assert.equal(Object.fromEntries(single.facts).Tenant, 'E-commerce retailer')
-  assert.equal(unitArea(property, buildings[0], u516), '1,815 sq ft')
+  assert.equal(unitArea(property, buildings[0], u516), '1,815 SF')
   assert.deepEqual(unitHeadline(property, buildings[0], u516), [
-    ['Size', '1,815 sq ft'],
+    ['Size', '1,815 SF'],
     ['Price', '$695,750'],
     ['Cap rate', '6.50%'],
     ['Building 5', 'None available'],
@@ -128,7 +128,7 @@ test('an investment unit shows its return, names units sold with it, and holds b
 })
 
 test("a building's size is left out when every building carries the project's", () => {
-  assert.equal(buildingArea(phase2, b6), '54,857 sq ft')
+  assert.equal(buildingArea(phase2, b6), '54,857 SF')
   const buildings = [{ building: 'Building 1', area: '150638' }, { building: 'Building 2', area: '150638' }]
   assert.equal(buildingArea({ detail: { floorPlans: { buildings } } }, buildings[0]), null)
 })

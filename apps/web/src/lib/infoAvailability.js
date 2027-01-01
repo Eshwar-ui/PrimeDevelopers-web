@@ -12,7 +12,7 @@
 import { countBuilding, countBuildings } from './unitTotals.js'
 import { unitArea, unitPricing } from './unitPage.js'
 import { formatUnitLabel, getBuildings, getUnits, labelSlug, unitLabelParts, unitPath } from './units.js'
-import { UNIT_STATUSES, unitTag } from './unitStatus.js'
+import { UNIT_STATUSES, isCapUnit, unitTag } from './unitStatus.js'
 
 const text = (value) => String(value ?? '').trim()
 const statusOf = (row) => row?.status || 'available'
@@ -61,6 +61,7 @@ function unitRow(property, building, unit) {
     count: Math.max(1, unitLabelParts(unit.label).length),
     status: statusOf(unit),
     tag: unitTag(unit).label,
+    cap: isCapUnit(unit),
     logo: text(unit.logo) || null,
     logoDark: unit.logoDark === true,
     size: unitArea(property, building, unit),
@@ -92,7 +93,7 @@ const usd = (n) => `$${n.toLocaleString('en-US')}`
 /** A lot's figures, formatted as the property page's own lot cards are (PropertyLots.jsx). */
 const LOT_FIELDS = [
   ['acres', 'Acres', (n) => n.toFixed(2)],
-  ['landSf', 'Square feet', (n) => n.toLocaleString('en-US')],
+  ['landSf', 'SF', (n) => n.toLocaleString('en-US')],
   ['pricePerSf', 'Price per SF', usd],
   ['price', 'Price', usd],
 ]

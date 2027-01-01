@@ -111,6 +111,15 @@ export function propertyFields(property, tenants = tenantText(property)) {
   ]
 }
 
+/** What a CAP deal can be found by: who, where, which unit. */
+export const capFields = (listing) => [
+  field(listing.tenant, 3),
+  field(`unit ${listing.units ?? ''}`, 3),
+  field(listing.address, 2),
+  field(`${listing.propertySlug ?? ''} ${listing.tagline ?? ''}`.replaceAll('-', ' '), 1),
+  field('cap nnn invest', 1),
+]
+
 /** What a unit can be found by. `row` is one entry from `collectUnits()`. */
 export function unitFields({ property, building, unit, sf }) {
   return [
@@ -121,7 +130,7 @@ export function unitFields({ property, building, unit, sf }) {
     field(property.address, 2),
     field(property.category, 2),
     field(building?.building, 1),
-    field(`${unit.size ?? ''} ${formatArea(unit.size) ?? ''} ${tierNameFor(sf) ?? ''}`, 1),
+    field(`${unit.size ?? ''} ${formatArea(unit.size) ?? ''} sq ft ${tierNameFor(sf) ?? ''}`, 1),
     field(STATUS_WORDS[unit.status] ?? unitStatusMeta(unit.status).label, 1),
     field(`${unit.floor ?? ''} ${unit.frontage ?? ''} ${unit.facingRoad ?? ''}`, 1),
     field(`${unit.offer ?? ''} ${unit.use ?? ''} ${(unit.tags ?? []).join(' ')}`, 1),
@@ -227,7 +236,9 @@ export const isDefault = (filters, key) => filters[key] === EMPTY_FILTERS[key]
 export const activeCount = (filters, view) =>
   (view === 'units'
     ? ['q', 'category', 'status', 'size', 'property']
-    : ['q', 'category', 'availableOnly']
+    : view === 'cap'
+      ? ['q', 'availableOnly']
+      : ['q', 'category', 'availableOnly']
   ).filter((key) => !isDefault(filters, key)).length
 
 // Each non-text control as a predicate, keyed so facet counts can leave one
@@ -258,6 +269,8 @@ const applyTests = (rows, tests, filters, except) =>
   )
 
 export const filterUnits = (rows, filters, except) => applyTests(rows, UNIT_TESTS, filters, except)
+/** CAP deals: "available" is one still open to a buyer. */
+export const filterCaps = (rows, filters) => rows.filter((l) => !filters.availableOnly || l.status === 'listed')
 export const filterProperties = (rows, filters, except) =>
   applyTests(rows, PROPERTY_TESTS, filters, except)
 

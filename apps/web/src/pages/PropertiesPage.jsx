@@ -18,11 +18,16 @@ import UnitCard from '../components/UnitCard'
 import CollectionFilters from '../components/CollectionFilters'
 import { collectUnits } from '../lib/units'
 import { SIZE_TIERS } from '../lib/unitTiers'
+import { isCapUnit } from '../lib/unitStatus'
+import { CapTag } from '../components/UnitTags'
+import { useRemembered } from '../hooks/useRemembered'
 import { phaseOf } from '../lib/phases'
 import {
   EMPTY_FILTERS,
   activeCount as countActive,
+  capFields,
   countBy,
+  filterCaps,
   filterProperties,
   filterUnits,
   propertyFields,
@@ -81,7 +86,7 @@ function sharedImages(properties) {
   return new Set([...seen].filter(([, count]) => count > 1).map(([src]) => src))
 }
 
-// The two ways the collection can be read. A development and the space inside
+// The ways the collection can be read. A development and the space inside
 // it are different things to be shopping for: a buyer wants the plaza, a
 // tenant wants the 1,200 sq ft next to the pharmacy. The page used to answer
 // only the first question, which left every unit in the portfolio reachable
@@ -89,7 +94,9 @@ function sharedImages(properties) {
 const VIEWS = [
   { id: 'properties', label: 'Properties' },
   { id: 'units', label: 'Units' },
+  { id: 'cap', label: 'CAP/Invest', star: true },
 ]
+const VIEW_NAMES = { properties: ['property', 'properties'], units: ['unit', 'units'], cap: ['CAP deal', 'CAP deals'] }
 
 // How many unit cards a click adds. The whole portfolio is several hundred
 // units — rendering them all would put a few hundred photographs on one page —
@@ -178,9 +185,9 @@ function UnitReveal({ children }) {
  * to land here — the reader asked a good question in the wrong tab. And it
  * clears, which is the only other way out.
  */
-function NoResults({ view, filters, otherCount, hasUnits, onView, onClear }) {
+function NoResults({ view, filters, counts, onView, onClear }) {
   const query = filters.q.trim()
-  const other = view === 'units' ? 'properties' : 'units'
+  const others = Object.keys(counts).filter((id) => id !== view && counts[id] > 0)
 
   return (
     <div className="mt-6 rounded-panel border border-[var(--color-line)] bg-surface px-6 py-8 text-center md:py-14">
@@ -200,16 +207,17 @@ function NoResults({ view, filters, otherCount, hasUnits, onView, onClear }) {
       </p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        {hasUnits && otherCount > 0 && (
+        {others.map((other) => (
           <button
+            key={other}
             type="button"
             onClick={() => onView(other)}
             className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-7 font-body text-[14px] font-semibold uppercase tracking-[0.1em] text-white transition-opacity duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent dark:text-void"
           >
-            {otherCount} matching {otherCount === 1 ? other.slice(0, -1) : other}
+            {counts[other]} matching {VIEW_NAMES[other][counts[other] === 1 ? 0 : 1]}
             <ArrowRight className="size-4" />
           </button>
-        )}
+        ))}
         <button
           type="button"
           onClick={onClear}
@@ -222,7 +230,7 @@ function NoResults({ view, filters, otherCount, hasUnits, onView, onClear }) {
   )
 }
 
-function Card({ p, index, shared, onOpen }) {
+function Card({ p, index, shared, cap, onOpen }) {
   const reduced = useReducedMotion()
   const ref = useRef(null)
   // The homepage cards' perspective shift, through Motion's own rotate values
@@ -348,6 +356,7 @@ function Card({ p, index, shared, onOpen }) {
         <span className="absolute left-2 top-2 rounded-full bg-void/70 px-2.5 py-1 font-body text-[11px] text-bone backdrop-blur-sm md:left-4 md:top-4 md:px-4 md:py-1.5 md:text-[13px]">
           {p.category}
         </span>
+        {cap && <CapTag className="absolute right-2 top-2 md:right-4 md:top-4 md:px-3.5 md:py-1.5 md:text-[13px]" />}
         {cycles && (
           // Where in the set the card is. Marks, not controls — the whole card
           // is one link, and buttons inside it would be links inside a link.
@@ -426,7 +435,7 @@ export default function PropertiesPage() {
   // it, so re-reading would fight the debounce below.
   const [filters, setFilters] = useState(() => readFilters(params))
   const [viewState, setViewState] = useState(() =>
-    params.get('view') === 'units' ? 'units' : 'properties',
+    ['units', 'cap'].includes(params.get('view')) ? params.get('view') : 'properties',
   )
 
   // The category is a property of the development, so a unit inherits the one
@@ -436,19 +445,21 @@ export default function PropertiesPage() {
   // panel makes. The toggle is withheld rather than offered and emptied: a
   // "Units 0" tab is an invitation to a blank page.
   const hasUnits = allUnits.length > 0
-  const view = hasUnits && viewState === 'units' ? 'units' : 'properties'
+  const hasCaps = capListings.length > 0
+  const view = (viewState === 'units' && hasUnits) || (viewState === 'cap' && hasCaps) ? viewState : 'properties'
 
   const paramsRef = useRef(params)
   paramsRef.current = params
   useEffect(() => {
     const id = window.setTimeout(() => {
       const next = writeFilters(paramsRef.current, filters)
-      if (view === 'units') next.set('view', 'units')
+      // The choice, not `view`: before the deals are in, a refresh would drop it.
+      if (viewState !== 'properties') next.set('view', viewState)
       else next.delete('view')
       if (next.toString() !== paramsRef.current.toString()) setParams(next, { replace: true })
     }, 220)
     return () => window.clearTimeout(id)
-  }, [filters, view, setParams])
+  }, [filters, viewState, setParams])
 
   // What the grid is filtered by, which lags what the field shows by at most
   // a frame. The search field has to stay at the speed of typing; the grid
@@ -478,11 +489,26 @@ export default function PropertiesPage() {
     return (listing) => byBase.get(phaseFor(listing)?.base ?? listing.slug) ?? ''
   }, [allProperties])
 
+  // Likewise per development: a CAP deal in Phase II marks the one card. Sold
+  // ones are not a reason to open it.
+  const hasCap = useMemo(() => {
+    const phaseFor = phaseOf(allProperties)
+    const baseOf = (record) => phaseFor(record)?.base ?? record.slug
+    const open = new Set(
+      allUnits.filter(({ unit }) => isCapUnit(unit) && unit.status !== 'sold').map(({ property }) => baseOf(property)),
+    )
+    return (listing) => open.has(baseOf(listing))
+  }, [allProperties, allUnits])
+
   const propertyHits = useMemo(
     () => searchRows(properties, applied.q, (row) => propertyFields(row, tenantsFor(row))),
     [properties, applied.q, tenantsFor],
   )
   const unitHits = useMemo(() => searchRows(allUnits, applied.q, unitFields), [allUnits, applied.q])
+  const caps = useMemo(
+    () => filterCaps(searchRows(capListings, applied.q, capFields).map((h) => h.row), applied),
+    [capListings, applied],
+  )
   const propertyRanks = useMemo(() => new Map(propertyHits.map((h) => [h.row, h.rank])), [propertyHits])
   const unitRanks = useMemo(() => new Map(unitHits.map((h) => [h.row, h.rank])), [unitHits])
   const propertyFound = useMemo(() => propertyHits.map((h) => h.row), [propertyHits])
@@ -553,19 +579,28 @@ export default function PropertiesPage() {
   const unitStatusList = useMemo(() => statusOptions(allUnits), [allUnits])
 
   const active = countActive(applied, view)
-  const total = view === 'units' ? allUnits.length : properties.length
-  const shown = view === 'units' ? units.length : list.length
+  const totals = { properties: properties.length, units: allUnits.length, cap: capListings.length }
+  const found = { properties: list.length, units: units.length, cap: caps.length }
+  const total = totals[view]
+  const shown = found[view]
   // "71 units" until something is set, then "12 of 71 units" — the
   // denominator is what says the controls are doing something, and printing
   // it before they are would be noise.
-  const counted = view === 'units' ? plural(total, 'unit', 'units') : plural(total, 'property', 'properties')
+  const counted = plural(total, ...VIEW_NAMES[view])
   const summary = !loaded ? 'Loading' : active === 0 ? counted : `${shown} of ${counted}`
 
-  const [unitsShown, setUnitsShown] = useState(UNIT_PAGE)
+  const [unitsShown, setUnitsShown] = useRemembered('units-shown', UNIT_PAGE)
   // A new filter is a new list, so the "show more" clicks spent on the old one
   // don't carry over — otherwise switching to a category with six units would
-  // land on a page already scrolled past its own end.
-  useEffect(() => setUnitsShown(UNIT_PAGE), [applied, view])
+  // land on a page already scrolled past its own end. Only on a change: coming
+  // back to the page is the same list, and keeps them.
+  const listKey = JSON.stringify([view, applied])
+  const lastList = useRef(listKey)
+  useEffect(() => {
+    if (lastList.current === listKey) return
+    lastList.current = listKey
+    setUnitsShown(UNIT_PAGE)
+  }, [listKey, setUnitsShown])
   // Across every listing, not the filtered list: a photograph shared with a
   // listing that is filtered out is still not this one's own. Listings, not
   // records, so two phases of one development sharing photographs does not
@@ -765,10 +800,10 @@ export default function PropertiesPage() {
           <RevealGroup className="mt-5 md:mt-12">
             <motion.div variants={rise}>
               <CollectionFilters
-                views={hasUnits ? VIEWS : [VIEWS[0]]}
+                views={VIEWS.filter((v) => v.id === 'properties' || (v.id === 'units' ? hasUnits : hasCaps))}
                 view={view}
                 onView={setViewState}
-                viewCounts={{ properties: list.length, units: units.length }}
+                viewCounts={found}
                 categories={categories}
                 categoryCounts={categoryCounts}
                 filters={filters}
@@ -791,11 +826,12 @@ export default function PropertiesPage() {
             <NoResults
               view={view}
               filters={applied}
-              otherCount={view === 'units' ? list.length : units.length}
-              hasUnits={hasUnits}
+              counts={found}
               onView={setViewState}
               onClear={() => setFilters({ ...EMPTY_FILTERS, sort: filters.sort })}
             />
+          ) : view === 'cap' ? (
+            <CapListingGrid items={caps} phoneLimit={8} className="mt-4 md:mt-6" />
           ) : view === 'properties' ? (
             /* mt-6, not mt-12. The results line directly above is this grid's
                caption — it counts these cards and orders them — so it binds
@@ -804,7 +840,7 @@ export default function PropertiesPage() {
             <motion.div layout className="mt-4 grid grid-cols-1 gap-2.5 md:mt-6 md:gap-7 md:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {list.map((pr, i) => (
-                  <Card key={pr.slug} p={pr} index={i} shared={shared} onOpen={() => openProperty(pr)} />
+                  <Card key={pr.slug} p={pr} index={i} shared={shared} cap={hasCap(pr)} onOpen={() => openProperty(pr)} />
                 ))}
               </AnimatePresence>
             </motion.div>
@@ -858,7 +894,7 @@ export default function PropertiesPage() {
               Renders nothing at all when the curated list is empty. The invest
               page has an empty state because that section is the whole point of
               the page it is on; here it would be a heading over a hole. */}
-          {capTeaser.length > 0 && (
+          {view !== 'cap' && capTeaser.length > 0 && (
             <div className="mt-8 border-t border-line pt-8 md:mt-24 md:pt-20">
               <RevealGroup className="grid gap-3 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
                 <div>

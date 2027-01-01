@@ -52,7 +52,7 @@ export default function InteriorsTypologyPage() {
           <h1 className="mt-2 md:mt-4 max-w-[20ch] text-balance font-display font-bold leading-[1.05] tracking-tight [font-size:clamp(1.85rem,min(4.2vw,8dvh),3.2rem)]">{option.name}</h1>
           {option.pricePerSqft && (
             <p className="mt-2 font-display text-2xl font-bold text-accent md:mt-4">
-              ${option.pricePerSqft} <span className="font-body text-sm font-normal text-content/60">/ sq ft</span>
+              ${option.pricePerSqft} <span className="font-body text-sm font-normal text-content/60">/ SF</span>
             </p>
           )}
         </div>

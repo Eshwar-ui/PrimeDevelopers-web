@@ -41,6 +41,8 @@ const TOLERANCE = 4
  * `ScrollTop` resets a freshly mounted route to 0, so the first attempt waits
  * it out.
  *
+ * A button on a page that is already up passes `wait: 0`.
+ *
  * And one scroll is not enough. The plan section grows as its lazy chunk and
  * images arrive, so an offset measured early is not where the section ends up;
  * worse, a Lenis animation in flight gets interrupted by the ScrollTrigger
@@ -48,7 +50,7 @@ const TOLERANCE = 4
  * request covers both: it corrects until the target is actually in place and
  * the page has stopped moving underneath it.
  */
-export function scrollToElement(target, { offset = -96 } = {}) {
+export function scrollToElement(target, { offset = -96, wait = START_MS } = {}) {
   if (!target) return () => {}
   openFoldFor(target)
 
@@ -116,7 +118,7 @@ export function scrollToElement(target, { offset = -96 } = {}) {
       aim()
       if (Date.now() - startedAt > SETTLE_MS) stop()
     }, CHECK_MS)
-  }, START_MS)
+  }, wait)
 
   // The canceller *is* `stop`, so a caller that forgets nothing still tears
   // down the timeout, the interval and all three listeners.

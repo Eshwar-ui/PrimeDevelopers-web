@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 import {
   EMPTY_FILTERS,
   activeCount,
+  capFields,
   countBy,
+  filterCaps,
   filterProperties,
   filterUnits,
   propertyFields,
@@ -255,4 +257,16 @@ test('the clear button counts only the controls the current view shows', () => {
   // Status and size are unit-wise; on the properties view they are not on
   // screen and must not be counted as something "Clear" would undo.
   assert.equal(activeCount(set, 'properties'), 1)
+})
+
+test('CAP deals are searched by tenant and unit, and "available" is an open deal', () => {
+  const deals = [
+    { tenant: 'Harvest Depot', units: '513, 515', status: 'listed' },
+    { tenant: 'Braeburn', units: '501', status: 'sold' },
+  ]
+  const find = (q) => searchRows(deals, q, capFields).map((h) => h.row.tenant)
+  assert.deepEqual(find('harvest'), ['Harvest Depot'])
+  assert.deepEqual(find('501'), ['Braeburn'])
+  assert.deepEqual(filterCaps(deals, { ...EMPTY_FILTERS, availableOnly: true }), [deals[0]])
+  assert.equal(activeCount({ ...EMPTY_FILTERS, category: 'Retail', availableOnly: true }, 'cap'), 1)
 })

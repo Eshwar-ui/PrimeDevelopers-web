@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams, Link } from 'react-router-dom'
 import DataPending from '../components/DataPending'
 import MapEmbed from '../components/MapEmbed'
 import CountUp from '../components/CountUp'
 import { rise, stagger, inViewOnce } from '../lib/motion'
 import { useProperty, usePropertiesLoaded, useSection } from '../context/ContentContext'
 import { useSectionNav } from '../hooks/useSectionNav'
+import { useRemembered } from '../hooks/useRemembered'
+import { savedScroll } from '../lib/scrollMemory'
 import PrimePill from '../components/PrimePill'
 import FloorPlanSection from '../components/FloorPlanSection'
 import SiteModelSection from '../components/SiteModelSection'
@@ -40,7 +42,9 @@ export default function PropertyDetailPage() {
   const t = useSection('property_detail_page')
   const go = useSectionNav()
   const [searchParams] = useSearchParams()
-  const [tab, setTab] = useState(0)
+  const [chosenTab, setTab] = useRemembered('building', 0)
+  // A remembered building may have gone since.
+  const tab = property?.detail?.floorPlans?.buildings?.[chosenTab] ? chosenTab : 0
   const [openArea, setOpenArea] = useState(0)
   const [mapOpen, setMapOpen] = useState(false) // phones only; see the map below
   usePropertyHead(property)
@@ -63,7 +67,7 @@ export default function PropertyDetailPage() {
     // An unknown building is not an error — the page opens on its first tab,
     // which is what a stale shared link should do.
     if (index >= 0) setTab(index)
-  }, [linkedBuilding, property])
+  }, [linkedBuilding, property, setTab])
 
   // Bring the plan to the visitor, once, on arrival.
   //
@@ -73,7 +77,10 @@ export default function PropertyDetailPage() {
   // what keeps it to once — FloorPlanSection rewrites `?unit=` on every
   // click, and re-running would drag the page back up under the visitor.
   const linkedUnit = searchParams.get('unit')
-  const hasScrolled = useRef(false)
+  const { key } = useLocation()
+  // Back or a refresh: the reader's own place is restored instead.
+  const [returning] = useState(() => savedScroll(key) != null)
+  const hasScrolled = useRef(returning)
   const cancelScroll = useRef(null)
 
   // Unmount-only teardown, and it resets the guard — see the matching note in
@@ -84,9 +91,9 @@ export default function PropertyDetailPage() {
     () => () => {
       cancelScroll.current?.()
       cancelScroll.current = null
-      hasScrolled.current = false
+      hasScrolled.current = returning
     },
-    [],
+    [returning],
   )
 
   useEffect(() => {
@@ -127,6 +134,9 @@ export default function PropertyDetailPage() {
   // sits above them (PropertyLots) instead of replacing the section, which is
   // what a model does on a page of buildings.
   const isLand = !(d?.floorPlans?.buildings?.length > 0) && d?.lots?.rows?.length > 0
+  const hasPricing = d?.pricing?.units?.rows?.length > 0 || d?.pricing?.capRate?.rows?.length > 0
+  // Whether the page has the #floor-plans section, in any of its four forms below.
+  const hasPlans = hasSiteModel(property) || isLand || d?.floorPlans?.buildings?.length > 0 || hasPricing
   const gallery = (property.gallery ?? []).filter(Boolean)
   // Use several gallery frames so the overview feels like a property tour
   // rather than a single hero followed by an empty reserved area.
@@ -422,16 +432,33 @@ export default function PropertyDetailPage() {
                     disc, so widening it without it would leave both stranded at
                     the left edge with the rest of the lozenge empty. */}
                 <motion.div variants={rise} className="w-full shrink-0 sm:w-fit">
-                  <PrimePill
-                    href="/contact"
-                    className="w-full justify-between sm:w-auto sm:justify-start"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      go(`/contact?property=${property.id}&from=/properties/${property.slug}`)
-                    }}
-                  >
-                    {t.overviewEnquireLabel}
-                  </PrimePill>
+                  {hasPlans ? (
+                    <PrimePill
+                      href="#floor-plans"
+                      down
+                      className="w-full justify-between sm:w-auto sm:justify-start"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        cancelScroll.current?.()
+                        // The section's own scroll margin (96) is added to this: 144 in all,
+                        // the height of the header and the section rail.
+                        cancelScroll.current = scrollToElement(document.getElementById('floor-plans'), { offset: -48, wait: 0 })
+                      }}
+                    >
+                      {t.overviewSiteLabel}
+                    </PrimePill>
+                  ) : (
+                    <PrimePill
+                      href="/contact"
+                      className="w-full justify-between sm:w-auto sm:justify-start"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        go(`/contact?property=${property.id}&from=/properties/${property.slug}`)
+                      }}
+                    >
+                      {t.overviewEnquireLabel}
+                    </PrimePill>
+                  )}
                 </motion.div>
               </div>
             </motion.div>
@@ -493,13 +520,147 @@ export default function PropertyDetailPage() {
         </section>
       )}
 
+      {/* ── Floor plans ──────────────────────────────────────── */}
+      {/* Straight after Location ("Prime opportunity"), at the owner's request,
+          30 Dec 2026: the site overview comes before the businesses already
+          open. The section rail reorders itself.
+
+          A property with a tagged whole-site model gets that instead of the
+          per-building tabs below — see SiteModelSection.jsx. The per-building
+          path stays exactly as it is for every property that hasn't been
+          re-tagged onto a site model yet. */}
+      {hasSiteModel(property) && !isLand ? (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            {floorIntro}
+            <SiteModelSection property={property} />
+            <PropertyPricingTables pricing={d?.pricing} />
+          </div>
+        </section>
+      ) : d?.floorPlans?.buildings?.length > 0 && (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            {/* `floorPlans.heading` and `.body` are deliberately not rendered.
+                The design opens this section on the figures, and the stat cards
+                plus the building tabs already say what it is. The fields remain in
+                the CMS and on the record — editing them simply has no effect on
+                this page any more. A property that wants a heading here sets
+                `floorPlans.intro` instead, which no stale record carries. */}
+            {floorIntro}
+
+            {/* Four separate cards rather than the joined strip Overview uses.
+                These are properties of the building currently selected below, so
+                they have to look like they can change when the tab does — a
+                welded strip reads as a fixed masthead. `Building No.` is dropped:
+                the tabs directly beneath already name the building. */}
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-4">
+              {[
+                ['Total Area', d.floorPlans.buildings[tab].area ? `${d.floorPlans.buildings[tab].area} SF` : null],
+                ['Total Units', countBuilding(d.floorPlans.buildings[tab]).total || null],
+                isComingSoon(property)
+                  ? ['Coming Soon', countBuilding(d.floorPlans.buildings[tab]).byStatus['coming-soon']]
+                  : ['Available Units', countBuilding(d.floorPlans.buildings[tab]).available],
+                ['Parking', d.floorPlans.buildings[tab].parking || null],
+                // A figure nobody has entered is left out, not shown as an empty card.
+              ].filter(([, value]) => value != null).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-4 py-3 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7 md:py-6"
+                >
+                  <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
+                    {label}
+                  </span>
+                  <p className="mt-1.5 font-display text-[1.25rem] font-bold uppercase leading-none tracking-[-0.025em] text-content md:mt-3 md:text-[clamp(1.75rem,2.4vw,2.4rem)]">
+                    {value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {d.floorPlans.buildings.length > 1 && (
+              <div className="mt-4 flex max-w-full justify-start gap-2 overflow-x-auto pb-1">
+                {d.floorPlans.buildings.map((b, i) => (
+                  <button
+                    key={b.building}
+                    type="button"
+                    onClick={() => setTab(i)}
+                    aria-pressed={i === tab}
+                    className={`min-h-12 shrink-0 rounded-xl border bg-surface px-5 py-3 font-body text-[15px] font-medium shadow-[0_12px_24px_-18px_rgba(20,28,33,.65)] transition-all duration-300 ${
+                      i === tab
+                        ? 'border-accent text-accent ring-1 ring-accent/20'
+                        : 'border-[var(--color-line)] text-content hover:-translate-y-0.5 hover:border-content/30'
+                    }`}
+                  >
+                    {b.building}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Interactive floor plan, or a placeholder until one is uploaded */}
+            <div className="mt-3">
+              {d.floorPlans.buildings[tab].planImage ||
+              d.floorPlans.buildings[tab].model?.url ||
+              d.floorPlans.buildings[tab].unitList?.length ? (
+                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} offer={d.offer} />
+              ) : (
+                <div className="flex h-[280px] items-center justify-center rounded-2xl border border-[var(--color-line)] bg-surface-alt md:h-[380px]">
+                  <span className="eyebrow text-content/70">
+                    Floor plan — {d.floorPlans.buildings[tab].building}
+                  </span>
+                </div>
+              )}
+            </div>
+            <PropertyPricingTables pricing={d?.pricing} />
+          </div>
+        </section>
+      )}
+      {/* No buildings on the record yet, but a rate sheet and an intro: the
+          section still opens on the intro and the pricing tables, without the
+          building figures and tabs that have nothing to describe. POW Leander
+          is the first such property — its building records are still to come. */}
+      {!hasSiteModel(property) &&
+        !isLand &&
+        !(d?.floorPlans?.buildings?.length > 0) &&
+        hasPricing && (
+          <section
+            data-band="light"
+            id="floor-plans"
+            className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
+          >
+            <div className="mx-auto max-w-[1560px]">
+              {floorIntro}
+              <PropertyPricingTables pricing={d?.pricing} />
+            </div>
+          </section>
+        )}
+      {/* Land sold by the lot (Rio Ranch): no buildings, one card per lot.
+          Same id as the floor plans, so the section rail's "Availability" tab
+          and the hero's link land here. */}
+      {isLand && (
+        <section
+          data-band="light"
+          id="floor-plans"
+          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
+        >
+          <div className="mx-auto max-w-[1560px]">
+            <PropertyLots property={property} lots={d.lots} siteModel={d.siteModel} />
+          </div>
+        </section>
+      )}
+
       {/* ── Established sites gallery — light intermission ────── */}
-      {/* No top padding: this continues the section above on the same ground
-          rather than starting a new one. */}
       {/* On `establishedImages`, not the gallery: the hero and the mosaic
           take the first frames, so a small gallery can leave nothing here. */}
       {d?.establishedSites?.heading && establishedImages.length > 0 && (
-        <section data-band="light" className="bg-base px-gutter pb-section md:pb-28">
+        <section data-band="light" className="bg-base px-gutter py-section md:py-28">
           <div className="mx-auto max-w-[1560px]">
             <SectionTag>{t.establishedSitesLabel}</SectionTag>
             <h2 className="mt-3 max-w-[24ch] font-display text-[1.6rem] font-bold leading-[1.12] tracking-[-0.02em] text-content md:mt-6 md:text-[3rem] md:leading-[1.1]">
@@ -575,141 +736,6 @@ export default function PropertyDetailPage() {
                   )
               )}
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── Floor plans ──────────────────────────────────────── */}
-      {/* Under every photograph on the page — the Location gallery, the tenants'
-          fronts and the facade strip — at the owner's request, 23 Dec 2026.
-
-          A property with a tagged whole-site model gets that instead of the
-          per-building tabs below — see SiteModelSection.jsx. The per-building
-          path stays exactly as it is for every property that hasn't been
-          re-tagged onto a site model yet. */}
-      {hasSiteModel(property) && !isLand ? (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            {floorIntro}
-            <SiteModelSection property={property} />
-            <PropertyPricingTables pricing={d?.pricing} />
-          </div>
-        </section>
-      ) : d?.floorPlans?.buildings?.length > 0 && (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            {/* `floorPlans.heading` and `.body` are deliberately not rendered.
-                The design opens this section on the figures, and the stat cards
-                plus the building tabs already say what it is. The fields remain in
-                the CMS and on the record — editing them simply has no effect on
-                this page any more. A property that wants a heading here sets
-                `floorPlans.intro` instead, which no stale record carries. */}
-            {floorIntro}
-
-            {/* Four separate cards rather than the joined strip Overview uses.
-                These are properties of the building currently selected below, so
-                they have to look like they can change when the tab does — a
-                welded strip reads as a fixed masthead. `Building No.` is dropped:
-                the tabs directly beneath already name the building. */}
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-4">
-              {[
-                ['Total Area', d.floorPlans.buildings[tab].area ? `${d.floorPlans.buildings[tab].area} sq ft` : null],
-                ['Total Units', countBuilding(d.floorPlans.buildings[tab]).total || null],
-                isComingSoon(property)
-                  ? ['Coming Soon', countBuilding(d.floorPlans.buildings[tab]).byStatus['coming-soon']]
-                  : ['Available Units', countBuilding(d.floorPlans.buildings[tab]).available],
-                ['Parking', d.floorPlans.buildings[tab].parking || null],
-                // A figure nobody has entered is left out, not shown as an empty card.
-              ].filter(([, value]) => value != null).map(([label, value]) => (
-                <div
-                  key={label}
-                  className="min-w-0 rounded-2xl border border-[var(--color-line)] bg-surface px-4 py-3 shadow-[0_18px_45px_-38px_rgba(20,28,33,.45)] md:px-7 md:py-6"
-                >
-                  <span className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-content/70">
-                    {label}
-                  </span>
-                  <p className="mt-1.5 font-display text-[1.25rem] font-bold uppercase leading-none tracking-[-0.025em] text-content md:mt-3 md:text-[clamp(1.75rem,2.4vw,2.4rem)]">
-                    {value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {d.floorPlans.buildings.length > 1 && (
-              <div className="mt-4 flex max-w-full justify-start gap-2 overflow-x-auto pb-1">
-                {d.floorPlans.buildings.map((b, i) => (
-                  <button
-                    key={b.building}
-                    type="button"
-                    onClick={() => setTab(i)}
-                    aria-pressed={i === tab}
-                    className={`min-h-12 shrink-0 rounded-xl border bg-surface px-5 py-3 font-body text-[15px] font-medium shadow-[0_12px_24px_-18px_rgba(20,28,33,.65)] transition-all duration-300 ${
-                      i === tab
-                        ? 'border-accent text-accent ring-1 ring-accent/20'
-                        : 'border-[var(--color-line)] text-content hover:-translate-y-0.5 hover:border-content/30'
-                    }`}
-                  >
-                    {b.building}
-                  </button>
-                ))}
-              </div>
-            )}
-            {/* Interactive floor plan, or a placeholder until one is uploaded */}
-            <div className="mt-3">
-              {d.floorPlans.buildings[tab].planImage ||
-              d.floorPlans.buildings[tab].model?.url ||
-              d.floorPlans.buildings[tab].unitList?.length ? (
-                <FloorPlanSection key={tab} building={d.floorPlans.buildings[tab]} propertyId={property.id} offer={d.offer} />
-              ) : (
-                <div className="flex h-[280px] items-center justify-center rounded-2xl border border-[var(--color-line)] bg-surface-alt md:h-[380px]">
-                  <span className="eyebrow text-content/70">
-                    Floor plan — {d.floorPlans.buildings[tab].building}
-                  </span>
-                </div>
-              )}
-            </div>
-            <PropertyPricingTables pricing={d?.pricing} />
-          </div>
-        </section>
-      )}
-      {/* No buildings on the record yet, but a rate sheet and an intro: the
-          section still opens on the intro and the pricing tables, without the
-          building figures and tabs that have nothing to describe. POW Leander
-          is the first such property — its building records are still to come. */}
-      {!hasSiteModel(property) &&
-        !isLand &&
-        !(d?.floorPlans?.buildings?.length > 0) &&
-        (d?.pricing?.units?.rows?.length > 0 || d?.pricing?.capRate?.rows?.length > 0) && (
-          <section
-            data-band="light"
-            id="floor-plans"
-            className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
-          >
-            <div className="mx-auto max-w-[1560px]">
-              {floorIntro}
-              <PropertyPricingTables pricing={d?.pricing} />
-            </div>
-          </section>
-        )}
-      {/* Land sold by the lot (Rio Ranch): no buildings, one card per lot.
-          Same id as the floor plans, so the section rail's "Availability" tab
-          and the hero's link land here. */}
-      {isLand && (
-        <section
-          data-band="light"
-          id="floor-plans"
-          className="scroll-mt-24 bg-surface-alt px-gutter py-section md:py-20"
-        >
-          <div className="mx-auto max-w-[1560px]">
-            <PropertyLots property={property} lots={d.lots} siteModel={d.siteModel} />
           </div>
         </section>
       )}

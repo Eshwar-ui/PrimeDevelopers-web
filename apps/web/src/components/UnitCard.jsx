@@ -9,6 +9,7 @@ import { sized, srcSetFor } from '../lib/images'
 import { coverImage } from '../lib/covers'
 import { attachTilt } from '../lib/tilt'
 import ActionButton from './ActionButton'
+import PropertyPlaceholder from './PropertyPlaceholder'
 import ArrowRight from './ArrowRight'
 
 // One unit, as a card. The homepage teaser and the unit-wise view of
@@ -112,6 +113,7 @@ export default function UnitCard({ property, building, unit, className = '' }) {
       className={`group flex min-w-0 overflow-hidden rounded-panel md:flex-col border border-accent/45 bg-surface transition-[border-color,box-shadow] duration-500 ease-brand hover:border-accent/75 hover:shadow-[0_36px_80px_-52px_rgba(0,0,0,0.85)] ${className}`}
     >
       <div className="relative w-[38%] shrink-0 overflow-hidden bg-surface-alt md:aspect-[4/3] md:w-auto">
+        {!photo && <PropertyPlaceholder label={unit.status === 'coming-soon' ? 'Coming soon' : 'Photos coming soon'} />}
         {photo && (
           <img
             src={sized(photo, 'card')}

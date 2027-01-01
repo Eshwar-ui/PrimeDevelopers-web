@@ -1,5 +1,8 @@
 /**
- * The email a visitor gets after sending an enquiry.
+ * The two emails an enquiry sends: one to the visitor, one to the sales team.
+ * They share a look, built by `page` and `aboutCard` below.
+ *
+ * The visitor's:
  *
  * Built the way order-confirmation emails are: one message ("we have it"), the
  * thing they asked about as a card, what happens next, and one button.
@@ -54,6 +57,69 @@ export function firstName(name: string): string {
 
 const digits = (phone: string) => phone.replace(/[^\d+]/g, '');
 
+/** The thing asked about: picture, status, name, place and size. */
+function aboutCard(about: NonNullable<EnquiryEmailInput['about']>, link: string): string {
+  return `
+          <tr><td class="pad" style="padding:0 40px 28px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:14px;border-collapse:separate">
+              <tr>
+                ${
+                  about.photo
+                    ? `<td width="38%" valign="top" style="padding:14px 0 14px 14px"><a href="${esc(link)}"><img src="${esc(about.photo)}" alt="${esc(about.title)}" width="190" style="display:block;width:100%;max-width:190px;height:auto;border:0;border-radius:10px"></a></td>`
+                    : ''
+                }
+                <td valign="middle" style="padding:18px;font-family:${BODY};font-size:15px;line-height:1.5;color:${SOFT}">
+                  ${
+                    about.status
+                      ? `<span style="display:inline-block;background:${esc(about.status.color)};color:#202020;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:bold">${esc(about.status.label)}</span>`
+                      : ''
+                  }
+                  <div style="font-family:${HEAD};font-size:22px;line-height:1.25;font-weight:bold;color:${INK};padding:8px 0 4px">${esc(about.title)}</div>
+                  ${about.place ? `<div style="color:${INK}">${esc(about.place)}</div>` : ''}
+                  ${about.address ? `<div>${esc(about.address)}</div>` : ''}
+                  ${about.size ? `<div style="padding-top:8px;color:${INK};font-weight:bold">${esc(about.size)}</div>` : ''}
+                </td>
+              </tr>
+            </table>
+          </td></tr>`;
+}
+
+/** The page every one of these emails sits on. `rows` and `footer` are ready-made HTML. */
+function page(input: { subject: string; preheader: string; site: string; heading: string[]; intro: string; rows: string; footer: string }): string {
+  const { subject, preheader, site, heading, intro, rows, footer } = input;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${esc(subject)}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Rubik:wght@500;700&display=swap');
+@media (max-width:600px){.pad{padding-left:20px!important;padding-right:20px!important}.outer{padding:0!important}.box{border-radius:0!important}.h1{font-size:26px!important}}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#EEEEEE">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEEEEE">
+  <tr><td class="outer" align="center" style="padding:32px 12px">
+    <table role="presentation" class="box" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden">
+          <tr><td class="pad" style="padding:29px 40px"><a href="${esc(site)}"><img src="${esc(site)}/email/prime-logo.png" alt="Prime Developer" width="160" height="40" style="display:block;border:0;font-family:${HEAD};font-size:20px;font-weight:bold;color:${INK}"></a></td></tr>
+          <tr><td class="pad" style="background:${BLUE};padding:34px 40px">
+            <h1 class="h1" style="margin:0;font-family:${HEAD};font-size:32px;line-height:1.2;font-weight:bold;color:#FFFFFF">${heading.map(esc).join('<br>')}</h1>
+            <p style="margin:12px 0 0;font-family:${BODY};font-size:16px;line-height:1.5;color:#FFFFFF">${esc(intro)}</p>
+          </td></tr>
+${rows}
+          <tr><td class="pad" align="center" style="background:#202020;padding:26px 40px;font-family:${BODY};font-size:13px;line-height:1.6;color:#C9CDD0">
+            ${footer}
+          </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>`;
+}
+
 export function enquiryEmail({ name, siteUrl, about, contact, socials = [] }: EnquiryEmailInput) {
   const site = siteUrl.replace(/\/+$/, '');
   const first = firstName(name);
@@ -93,31 +159,7 @@ export function enquiryEmail({ name, siteUrl, about, contact, socials = [] }: En
     `You received this email because an enquiry was sent with this address on ${site.replace(/^https?:\/\//, '')}. If that was not you, you can ignore it.`,
   ].join('\n');
 
-  const card = about
-    ? `
-          <tr><td class="pad" style="padding:0 40px 28px">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:14px;border-collapse:separate">
-              <tr>
-                ${
-                  about.photo
-                    ? `<td width="38%" valign="top" style="padding:14px 0 14px 14px"><a href="${esc(link)}"><img src="${esc(about.photo)}" alt="${esc(about.title)}" width="190" style="display:block;width:100%;max-width:190px;height:auto;border:0;border-radius:10px"></a></td>`
-                    : ''
-                }
-                <td valign="middle" style="padding:18px;font-family:${BODY};font-size:15px;line-height:1.5;color:${SOFT}">
-                  ${
-                    about.status
-                      ? `<span style="display:inline-block;background:${esc(about.status.color)};color:#202020;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:bold">${esc(about.status.label)}</span>`
-                      : ''
-                  }
-                  <div style="font-family:${HEAD};font-size:22px;line-height:1.25;font-weight:bold;color:${INK};padding:8px 0 4px">${esc(about.title)}</div>
-                  ${about.place ? `<div style="color:${INK}">${esc(about.place)}</div>` : ''}
-                  ${about.address ? `<div>${esc(about.address)}</div>` : ''}
-                  ${about.size ? `<div style="padding-top:8px;color:${INK};font-weight:bold">${esc(about.size)}</div>` : ''}
-                </td>
-              </tr>
-            </table>
-          </td></tr>`
-    : '';
+  const card = about ? aboutCard(about, link) : '';
 
   const stepRows = steps
     .map(
@@ -135,29 +177,13 @@ export function enquiryEmail({ name, siteUrl, about, contact, socials = [] }: En
     `<a href="mailto:${esc(contact.email)}" style="color:${BLUE};text-decoration:none;font-weight:bold">Email</a>`,
   ].join(`<span style="color:${LINE}">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`);
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>${esc(subject)}</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Rubik:wght@500;700&display=swap');
-@media (max-width:600px){.pad{padding-left:20px!important;padding-right:20px!important}.outer{padding:0!important}.box{border-radius:0!important}.h1{font-size:26px!important}}
-</style>
-</head>
-<body style="margin:0;padding:0;background:#EEEEEE">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEEEEE">
-  <tr><td class="outer" align="center" style="padding:32px 12px">
-    <table role="presentation" class="box" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden">
-          <tr><td class="pad" style="padding:29px 40px"><a href="${esc(site)}"><img src="${esc(site)}/email/prime-logo.png" alt="Prime Developer" width="160" height="40" style="display:block;border:0;font-family:${HEAD};font-size:20px;font-weight:bold;color:${INK}"></a></td></tr>
-          <tr><td class="pad" style="background:${BLUE};padding:34px 40px">
-            <h1 class="h1" style="margin:0;font-family:${HEAD};font-size:32px;line-height:1.2;font-weight:bold;color:#FFFFFF">${esc(hello)}<br>We have your enquiry.</h1>
-            <p style="margin:12px 0 0;font-family:${BODY};font-size:16px;line-height:1.5;color:#FFFFFF">${esc(intro)}</p>
-          </td></tr>
-          <tr><td style="font-size:0;line-height:0;height:32px">&nbsp;</td></tr>${card}
+  const html = page({
+    subject,
+    preheader,
+    site,
+    heading: [hello, 'We have your enquiry.'],
+    intro,
+    rows: `          <tr><td style="font-size:0;line-height:0;height:32px">&nbsp;</td></tr>${card}
           <tr><td class="pad" style="padding:0 40px 10px">
             <h2 style="margin:0 0 18px;font-family:${HEAD};font-size:19px;line-height:1.3;font-weight:bold;color:${INK}">What happens next</h2>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${stepRows}
@@ -166,16 +192,86 @@ export function enquiryEmail({ name, siteUrl, about, contact, socials = [] }: En
           <tr><td class="pad" style="padding:0 40px 32px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:${BLUE};border-radius:99px"><a href="${esc(link)}" style="display:block;padding:16px 24px;font-family:${HEAD};font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none">${esc(button)}</a></td></tr></table>
           </td></tr>
-          <tr><td class="pad" align="center" style="border-top:1px solid ${LINE};padding:24px 40px;font-family:${BODY};font-size:15px;line-height:1.8;color:${SOFT}">Need an answer sooner?<br>${contactLinks}</td></tr>
-          <tr><td class="pad" align="center" style="background:#202020;padding:26px 40px;font-family:${BODY};font-size:13px;line-height:1.6;color:#C9CDD0">
-            ${socials.map((s) => `<a href="${esc(s.href)}" style="color:#FFFFFF;text-decoration:none;font-weight:bold">${esc(s.label)}</a>`).join('&nbsp;&nbsp;&nbsp;&nbsp;')}
-            <p style="margin:${socials.length ? '14px' : '0'} 0 0">You received this email because an enquiry was sent with this address on ${esc(site.replace(/^https?:\/\//, ''))}. If that was not you, you can ignore it.</p>
-          </td></tr>
-    </table>
-  </td></tr>
-</table>
-</body>
-</html>`;
+          <tr><td class="pad" align="center" style="border-top:1px solid ${LINE};padding:24px 40px;font-family:${BODY};font-size:15px;line-height:1.8;color:${SOFT}">Need an answer sooner?<br>${contactLinks}</td></tr>`,
+    footer: `${socials.map((s) => `<a href="${esc(s.href)}" style="color:#FFFFFF;text-decoration:none;font-weight:bold">${esc(s.label)}</a>`).join('&nbsp;&nbsp;&nbsp;&nbsp;')}
+            <p style="margin:${socials.length ? '14px' : '0'} 0 0">You received this email because an enquiry was sent with this address on ${esc(site.replace(/^https?:\/\//, ''))}. If that was not you, you can ignore it.</p>`,
+  });
+
+  return { subject, text, html };
+}
+
+export interface StaffEmailInput {
+  siteUrl: string;
+  subject: string;
+  /** "New enquiry" or "Brochure request". */
+  kind: string;
+  lead: { name: string; email: string; phone?: string | null; message?: string | null };
+  about?: EnquiryEmailInput['about'];
+  /** Everything else known about it, label then value. */
+  details: Array<[string, string]>;
+  /** Something the team has to do, such as send the brochure themselves. */
+  note?: string;
+  /** Where the lead is answered. */
+  adminLink?: string | null;
+  /** The whole email in plain words, for readers that show no HTML. */
+  text: string;
+}
+
+/**
+ * The sales team's email: who it is, how to reach them, what they asked about
+ * and what they wrote. Unlike the visitor's it repeats everything typed, since
+ * it only ever goes to our own inboxes.
+ */
+export function staffEnquiryEmail({ siteUrl, subject, kind, lead, about, details, note, adminLink, text }: StaffEmailInput) {
+  const site = siteUrl.replace(/\/+$/, '');
+  const phone = lead.phone?.trim();
+  const message = lead.message?.trim();
+  const button = (href: string, label: string, filled: boolean) =>
+    `<td align="center"${phone ? ' width="48%"' : ''} style="${filled ? `background:${BLUE}` : `border:1px solid ${BLUE}`};border-radius:99px"><a href="${esc(href)}" style="display:block;padding:14px 12px;font-family:${HEAD};font-size:15px;font-weight:bold;color:${filled ? '#FFFFFF' : BLUE};text-decoration:none">${esc(label)}</a></td>`;
+  const contactButtons = [
+    ...(phone ? [button(`tel:${digits(phone)}`, 'Call', true)] : []),
+    button(`mailto:${encodeURIComponent(lead.email).replace('%40', '@')}`, 'Reply by email', !phone),
+  ].join('<td width="12" style="font-size:0">&nbsp;</td>');
+  const rows: Array<[string, string]> = [['Name', lead.name], ...(phone ? [['Phone', phone] as [string, string]] : []), ['Email', lead.email], ...details];
+
+  const html = page({
+    subject,
+    preheader: [lead.name, about?.title, message].filter(Boolean).join(' · ').slice(0, 140),
+    site,
+    heading: [kind],
+    intro: `${lead.name}${about ? `, about ${[about.title, about.place].filter(Boolean).join(', ')}` : ''}`,
+    rows: `          <tr><td style="font-size:0;line-height:0;height:32px">&nbsp;</td></tr>${
+      note
+        ? `
+          <tr><td class="pad" style="padding:0 40px 24px"><div style="border-left:4px solid #FCA42E;background:#FFF6E8;padding:14px 16px;font-family:${BODY};font-size:15px;line-height:1.5;color:${INK}">${esc(note)}</div></td></tr>`
+        : ''
+    }
+          <tr><td class="pad" style="padding:0 40px 24px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows
+              .map(
+                ([label, value]) => `
+              <tr>
+                <td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid ${LINE};font-family:${BODY};font-size:14px;line-height:1.5;color:${SOFT}">${esc(label)}</td>
+                <td valign="top" style="padding:9px 0;border-bottom:1px solid ${LINE};font-family:${BODY};font-size:15px;line-height:1.5;color:${INK};font-weight:bold;word-break:break-word">${esc(value)}</td>
+              </tr>`,
+              )
+              .join('')}
+            </table>
+          </td></tr>${
+            message
+              ? `
+          <tr><td class="pad" style="padding:0 40px 24px">
+            <h2 style="margin:0 0 8px;font-family:${HEAD};font-size:17px;line-height:1.3;font-weight:bold;color:${INK}">Their message</h2>
+            <div style="background:#F5F7F8;border-radius:10px;padding:16px;font-family:${BODY};font-size:15px;line-height:1.6;color:${INK};word-break:break-word">${esc(message).replace(/\r?\n/g, '<br>')}</div>
+          </td></tr>`
+              : ''
+          }${about ? aboutCard(about, site + about.path) : ''}
+          <tr><td class="pad" style="padding:0 40px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${contactButtons}</tr></table></td></tr>
+          <tr><td class="pad" align="center" style="padding:0 40px 30px;font-family:${BODY};font-size:15px;line-height:1.6;color:${SOFT}">${
+            adminLink ? `<a href="${esc(adminLink)}" style="color:${BLUE};font-weight:bold;text-decoration:none">Open this enquiry in Prime Tracker</a>` : 'It is in the admin, under Leads.'
+          }</td></tr>`,
+    footer: `<p style="margin:0">Sent by the enquiry form on ${esc(site.replace(/^https?:\/\//, ''))}. Replying to this email answers the customer directly.</p>`,
+  });
 
   return { subject, text, html };
 }

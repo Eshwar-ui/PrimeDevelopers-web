@@ -9,13 +9,13 @@
     "Building 2": [
       {"label": "201+202", "status": "sold", "business": "Devi Liquors", "logo": "devi-liquors", "use": "Retail", "tags": ["CAP"], "from": "201+202+203+204", "size": "2,764"},
       {"label": "203+204", "status": "under-contract", "business": "BrickerZ Club", "logo": "brickerz-club", "use": "Retail", "tags": ["CAP"], "from": "201+202+203+204", "size": "3,020"},
-      {"label": "205", "status": "sold", "business": "Tuff Puff", "use": "Retail"},
+      {"label": "205", "status": "sold", "business": "Tuff Puff", "logo": "centro-205_tuff-puff", "use": "Retail"},
       {"label": "206", "status": "sold", "business": "Pizza Depot", "logo": "pizza-depot", "use": "Retail", "tags": ["Restaurant"]}
     ],
     "Building 3": [
-      {"label": "301", "status": "sold", "business": "Citizens National Bank", "use": "Retail", "from": "301+302+303", "size": "1,296"},
+      {"label": "301", "status": "sold", "business": "Citizens National Bank", "logo": "centro-301_citizens-national-bank", "use": "Retail", "from": "301+302+303", "size": "1,296"},
       {"label": "302", "status": "sold", "business": "Teapioca", "logo": "teapioca", "use": "Retail", "tags": ["Restaurant"], "from": "301+302+303", "size": "1,468"},
-      {"label": "303", "status": "sold", "business": "Luxe Massage", "use": "Retail", "from": "301+302+303", "size": "1,511"},
+      {"label": "303", "status": "sold", "business": "Luxe Massage", "logo": "centro-303_luxe-massage", "use": "Retail", "from": "301+302+303", "size": "1,511"},
       {"label": "304+305+306", "status": "sold", "business": "Qahwah House", "logo": "qahwah-house", "use": "Retail", "tags": ["Restaurant"]}
     ],
     "Building 4": [
@@ -23,7 +23,7 @@
       {"label": "402", "status": "available", "offer": "For Lease (Restaurant)", "use": "Retail", "tags": ["Restaurant"], "from": "402+404", "size": "1,468"},
       {"label": "403", "status": "sold", "use": "Retail"},
       {"label": "404", "status": "available", "offer": "For Lease", "use": "Retail", "from": "402+404", "size": "1,509"},
-      {"label": "405", "status": "sold", "business": "Teddy Bear Pediatrics", "logo": "teddy-bear-pediatrics", "use": "Retail"},
+      {"label": "405", "status": "sold", "business": "Teddy Bear Pediatrics", "logo": "centro-405_teddy-bear-pediatrics", "use": "Retail"},
       {"label": "406", "status": "sold", "business": "Parinama Academy", "logo": "parinama-academy", "use": "Retail"}
     ],
     "Building 5": [
@@ -34,7 +34,7 @@
       {"label": "602", "status": "sold", "use": "Office"},
       {"label": "603", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
       {"label": "604", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
-      {"label": "605", "status": "under-contract", "business": "Kids Activity Studio", "use": "Retail", "tags": ["CAP"]},
+      {"label": "605", "status": "under-contract", "business": "Fluff Studio", "logo": "centro-605_fluff-studio", "use": "Retail", "tags": ["CAP"]},
       {"label": "606+608", "status": "sold", "business": "Vivek Flowers", "logo": "vivek-flowers", "use": "Retail", "tags": ["CAP"], "size": "2,099"},
       {"label": "607", "status": "leased", "business": "Primary Health Care (Coming soon)", "use": "Office", "tags": ["Medical"]},
       {"label": "609", "status": "leased", "business": "Primary Health Care (Coming soon)", "use": "Office", "tags": ["Medical"]},
@@ -51,14 +51,26 @@
       {"label": "620", "status": "sold", "use": "Office"}
     ],
     "Building 7": [
-      {"label": "701 to 706", "status": "sold", "business": "Dinosaur Adventure Park", "use": "Retail", "tags": ["CAP"]},
-      {"label": "707 to 714", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
-      {"label": "715 to 720", "status": "available", "offer": "For Sale and For Lease", "use": "Office"}
+      {"label": "701 to 706", "status": "sold", "business": "Dino Dash", "logo": "centro-701-706_dino-dash", "use": "Retail", "tags": ["CAP"]},
+      {"label": "707", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "708", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "709", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "710", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "711", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "712", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "713", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "714", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "715", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "716", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "717", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "718", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "719", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
+      {"label": "720", "status": "available", "offer": "For Sale and For Lease", "use": "Office"}
     ],
     "Building 8": [
       {"label": "801", "status": "sold", "use": "Office"},
       {"label": "802", "status": "sold", "use": "Office"},
-      {"label": "803", "status": "sold", "business": "Vital Harmony Health", "use": "Office", "tags": ["Medical"]},
+      {"label": "803", "status": "sold", "business": "Zender Laser Care", "logo": "centro-803_laser-care", "use": "Office", "tags": ["Medical"]},
       {"label": "804", "status": "sold", "use": "Office"},
       {"label": "805", "status": "available", "offer": "For Lease", "business": "Luxyn", "logo": "luxyn", "use": "Office", "tags": ["Salon suite"]},
       {"label": "807", "status": "available", "offer": "For Lease", "business": "Luxyn", "logo": "luxyn", "use": "Office", "tags": ["Salon suite"]},
@@ -79,9 +91,9 @@
     "Building 9": [
       {"label": "901", "status": "sold", "business": "Lava Leander", "logo": "lava-leander", "use": "Retail", "tags": ["CAP"]},
       {"label": "902", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
-      {"label": "903", "status": "sold", "business": "Ziksa Creative Studio", "use": "Office"},
+      {"label": "903", "status": "sold", "business": "Ziksa Creative Studio", "logo": "centro-903_ziksa-art", "use": "Office"},
       {"label": "904", "status": "available", "offer": "For Sale and For Lease", "use": "Office", "tags": ["Finished"]},
-      {"label": "905", "status": "sold", "business": "RK Infotech", "use": "Office"},
+      {"label": "905", "status": "sold", "business": "RK Infotech", "logo": "centro-905_rk-infotech", "use": "Office"},
       {"label": "906", "status": "sold", "business": "Logicera", "logo": "logicera", "use": "Office", "size": "995"},
       {"label": "907", "status": "sold", "use": "Office"},
       {"label": "908", "status": "sold", "business": "Crown Dental Clinic", "use": "Office", "tags": ["Medical"]}
@@ -89,18 +101,18 @@
     "Building 10": [
       {"label": "1001", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
       {"label": "1002", "status": "available", "offer": "For Sale and For Lease", "use": "Office"},
-      {"label": "1003", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1004", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1005", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1006", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1007", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1008", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]},
-      {"label": "1009", "status": "leased", "business": "Elevate Montessori Academy", "use": "Office", "tags": ["Education"]}
+      {"label": "1003", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1004", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1005", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1006", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1007", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1008", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]},
+      {"label": "1009", "status": "leased", "business": "Elevate Montessori Academy", "logo": "centro-1003-1009_elevate-montessori-academy", "use": "Office", "tags": ["Education"]}
     ]
   },
   "pow-leander": {
     "Building 1": [
-      {"label": "101+112", "status": "sold", "use": "Office flex", "size": "23,856"}
+      {"label": "101+112", "status": "sold", "business": "22 Yards", "logo": "leander-101-112_22-yards", "use": "Office flex", "size": "23,856"}
     ],
     "Building 2": [
       {"label": "200", "status": "available", "offer": "For Sale and For Lease", "use": "Retail", "tags": ["Office flex"], "size": "2,369"},
@@ -138,7 +150,7 @@
       {"label": "340", "status": "sold", "use": "Office flex"},
       {"label": "335", "status": "sold", "business": "Three Wheels Strength", "logo": "three-wheels-strength", "use": "Office flex", "tags": ["CAP"]},
       {"label": "330", "status": "sold", "use": "Office flex"},
-      {"label": "325", "status": "sold", "business": "BritePro", "use": "Office flex"},
+      {"label": "325", "status": "sold", "business": "BritePro", "logo": "leander-325_britepro-av", "use": "Office flex"},
       {"label": "320", "status": "sold", "use": "Office flex"},
       {"label": "315", "status": "sold", "use": "Office flex"},
       {"label": "310", "status": "sold", "use": "Office flex"},
@@ -146,7 +158,7 @@
       {"label": "300", "status": "sold", "use": "Office flex"}
     ],
     "Building 4": [
-      {"label": "485+495", "status": "leased", "business": "Qamaria", "logo": "qamaria", "use": "Retail", "tags": ["Restaurant"]},
+      {"label": "485+495", "status": "leased", "business": "Qamaria", "logo": "leander-485-495_qamaria-coffee", "use": "Retail", "tags": ["Restaurant"]},
       {"label": "480+490", "status": "available", "offer": "For Sale and For Lease", "use": "Retail", "tags": ["Office flex"], "size": "4,019"},
       {"label": "475", "status": "available", "offer": "For Sale and For Lease", "use": "Office flex"},
       {"label": "470", "status": "available", "offer": "For Sale and For Lease", "use": "Office flex"},
@@ -285,7 +297,7 @@
   },
   "reagan-crossing": {
     "Building 1": [
-      {"label": "100", "status": "sold", "business": "Hair and Beauty Salon", "use": "Retail"},
+      {"label": "100", "status": "sold", "business": "Maha Beauty Studio", "logo": "reagan-100_maha-beauty-studio", "use": "Retail"},
       {"label": "102", "status": "for-sale-with-tenant", "business": "Ojas Natural Foods", "logo": "ojas-natural-foods", "use": "Retail", "tags": ["CAP"]},
       {"label": "104+106", "status": "sold", "business": "Keds Ice Cream", "logo": "keds-ice-cream", "use": "Retail", "tags": ["Restaurant"]},
       {"label": "108+110+112+114", "status": "sold", "business": "House of Chettinad", "logo": "house-of-chettinad", "use": "Retail", "tags": ["Restaurant"]}
@@ -294,7 +306,7 @@
       {"label": "200", "status": "sold", "use": "Retail", "from": "200+202", "size": "2,109"},
       {"label": "202", "status": "sold", "business": "YogaSix", "logo": "yogasix", "use": "Retail", "from": "200+202", "size": "1,463"},
       {"label": "204", "status": "sold", "use": "Retail", "from": "204+214", "size": "1,462"},
-      {"label": "206", "status": "sold", "business": "Primrose Dental", "use": "Retail", "tags": ["Medical"]},
+      {"label": "206", "status": "sold", "business": "Cara Dentistry", "logo": "reagan-206_cara-dental", "use": "Retail", "tags": ["Medical"]},
       {"label": "208", "status": "sold", "use": "Retail"},
       {"label": "210", "status": "sold", "business": "Adventures in Ink", "use": "Retail"},
       {"label": "212", "status": "sold", "business": "The UPS Store", "logo": "ups", "use": "Retail"},
@@ -302,14 +314,14 @@
     ],
     "Building 3": [
       {"label": "300", "status": "for-sale-with-tenant", "business": "The Brass Tap", "logo": "brass-tap", "use": "Retail", "tags": ["CAP"]},
-      {"label": "302", "status": "sold", "business": "Smoke Shop", "use": "Retail"},
+      {"label": "302", "status": "sold", "business": "Toke & Chill", "logo": "reagan-302_toke-n-chill", "use": "Retail"},
       {"label": "303", "status": "available", "offer": "For Lease", "use": "Retail"},
       {"label": "305", "status": "sold", "business": "Best Brains", "logo": "best-brains", "use": "Retail"},
       {"label": "306", "status": "sold", "use": "Retail"},
-      {"label": "307", "status": "sold", "business": "Astra Dance Studio", "use": "Retail"},
-      {"label": "308", "status": "sold", "business": "Mexican Taco", "use": "Retail", "tags": ["Restaurant"]},
-      {"label": "309", "status": "sold", "business": "Bakery", "use": "Retail", "tags": ["Restaurant"]},
-      {"label": "310", "status": "sold", "business": "Cloud Kitchen", "use": "Retail", "tags": ["Restaurant"]}
+      {"label": "307", "status": "sold", "business": "Astra Art of Dance", "logo": "reagan-307_astra-art-of-dance", "use": "Retail"},
+      {"label": "308", "status": "sold", "business": "The Taco Spot", "logo": "reagan-308_taco-spot", "use": "Retail", "tags": ["Restaurant"]},
+      {"label": "309", "status": "sold", "business": "Lumière Café Patisserie", "logo": "reagan-309_lumiere-cafe-patisserie", "use": "Retail", "tags": ["Restaurant"]},
+      {"label": "310", "status": "sold", "business": "Live Fusion", "logo": "reagan-310_live-fusion", "use": "Retail", "tags": ["Restaurant"]}
     ],
     "Building 4": [
       {"label": "401", "status": "sold", "business": "Lumen Room", "logo": "lumen-room", "use": "Office"},
@@ -319,7 +331,7 @@
       {"label": "405", "status": "sold", "use": "Office"},
       {"label": "406", "status": "sold", "use": "Office"},
       {"label": "407", "status": "sold", "use": "Office"},
-      {"label": "408", "status": "sold", "business": "Full Circle Real Estate", "use": "Office"},
+      {"label": "408", "status": "sold", "business": "Full Circle Real Estate", "logo": "reagan-408_full-circle-real-estate", "use": "Office"},
       {"label": "409", "status": "sold", "use": "Office"},
       {"label": "410", "status": "sold", "business": "RayEye", "logo": "rayeye-vision-care", "use": "Office"},
       {"label": "412", "status": "sold", "business": "McKay Vasseur Builders", "use": "Office"}
@@ -333,7 +345,7 @@
       {"label": "505", "status": "sold", "use": "Office"},
       {"label": "506", "status": "sold", "business": "Tax Filing Office", "use": "Office"},
       {"label": "507", "status": "sold", "use": "Office"},
-      {"label": "508", "status": "sold", "business": "Abhinaya Dance School", "use": "Office", "tags": ["Education"]},
+      {"label": "508", "status": "sold", "business": "Abhinaya Dance School", "logo": "reagan-508_abhinaya-dance-school", "use": "Office", "tags": ["Education"]},
       {"label": "509", "status": "sold", "business": "Child Psychiatrist", "use": "Office", "tags": ["Medical"]},
       {"label": "510", "status": "sold", "use": "Office"},
       {"label": "511", "status": "sold", "business": "Pediatric Dentist", "use": "Office", "tags": ["Medical"]},
@@ -343,7 +355,7 @@
       {"label": "513", "status": "sold", "use": "Office"},
       {"label": "515", "status": "sold", "business": "Kumon", "logo": "kumon", "use": "Office"},
       {"label": "517", "status": "sold", "business": "Med Spa", "use": "Office"},
-      {"label": "519", "status": "sold", "business": "Pediatric Dentist", "use": "Office", "tags": ["Medical"]}
+      {"label": "519", "status": "sold", "business": "Little Sprouts Pediatric Dentistry", "logo": "reagan-519_little-sprouts-dentistry", "use": "Office", "tags": ["Medical"]}
     ],
     "Building 6": [
       {"label": "600", "from": "601", "status": "sold", "business": "The Learning Experience", "logo": "the-learning-experience", "use": "Office", "tags": ["Education"], "size": "15,000"}
@@ -355,8 +367,8 @@
     ],
     "Building 8": [
       {"label": "800", "status": "sold", "business": "Pure Green", "logo": "pure-green", "use": "Retail", "tags": ["CAP"]},
-      {"label": "801", "status": "sold", "business": "Taste of Home Foods", "use": "Retail", "tags": ["CAP", "Restaurant"]},
-      {"label": "802", "status": "sold", "business": "Shipley Donuts", "logo": "shipley-donuts", "use": "Retail", "tags": ["CAP", "Restaurant"]}
+      {"label": "801", "status": "sold", "business": "Dumpling King", "logo": "reagan-801_dumpling-king", "use": "Retail", "tags": ["CAP", "Restaurant"]},
+      {"label": "802", "status": "sold", "business": "Shipley Donuts", "logo": "reagan-802_shipley-do-nuts", "use": "Retail", "tags": ["CAP", "Restaurant"]}
     ]
   },
   "reagan-crossing-phase-2": {

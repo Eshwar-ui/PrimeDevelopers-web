@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -11,6 +11,7 @@ import { renderEmphasis } from '../lib/emphasis'
 import ActionButton from './ActionButton'
 import ArrowRight from './ArrowRight'
 import UnitCard from './UnitCard'
+import { useRemembered } from '../hooks/useRemembered'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -24,7 +25,7 @@ export default function AvailableUnits() {
   // Eyebrow, heading and intro — Site content → "Find your ideal space".
   const copy = useSection('units_home')
   const scope = useRef(null)
-  const [tier, setTier] = useState('all')
+  const [tier, setTier] = useRemembered('units-size', 'all')
   // Set by a filter click, so the cards that follow swap in quickly rather
   // than replaying the full scroll entrance (see the deal below).
   const filtered = useRef(false)

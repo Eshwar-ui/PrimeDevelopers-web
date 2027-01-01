@@ -13,7 +13,7 @@ import { inViewOnce, rise, stagger } from '../lib/motion'
 import { phaseTrail } from '../lib/phases'
 import { hasSiteModel } from '../lib/siteModel'
 import { STATUS_COPY, TAKEN, TENANTED } from '../lib/unitStatus'
-import { TenantMark, UnitTag } from '../components/UnitTags'
+import { CapTag, TenantMark, UnitTag } from '../components/UnitTags'
 import { findUnitBySlugs, formatArea, getUnitImages, getUnits, unitPath } from '../lib/units'
 import { otherAvailable, unitFactGroups, unitHeadline, unitInvestment, unitPlanKind, unitTitle } from '../lib/unitPage'
 import { unitHead } from '../lib/unitSeo'
@@ -417,6 +417,7 @@ function UnitRow({ unit, href, current, className = '' }) {
       <span className="flex shrink-0 items-center gap-3">
         {area && <span className="tabular-nums text-content/60">{area}</span>}
         <TenantMark unit={unit} className="h-8 w-16 p-1 max-sm:hidden" />
+        <CapTag unit={unit} />
         <UnitTag unit={unit} />
       </span>
     </>
